@@ -1,7 +1,7 @@
+using Common.Data.Repository;
+using Common.Models;
 using Common.Services;
 using MediatR;
-using RecipeBook.Api.Repositories;
-using RecipeBook.Shared.Models;
 
 namespace RecipeBook.Api.Features.Job.Queries.GetStatus
 {
@@ -23,7 +23,8 @@ namespace RecipeBook.Api.Features.Job.Queries.GetStatus
             return new JobStatusModel
             {
                 JobId = job.Id,
-                Status = (Shared.Enums.JobStatus)(int)job.Status,
+                Type = job.Type,
+                Status = job.Status,
                 ProcessedCount = job.ProcessedCount,
                 TotalCount = job.TotalCount,
                 PercentComplete = job.TotalCount <= 0 ? 0 : (int)(job.ProcessedCount * 100.0 / job.TotalCount),

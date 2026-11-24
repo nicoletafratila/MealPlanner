@@ -1,10 +1,14 @@
 ﻿using System.Collections.ObjectModel;
+using Common.Constants.Jobs;
+using Common.Models;
 using Common.Pagination;
+using Common.Services.Jobs.Http;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Identity.Services.Http;
 using Identity.Shared.Models;
 using MealPlanner.Services.Http;
+using MealPlanner.Shared.Constants;
 using MealPlanner.Shared.Models;
 using MealPlanner.UI.Mobile.Services;
 
@@ -13,7 +17,8 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
     public partial class ShopsOverviewViewModel(
         IShopService shopService,
         IApplicationUserService applicationUserService,
-        ReferenceDataCacheService lookupDataService) : BaseViewModel
+        ReferenceDataCacheService lookupDataService,
+        IServiceProvider serviceProvider) : BaseViewModel
     {
         private const int PageSize = 100;
 
@@ -31,6 +36,14 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
 
         [ObservableProperty]
         private bool _isLoadingMore;
+
+        [ObservableProperty]
+        private bool _isSharingAll;
+
+        [ObservableProperty]
+        private int _shareAllPercent;
+
+        private IJobProgressClient? _shareProgressClient;
 
         [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task LoadAsync()
@@ -104,10 +117,9 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
             {
                 var filters = BuildFilters();
                 var result = await shopService.ShareAllAsync(targetUserId, filters);
-                if (result?.Succeeded == true)
+                if (result?.Succeeded == true && result.JobId is { } jobId)
                 {
-                    lookupDataService.InvalidateShops();
-                    SetSuccess(Pages.MealPlans.Resources.ShopsOverviewPage.ShareAllSucceeded);
+                    await StartTrackingJobAsync(jobId);
                 }
                 else SetError(result?.Message);
             }
@@ -118,6 +130,50 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
             finally
             {
                 IsBusy = false;
+            }
+        }
+
+        private async Task StartTrackingJobAsync(Guid jobId)
+        {
+            IsSharingAll = true;
+            ShareAllPercent = 0;
+
+            _shareProgressClient = serviceProvider.GetRequiredService<IJobProgressClient>();
+            _shareProgressClient.ProgressReceived += OnShareProgressReceived;
+
+            await _shareProgressClient.ConnectAsync(jobId, ApiConfigNames.MealPlanner);
+        }
+
+        private void OnShareProgressReceived(JobStatusModel status)
+        {
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                ShareAllPercent = status.PercentComplete;
+
+                if (status.Status is JobStatus.Completed or JobStatus.Failed)
+                    await StopTrackingJobAsync(status);
+            });
+        }
+
+        private async Task StopTrackingJobAsync(JobStatusModel status)
+        {
+            IsSharingAll = false;
+
+            if (_shareProgressClient is not null)
+            {
+                _shareProgressClient.ProgressReceived -= OnShareProgressReceived;
+                await _shareProgressClient.DisposeAsync();
+                _shareProgressClient = null;
+            }
+
+            if (status.Status == JobStatus.Completed)
+            {
+                lookupDataService.InvalidateShops();
+                SetSuccess(Pages.MealPlans.Resources.ShopsOverviewPage.ShareAllSucceeded);
+            }
+            else
+            {
+                SetError(status.ErrorMessage ?? Pages.MealPlans.Resources.ShopsOverviewPage.ShareAllFailedMessage);
             }
         }
 

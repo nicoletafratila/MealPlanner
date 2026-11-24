@@ -4,8 +4,10 @@ using Blazored.Modal;
 using Blazored.Modal.Services;
 using Blazored.SessionStorage;
 using Bunit;
+using Common.Constants.Jobs;
 using Common.Models;
 using Common.Pagination;
+using Common.Services.Jobs.Http;
 using Common.UI;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
@@ -14,7 +16,6 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using RecipeBook.Services.Http;
-using RecipeBook.Shared.Enums;
 using RecipeBook.Shared.Models;
 
 namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
@@ -30,7 +31,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
         private Mock<IMealPlanService> _mealPlanServiceMock = null!;
         private Mock<ISessionStorageService> _sessionStorageMock = null!;
         private Mock<IMessageComponent> _messageComponentMock = null!;
-        private Mock<IRecipeShareProgressClient> _shareProgressClientMock = null!;
+        private Mock<IJobProgressClient> _shareProgressClientMock = null!;
 
         [SetUp]
         public void SetUp()
@@ -42,9 +43,9 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
             _mealPlanServiceMock = new Mock<IMealPlanService>(MockBehavior.Loose);
             _sessionStorageMock = new Mock<ISessionStorageService>(MockBehavior.Strict);
             _messageComponentMock = new Mock<IMessageComponent>(MockBehavior.Loose);
-            _shareProgressClientMock = new Mock<IRecipeShareProgressClient>(MockBehavior.Strict);
+            _shareProgressClientMock = new Mock<IJobProgressClient>(MockBehavior.Strict);
 
-            _shareProgressClientMock.Setup(c => c.ConnectAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+            _shareProgressClientMock.Setup(c => c.ConnectAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
             _shareProgressClientMock.Setup(c => c.DisposeAsync()).Returns(ValueTask.CompletedTask);
 
             _ctx.Services.AddSingleton(_recipeServiceMock.Object);
@@ -581,7 +582,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
 
             _recipeServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None))
-                .ReturnsAsync(new JobStartedModel { Succeeded = true, JobId = jobId });
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = true, JobId = jobId });
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 
@@ -598,7 +599,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
 
             // Assert
             _recipeServiceMock.Verify(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None), Times.Once);
-            _shareProgressClientMock.Verify(c => c.ConnectAsync(jobId, It.IsAny<CancellationToken>()), Times.Once);
+            _shareProgressClientMock.Verify(c => c.ConnectAsync(jobId, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
             _messageComponentMock.Verify(
                 m => m.ShowInfoAsync("All recipes have been shared successfully", It.IsAny<string>(), CancellationToken.None),
                 Times.Once);
@@ -617,8 +618,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
                 PageNumber = 1,
                 PageSize = 20
             };
+            // The GetItemAsync<string?> overload is the single underlying call every SessionExtensions.GetItemAsync<T>
+            // makes (see SessionExtensions.GetKey<T>) - it dispatches on a per-type-derived key, so the mock must
+            // match that specific key rather than It.IsAny<string>(), or it would also intercept and corrupt the
+            // unrelated plain-string RecipeCategoryFilterId lookup made during OnInitializedAsync/OnAfterRenderAsync.
+            var queryParametersKey = typeof(QueryParameters<RecipeModel>).FullName;
             _sessionStorageMock
-                .Setup(s => s.GetItemAsync<string?>(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Setup(s => s.GetItemAsync<string?>(queryParametersKey, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Newtonsoft.Json.JsonConvert.SerializeObject(storedParameters));
 
             var modalReferenceMock = new Mock<IModalReference>(MockBehavior.Strict);
@@ -631,7 +637,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
             _recipeServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, It.IsAny<IEnumerable<Common.Pagination.FilterItem>?>(), CancellationToken.None))
                 .Callback<string, IEnumerable<Common.Pagination.FilterItem>?, CancellationToken>((_, filters, _) => capturedFilters = filters)
-                .ReturnsAsync(new JobStartedModel { Succeeded = true, JobId = Guid.NewGuid() });
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() });
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 
@@ -668,7 +674,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
 
             _recipeServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None))
-                .ReturnsAsync((JobStartedModel?)null);
+                .ReturnsAsync((JobStartedCommandResponse?)null);
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 
@@ -701,7 +707,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
 
             _recipeServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None))
-                .ReturnsAsync(new JobStartedModel { Succeeded = false, Message = "Name clash could not be resolved" });
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = false, Message = "Name clash could not be resolved" });
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 
@@ -735,7 +741,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
 
             _recipeServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None))
-                .ReturnsAsync(new JobStartedModel { Succeeded = true, JobId = jobId });
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = true, JobId = jobId });
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 

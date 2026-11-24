@@ -1,6 +1,7 @@
 using Common.Models;
 using Common.Pagination;
 using MealPlanner.Shared.Models;
+
 namespace MealPlanner.Services.Http
 {
     public interface IShopService
@@ -11,6 +12,6 @@ namespace MealPlanner.Services.Http
         Task<CommandResponse?> UpdateAsync(ShopEditModel model, CancellationToken cancellationToken = default);
         Task<CommandResponse?> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
         Task<CommandResponse?> ShareAsync(Guid shopId, string targetUserId, CancellationToken cancellationToken = default);
-        Task<CommandResponse?> ShareAllAsync(string targetUserId, IEnumerable<FilterItem>? filters = null, CancellationToken cancellationToken = default);
+        Task<JobStartedCommandResponse?> ShareAllAsync(string targetUserId, IEnumerable<FilterItem>? filters = null, CancellationToken cancellationToken = default);
     }
 }

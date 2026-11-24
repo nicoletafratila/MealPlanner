@@ -160,6 +160,48 @@ namespace RecipeBook.Api.Tests.Repositories
             Assert.That(result, Is.Empty);
         }
 
+        // ---------- GetAllByUserAsync (filtered) ----------
+        [Test]
+        public async Task GetAllByUserAsync_WithFilters_ReturnsOnlyMatchingProducts()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            var p1 = CreateProductGraph("My Product", ProductCategoryGuid(10), "Cat1", "kg");
+            var p2 = CreateProductGraph("Other", ProductCategoryGuid(20), "Cat2", "l");
+            p1.UserId = p2.UserId = "user1";
+            ctx.Products.AddRange(p1, p2);
+            await ctx.SaveChangesAsync();
+
+            var filters = new[] { new FilterItem(nameof(Product.Name), "My Product", FilterOperator.Contains) };
+
+            // Act
+            var result = await repo.GetAllByUserAsync("user1", filters, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(1));
+            Assert.That(result.Single().Name, Is.EqualTo("My Product"));
+        }
+
+        [Test]
+        public async Task GetAllByUserAsync_WithNullFilters_ReturnsAllProductsForThatUser()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            var p1 = CreateProductGraph("P1", ProductCategoryGuid(10), "Cat1", "kg");
+            var p2 = CreateProductGraph("P2", ProductCategoryGuid(20), "Cat2", "l");
+            p1.UserId = p2.UserId = "user1";
+            ctx.Products.AddRange(p1, p2);
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.GetAllByUserAsync("user1", null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(2));
+        }
+
         // ---------- SearchAsync by category ----------
         [Test]
         public async Task SearchAsync_ByCategoryId_ReturnsProductsInThatCategory()

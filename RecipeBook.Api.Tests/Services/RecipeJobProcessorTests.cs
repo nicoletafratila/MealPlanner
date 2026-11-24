@@ -1,10 +1,13 @@
+using Common.Constants.Jobs;
+using Common.Data.Entities;
+using Common.Data.Repository;
 using Common.Pagination;
+using Common.Services.Jobs;
 using Microsoft.Extensions.Logging;
 using Moq;
 using RecipeBook.Api.Repositories;
 using RecipeBook.Api.Services;
 using RecipeBook.Data.Entities;
-using RecipeBook.Data.Entities.Enums;
 
 namespace RecipeBook.Api.Tests.Services
 {
@@ -16,7 +19,7 @@ namespace RecipeBook.Api.Tests.Services
         private Mock<IProductRepository> _productRepoMock = null!;
         private Mock<IRecipeCategoryShareResolver> _recipeCategoryResolverMock = null!;
         private Mock<IProductCategoryShareResolver> _productCategoryResolverMock = null!;
-        private Mock<IRecipeShareProgressNotifier> _notifierMock = null!;
+        private Mock<IJobProgressNotifier> _notifierMock = null!;
         private Mock<ILogger<RecipeJobProcessor>> _loggerMock = null!;
         private RecipeJobProcessor _processor = null!;
 
@@ -28,7 +31,7 @@ namespace RecipeBook.Api.Tests.Services
             _productRepoMock = new Mock<IProductRepository>(MockBehavior.Strict);
             _recipeCategoryResolverMock = new Mock<IRecipeCategoryShareResolver>(MockBehavior.Strict);
             _productCategoryResolverMock = new Mock<IProductCategoryShareResolver>(MockBehavior.Strict);
-            _notifierMock = new Mock<IRecipeShareProgressNotifier>(MockBehavior.Strict);
+            _notifierMock = new Mock<IJobProgressNotifier>(MockBehavior.Strict);
             _loggerMock = new Mock<ILogger<RecipeJobProcessor>>(MockBehavior.Loose);
 
             _jobRepoMock.Setup(r => r.UpdateAsync(It.IsAny<Job>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);

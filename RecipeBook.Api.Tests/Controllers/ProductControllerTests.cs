@@ -7,6 +7,7 @@ using RecipeBook.Api.Controllers;
 using RecipeBook.Api.Features.Product.Commands.Add;
 using RecipeBook.Api.Features.Product.Commands.Delete;
 using RecipeBook.Api.Features.Product.Commands.Share;
+using RecipeBook.Api.Features.Product.Commands.ShareAll;
 using RecipeBook.Api.Features.Product.Commands.Update;
 using RecipeBook.Api.Features.Product.Queries.GetEdit;
 using RecipeBook.Api.Features.Product.Queries.Search;
@@ -138,6 +139,48 @@ namespace RecipeBook.Api.Tests.Controllers
             Assert.That(ok!.Value, Is.SameAs(response));
 
             _senderMock.Verify(m => m.Send(It.IsAny<ShareCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task ShareAllAsync_SendsStartShareAllCommand()
+        {
+            var model = new ProductShareAllModel { TargetUserId = "user2" };
+            var response = new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() };
+
+            _senderMock
+                .Setup(m => m.Send(It.Is<StartShareAllCommand>(c => c.TargetUserId == "user2"), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(response);
+
+            var result = await _controller.ShareAllAsync(model, CancellationToken.None);
+
+            var ok = result.Result as OkObjectResult;
+            Assert.That(ok, Is.Not.Null);
+            Assert.That(ok!.Value, Is.SameAs(response));
+
+            _senderMock.Verify(
+                m => m.Send(It.Is<StartShareAllCommand>(c => c.TargetUserId == "user2"), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task ShareAllAsync_WithFilters_PassesThemToTheCommand()
+        {
+            var filters = new List<FilterItem> { new("Name", "Soup", FilterOperator.Contains) };
+            var model = new ProductShareAllModel { TargetUserId = "user2", Filters = filters };
+            var response = new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() };
+
+            _senderMock
+                .Setup(m => m.Send(It.Is<StartShareAllCommand>(c => c.TargetUserId == "user2" && c.Filters == filters), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(response);
+
+            var result = await _controller.ShareAllAsync(model, CancellationToken.None);
+
+            var ok = result.Result as OkObjectResult;
+            Assert.That(ok, Is.Not.Null);
+
+            _senderMock.Verify(
+                m => m.Send(It.Is<StartShareAllCommand>(c => c.Filters == filters), It.IsAny<CancellationToken>()),
+                Times.Once);
         }
 
         [Test]

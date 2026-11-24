@@ -149,6 +149,15 @@ namespace MealPlanner.UI.Web.Pages.Resources {
                 return ResourceManager.GetString("HeaderTargetUserId", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Type.
+        /// </summary>
+        internal static string HeaderType {
+            get {
+                return ResourceManager.GetString("HeaderType", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Job history.

@@ -14,5 +14,6 @@ namespace RecipeBook.Services.Http
         Task<CommandResponse?> UpdateAsync(ProductEditModel model, CancellationToken cancellationToken = default);
         Task<CommandResponse?> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
         Task<CommandResponse?> ShareAsync(Guid productId, string targetUserId, CancellationToken cancellationToken = default);
+        Task<JobStartedCommandResponse?> ShareAllAsync(string targetUserId, IEnumerable<FilterItem>? filters = null, CancellationToken cancellationToken = default);
     }
 }

@@ -1,5 +1,6 @@
 using Blazored.Modal;
 using Common.Data.DataContext;
+using Common.Services.Jobs.Http;
 using Common.Services.Pdf;
 using Identity.Data.TableConfigurations;
 using Identity.Services.Http;
@@ -56,7 +57,7 @@ namespace MealPlanner.UI.Web
             services.AddHttpClient<IUnitService, UnitService>()
                 .ConfigureHttpClient(c => ConfigureClient(c, "RecipeBookApi"));
 
-            services.AddTransient<IRecipeShareProgressClient, RecipeShareProgressClient>();
+            services.AddTransient<IJobProgressClient, JobProgressClient>();
 
             // MealPlanner API clients
             services.AddHttpClient<IMealPlanService, MealPlanService>()

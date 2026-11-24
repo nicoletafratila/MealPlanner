@@ -1,9 +1,9 @@
 using Common.Data.DataContext;
 using Common.Models;
 using Identity.Api.Features.Authentication.Resources;
+using Identity.Shared.Models;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
 
 namespace Identity.Api.Features.Authentication.Commands.Login
 {

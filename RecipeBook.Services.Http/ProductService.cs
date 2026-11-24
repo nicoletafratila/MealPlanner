@@ -109,5 +109,23 @@ namespace RecipeBook.Services.Http
                 logger.LogError(ex, "Product ShareAsync failed. ProductId {ProductId}, TargetUserId {TargetUserId}", productId, targetUserId); throw;
             }
         }
+
+        public async Task<JobStartedCommandResponse?> ShareAllAsync(
+            string targetUserId,
+            IEnumerable<FilterItem>? filters = null,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var model = new ProductShareAllModel { TargetUserId = targetUserId, Filters = filters };
+                var r = await PostAsync<ProductShareAllModel, JobStartedCommandResponse>($"{_controller}/{ApiRouteSegments.ShareAll}", model, cancellationToken);
+                InvalidateCache();
+                return r;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Product ShareAllAsync failed. TargetUserId {TargetUserId}", targetUserId); throw;
+            }
+        }
     }
 }

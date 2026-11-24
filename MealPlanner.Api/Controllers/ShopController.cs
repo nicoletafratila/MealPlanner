@@ -116,12 +116,12 @@ namespace MealPlanner.Api.Controllers
         }
 
         [HttpPost("shareall")]
-        public async Task<ActionResult<CommandResponse?>> ShareAllAsync(
+        public async Task<ActionResult<JobStartedCommandResponse?>> ShareAllAsync(
             [FromBody] ShopShareAllModel model,
             CancellationToken cancellationToken)
         {
             var authHeader = Request.Headers.Authorization.FirstOrDefault();
-            var command = new ShareAllCommand
+            var command = new StartShareAllCommand
             {
                 TargetUserId = model.TargetUserId,
                 Filters = model.Filters,

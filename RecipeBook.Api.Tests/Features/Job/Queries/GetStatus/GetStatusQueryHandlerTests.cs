@@ -1,8 +1,8 @@
-﻿using Common.Services;
+﻿using Common.Constants.Jobs;
+using Common.Data.Repository;
+using Common.Services;
 using Moq;
 using RecipeBook.Api.Features.Job.Queries.GetStatus;
-using RecipeBook.Api.Repositories;
-using RecipeBook.Data.Entities.Enums;
 
 namespace RecipeBook.Api.Tests.Features.Job.Queries.GetStatus
 {
@@ -49,7 +49,7 @@ namespace RecipeBook.Api.Tests.Features.Job.Queries.GetStatus
         public async Task Handle_JobNotFound_ReturnsNull()
         {
             var jobId = Guid.NewGuid();
-            _jobRepoMock.Setup(r => r.GetByIdAsync(jobId, It.IsAny<CancellationToken>())).ReturnsAsync((Data.Entities.Job?)null);
+            _jobRepoMock.Setup(r => r.GetByIdAsync(jobId, It.IsAny<CancellationToken>())).ReturnsAsync((Common.Data.Entities.Job?)null);
 
             var result = await _handler.Handle(new GetStatusQuery(jobId), CancellationToken.None);
 
@@ -60,7 +60,7 @@ namespace RecipeBook.Api.Tests.Features.Job.Queries.GetStatus
         public async Task Handle_JobOwnedByDifferentUser_ReturnsNull()
         {
             var jobId = Guid.NewGuid();
-            var job = new Data.Entities.Job { Id = jobId, OwnerUserId = "someoneElse" };
+            var job = new Common.Data.Entities.Job { Id = jobId, OwnerUserId = "someoneElse" };
             _jobRepoMock.Setup(r => r.GetByIdAsync(jobId, It.IsAny<CancellationToken>())).ReturnsAsync(job);
 
             var result = await _handler.Handle(new GetStatusQuery(jobId), CancellationToken.None);
@@ -72,7 +72,7 @@ namespace RecipeBook.Api.Tests.Features.Job.Queries.GetStatus
         public async Task Handle_OwnedJob_ReturnsStatusModelWithComputedPercent()
         {
             var jobId = Guid.NewGuid();
-            var job = new Data.Entities.Job
+            var job = new Common.Data.Entities.Job
             {
                 Id = jobId,
                 OwnerUserId = "user1",
@@ -89,7 +89,7 @@ namespace RecipeBook.Api.Tests.Features.Job.Queries.GetStatus
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result!.JobId, Is.EqualTo(jobId));
-                Assert.That(result.Status, Is.EqualTo(Shared.Enums.JobStatus.Running));
+                Assert.That(result.Status, Is.EqualTo(JobStatus.Running));
                 Assert.That(result.ProcessedCount, Is.EqualTo(3));
                 Assert.That(result.TotalCount, Is.EqualTo(10));
                 Assert.That(result.PercentComplete, Is.EqualTo(30));
@@ -100,7 +100,7 @@ namespace RecipeBook.Api.Tests.Features.Job.Queries.GetStatus
         public async Task Handle_TotalCountZero_PercentCompleteIsZero()
         {
             var jobId = Guid.NewGuid();
-            var job = new Data.Entities.Job { Id = jobId, OwnerUserId = "user1", TotalCount = 0, ProcessedCount = 0 };
+            var job = new Common.Data.Entities.Job { Id = jobId, OwnerUserId = "user1", TotalCount = 0, ProcessedCount = 0 };
             _jobRepoMock.Setup(r => r.GetByIdAsync(jobId, It.IsAny<CancellationToken>())).ReturnsAsync(job);
 
             var result = await _handler.Handle(new GetStatusQuery(jobId), CancellationToken.None);

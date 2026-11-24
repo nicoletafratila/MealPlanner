@@ -1,3 +1,4 @@
+using Common.Models;
 using Common.Pagination;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -6,7 +7,6 @@ using Newtonsoft.Json;
 using RecipeBook.Api.Controllers.Resources;
 using RecipeBook.Api.Features.Job.Queries.GetStatus;
 using RecipeBook.Api.Features.Job.Queries.Search;
-using RecipeBook.Shared.Models;
 
 namespace RecipeBook.Api.Controllers
 {

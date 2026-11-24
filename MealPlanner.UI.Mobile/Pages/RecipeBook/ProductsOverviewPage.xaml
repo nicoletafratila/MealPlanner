@@ -10,13 +10,21 @@
              Title="{x:Static res:ProductsOverviewPage.PageTitle}">
 
     <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{x:Static res:ProductsOverviewPage.ShareAllButton}" IconImageSource="share.svg" Clicked="OnShareAllTapped" />
         <ToolbarItem IconImageSource="add_circle.svg" Command="{Binding AddCommand}" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,*">
-        <SearchBar Grid.Row="0" Placeholder="{x:Static res:ProductsOverviewPage.PlaceholderSearch}" Text="{Binding SearchText}"
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Share-all progress -->
+        <VerticalStackLayout Grid.Row="0" IsVisible="{Binding IsSharingAll}" Margin="12,4" Spacing="2">
+            <ProgressBar Progress="{Binding ShareAllPercent, Converter={x:Static converters:PercentToProgressConverter.Instance}}"
+                         ProgressColor="{StaticResource Primary}" />
+            <Label Text="{Binding ShareAllPercent, StringFormat='{0}%'}" FontSize="12" TextColor="{StaticResource DarkGray}" />
+        </VerticalStackLayout>
+
+        <SearchBar Grid.Row="1" Placeholder="{x:Static res:ProductsOverviewPage.PlaceholderSearch}" Text="{Binding SearchText}"
                    SearchCommand="{Binding SearchCommand}" Margin="12,8" />
-        <RefreshView Grid.Row="1" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
+        <RefreshView Grid.Row="2" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
             <CollectionView ItemsSource="{Binding Products}" SelectionMode="None"
                             RemainingItemsThreshold="2"
                             RemainingItemsThresholdReachedCommand="{Binding NextPageCommand}">

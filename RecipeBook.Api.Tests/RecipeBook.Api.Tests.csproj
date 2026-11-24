@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Data.DataContext\Common.Data.DataContext.csproj" />
+    <ProjectReference Include="..\Common.Services.Jobs\Common.Services.Jobs.csproj" />
     <ProjectReference Include="..\RecipeBook.API\RecipeBook.Api.csproj" />
   </ItemGroup>
 

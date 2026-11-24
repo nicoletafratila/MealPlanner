@@ -4,8 +4,10 @@ using Blazored.Modal;
 using Blazored.Modal.Services;
 using Blazored.SessionStorage;
 using Bunit;
+using Common.Constants.Jobs;
 using Common.Models;
 using Common.Pagination;
+using Common.Services.Jobs.Http;
 using Common.UI;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
@@ -24,6 +26,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
         private Mock<IShopService> _shopServiceMock = null!;
         private Mock<ISessionStorageService> _sessionStorageMock = null!;
         private Mock<IMessageComponent> _messageComponentMock = null!;
+        private Mock<IJobProgressClient> _shareProgressClientMock = null!;
 
         [SetUp]
         public void SetUp()
@@ -33,6 +36,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             _shopServiceMock = new Mock<IShopService>(MockBehavior.Strict);
             _sessionStorageMock = new Mock<ISessionStorageService>(MockBehavior.Strict);
             _messageComponentMock = new Mock<IMessageComponent>(MockBehavior.Loose);
+            _shareProgressClientMock = new Mock<IJobProgressClient>(MockBehavior.Strict);
 
             _shopServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ShopModel>>(), CancellationToken.None))
@@ -46,9 +50,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
                 .Setup(s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                 .Returns(ValueTask.CompletedTask);
 
+            _shareProgressClientMock.Setup(c => c.ConnectAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+            _shareProgressClientMock.Setup(c => c.DisposeAsync()).Returns(ValueTask.CompletedTask);
+
             _ctx.Services.AddSingleton(_shopServiceMock.Object);
             _ctx.Services.AddSingleton(_sessionStorageMock.Object);
             _ctx.Services.AddSingleton(_messageComponentMock.Object);
+            _ctx.Services.AddTransient(_ => _shareProgressClientMock.Object);
 
             _ctx.Services.AddBlazorBootstrap();
             _ctx.Services.AddLogging();
@@ -56,9 +64,9 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
         }
 
         [TearDown]
-        public void TearDown()
+        public async Task TearDown()
         {
-            _ctx.Dispose();
+            await _ctx.DisposeAsync();
         }
 
         private IRenderedComponent<ShopsOverview> RenderComponent()
@@ -378,10 +386,11 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
         }
 
         [Test]
-        public async Task ShareAllAsync_CallsShareAllService_AndShowsSuccess_WhenConfirmed()
+        public async Task ShareAllAsync_CallsShareAllService_ConnectsProgressClient_AndShowsSuccess_OnCompletion()
         {
             // Arrange
             const string targetUserId = "user2";
+            var jobId = Guid.NewGuid();
 
             var modalReferenceMock = new Mock<IModalReference>(MockBehavior.Strict);
             modalReferenceMock.Setup(m => m.Result).Returns(Task.FromResult(ModalResult.Ok<object>(targetUserId)));
@@ -391,7 +400,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
 
             _shopServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None))
-                .ReturnsAsync(new CommandResponse { Succeeded = true });
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = true, JobId = jobId });
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 
@@ -403,9 +412,12 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
                 var task = (Task)method.Invoke(cut.Instance, [])!;
                 await task;
             });
+            await cut.InvokeAsync(() =>
+                _shareProgressClientMock.Raise(c => c.ProgressReceived += null, new JobStatusModel { JobId = jobId, Status = JobStatus.Completed, PercentComplete = 100 }));
 
             // Assert
             _shopServiceMock.Verify(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None), Times.Once);
+            _shareProgressClientMock.Verify(c => c.ConnectAsync(jobId, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
             _messageComponentMock.Verify(
                 m => m.ShowInfoAsync("All shops have been shared successfully", It.IsAny<string>(), CancellationToken.None),
                 Times.Once);
@@ -438,7 +450,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             _shopServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, It.IsAny<IEnumerable<Common.Pagination.FilterItem>?>(), CancellationToken.None))
                 .Callback<string, IEnumerable<Common.Pagination.FilterItem>?, CancellationToken>((_, filters, _) => capturedFilters = filters)
-                .ReturnsAsync(new CommandResponse { Succeeded = true });
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() });
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 
@@ -475,7 +487,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
 
             _shopServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None))
-                .ReturnsAsync((CommandResponse?)null);
+                .ReturnsAsync((JobStartedCommandResponse?)null);
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 
@@ -508,7 +520,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
 
             _shopServiceMock
                 .Setup(s => s.ShareAllAsync(targetUserId, null, CancellationToken.None))
-                .ReturnsAsync(CommandResponse.Failed("Name clash could not be resolved"));
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = false, Message = "Name clash could not be resolved" });
 
             var cut = RenderWithModalService(modalServiceMock.Object);
 

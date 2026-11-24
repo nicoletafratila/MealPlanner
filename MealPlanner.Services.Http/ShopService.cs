@@ -114,7 +114,7 @@ namespace MealPlanner.Services.Http
             }
         }
 
-        public async Task<CommandResponse?> ShareAllAsync(
+        public async Task<JobStartedCommandResponse?> ShareAllAsync(
             string targetUserId,
             IEnumerable<FilterItem>? filters = null,
             CancellationToken cancellationToken = default)
@@ -122,7 +122,7 @@ namespace MealPlanner.Services.Http
             try
             {
                 var model = new ShopShareAllModel { TargetUserId = targetUserId, Filters = filters };
-                var r = await PostAsync($"{_controller}/{ShopRoutes.ShareAll}", model, cancellationToken);
+                var r = await PostAsync<ShopShareAllModel, JobStartedCommandResponse>($"{_controller}/{ShopRoutes.ShareAll}", model, cancellationToken);
                 InvalidateCache();
                 return r;
             }

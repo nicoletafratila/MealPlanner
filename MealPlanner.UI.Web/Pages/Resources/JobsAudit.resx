@@ -48,6 +48,9 @@
   <data name="HeaderStatus" xml:space="preserve">
     <value>Status</value>
   </data>
+  <data name="HeaderType" xml:space="preserve">
+    <value>Type</value>
+  </data>
   <data name="HeaderOwnerUserId" xml:space="preserve">
     <value>Owner</value>
   </data>

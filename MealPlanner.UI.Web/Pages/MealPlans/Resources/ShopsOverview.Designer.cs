@@ -196,6 +196,15 @@ namespace MealPlanner.UI.Web.Pages.MealPlans.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Sharing your shops....
+        /// </summary>
+        internal static string ShareAllInProgressMessage {
+            get {
+                return ResourceManager.GetString("ShareAllInProgressMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Select the user to share all shops with.
         /// </summary>
         internal static string ShareAllModalTitle {

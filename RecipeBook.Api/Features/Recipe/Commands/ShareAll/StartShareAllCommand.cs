@@ -1,6 +1,6 @@
+using Common.Models;
 using Common.Pagination;
 using MediatR;
-using RecipeBook.Shared.Models;
 
 namespace RecipeBook.Api.Features.Recipe.Commands.ShareAll
 {
@@ -8,7 +8,7 @@ namespace RecipeBook.Api.Features.Recipe.Commands.ShareAll
     /// Command to queue a background job that shares all of the current user's recipes by cloning them, and the
     /// products they reference, into new records owned by another user.
     /// </summary>
-    public class StartShareAllCommand : IRequest<JobStartedModel?>
+    public class StartShareAllCommand : IRequest<JobStartedCommandResponse?>
     {
         /// <summary>
         /// Id of the user who will own the shared recipes.

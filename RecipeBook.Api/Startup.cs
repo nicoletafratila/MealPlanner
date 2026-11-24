@@ -2,6 +2,11 @@ using System.Reflection;
 using System.Text;
 using AutoMapper;
 using Common.Data.DataContext;
+using Common.Data.Profiles;
+using Common.Data.Repository;
+using Common.Data.TableConfigurations;
+using Common.Services.Jobs;
+using Common.Services.Jobs.Hubs;
 using Duende.IdentityModel;
 using Identity.Data.TableConfigurations;
 using MealPlanner.Data.Profiles;
@@ -12,7 +17,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using RecipeBook.Api.Abstractions;
-using RecipeBook.Api.Hubs;
 using RecipeBook.Api.Repositories;
 using RecipeBook.Api.Services;
 using RecipeBook.Data.Profiles;
@@ -28,7 +32,8 @@ namespace RecipeBook.Api
             services.AddSingleton(new TableConfigurationAssemblies([
                 typeof(RecipeTableConfiguration).Assembly,
                 typeof(MealPlanTableConfiguration).Assembly,
-                typeof(RefreshTokenTableConfiguration).Assembly
+                typeof(RefreshTokenTableConfiguration).Assembly,
+                typeof(JobTableConfiguration).Assembly
             ]));
         }
 
@@ -55,8 +60,9 @@ namespace RecipeBook.Api
 
             services.AddSignalR();
             services.AddSingleton<IJobQueue, JobQueue>();
-            services.AddScoped<IRecipeShareProgressNotifier, RecipeShareProgressNotifier>();
-            services.AddScoped<IRecipeJobProcessor, RecipeJobProcessor>();
+            services.AddScoped<IJobProgressNotifier, JobProgressNotifier>();
+            services.AddScoped<IJobProcessor, RecipeJobProcessor>();
+            services.AddScoped<IJobProcessor, ProductJobProcessor>();
             services.AddHostedService<JobDispatcherService>();
 
             services.AddHttpClient<IMealPlannerClient, MealPlannerClient>()
@@ -176,7 +182,7 @@ namespace RecipeBook.Api
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
-                endpoints.MapHub<RecipeShareProgressHub>("/hubs/recipe-share-progress");
+                endpoints.MapHub<JobProgressHub>("/hubs/job-progress");
             });
         }
 

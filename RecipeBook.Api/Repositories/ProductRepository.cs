@@ -25,6 +25,22 @@ namespace RecipeBook.Api.Repositories
                 .ToListAsync(cancellationToken);
         }
 
+        public async Task<IReadOnlyList<Product>> GetAllByUserAsync(
+            string userId,
+            IEnumerable<FilterItem>? filters,
+            CancellationToken cancellationToken)
+        {
+            IQueryable<Product> query = Context.Products
+                .Include(x => x.ProductCategory)
+                .Include(x => x.BaseUnit)
+                .Where(x => x.UserId == userId);
+
+            var remappedFilters = filters.RemapPropertyName("ProductCategoryName", "ProductCategory.Name");
+            query = query.ApplyFilters(remappedFilters);
+
+            return await query.ToListAsync(cancellationToken);
+        }
+
         public override async Task<IReadOnlyList<Product>> GetAllAsync(
             CancellationToken cancellationToken)
         {

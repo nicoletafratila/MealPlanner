@@ -6,6 +6,7 @@ using Common.Data.Profiles;
 using Common.Data.Repository;
 using Common.Http;
 using Common.Services;
+using Common.Services.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,6 +1,6 @@
+using Common.Models;
 using Common.Pagination;
 using MediatR;
-using RecipeBook.Shared.Models;
 
 namespace RecipeBook.Api.Features.Job.Queries.Search
 {

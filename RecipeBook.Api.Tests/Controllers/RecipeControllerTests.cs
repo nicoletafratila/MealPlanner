@@ -206,7 +206,7 @@ namespace RecipeBook.Api.Tests.Controllers
         public async Task ShareAllAsync_SendsStartShareAllCommand()
         {
             var model = new RecipeShareAllModel { TargetUserId = "user2" };
-            var response = new JobStartedModel { Succeeded = true, JobId = Guid.NewGuid() };
+            var response = new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() };
 
             _senderMock
                 .Setup(m => m.Send(It.Is<StartShareAllCommand>(c => c.TargetUserId == "user2"), It.IsAny<CancellationToken>()))
@@ -228,7 +228,7 @@ namespace RecipeBook.Api.Tests.Controllers
         {
             var filters = new List<FilterItem> { new("Name", "Soup", FilterOperator.Contains) };
             var model = new RecipeShareAllModel { TargetUserId = "user2", Filters = filters };
-            var response = new JobStartedModel { Succeeded = true, JobId = Guid.NewGuid() };
+            var response = new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() };
 
             _senderMock
                 .Setup(m => m.Send(It.Is<StartShareAllCommand>(c => c.TargetUserId == "user2" && c.Filters == filters), It.IsAny<CancellationToken>()))

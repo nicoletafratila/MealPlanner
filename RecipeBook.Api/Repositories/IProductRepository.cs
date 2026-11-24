@@ -12,6 +12,14 @@ namespace RecipeBook.Api.Repositories
         Task<IReadOnlyList<Product>> GetAllByUserAsync(string userId, CancellationToken cancellationToken);
 
         /// <summary>
+        /// Gets the products for a user, optionally narrowed by filters.
+        /// </summary>
+        Task<IReadOnlyList<Product>> GetAllByUserAsync(
+            string userId,
+            IEnumerable<FilterItem>? filters,
+            CancellationToken cancellationToken);
+
+        /// <summary>
         /// Gets all products in a given category.
         /// </summary>
         Task<IReadOnlyList<Product>> SearchAsync(Guid categoryId, CancellationToken cancellationToken);

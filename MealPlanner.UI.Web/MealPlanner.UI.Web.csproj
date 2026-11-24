@@ -56,6 +56,7 @@
     <ProjectReference Include="..\Common.Core\Common.Core.csproj" />
     <ProjectReference Include="..\Common.Constants\Common.Constants.csproj" />
     <ProjectReference Include="..\Common.Pagination\Common.Pagination.csproj" />
+    <ProjectReference Include="..\Common.Services.Jobs.Http\Common.Services.Jobs.Http.csproj" />
     <ProjectReference Include="..\Common.UI\Common.UI.csproj" />
     <ProjectReference Include="..\Identity.Data.TableConfigurations\Identity.Data.TableConfigurations.csproj" />
     <ProjectReference Include="..\Identity.Services.Http\Identity.Services.Http.csproj" />

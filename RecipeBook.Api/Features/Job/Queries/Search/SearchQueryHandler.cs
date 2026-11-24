@@ -1,8 +1,8 @@
 using AutoMapper;
+using Common.Data.Repository;
+using Common.Models;
 using Common.Pagination;
 using MediatR;
-using RecipeBook.Api.Repositories;
-using RecipeBook.Shared.Models;
 
 namespace RecipeBook.Api.Features.Job.Queries.Search
 {

@@ -1,10 +1,10 @@
-﻿using Common.Services;
+﻿using Common.Constants.Jobs;
+using Common.Data.Repository;
+using Common.Services;
+using Common.Services.Jobs;
 using Microsoft.Extensions.Logging;
 using Moq;
 using RecipeBook.Api.Features.Recipe.Commands.ShareAll;
-using RecipeBook.Api.Repositories;
-using RecipeBook.Api.Services;
-using RecipeBook.Data.Entities.Enums;
 
 namespace RecipeBook.Api.Tests.Features.Recipe.Commands.ShareAll
 {
@@ -81,7 +81,7 @@ namespace RecipeBook.Api.Tests.Features.Recipe.Commands.ShareAll
                 Assert.That(result.Message, Is.EqualTo("User id is required."));
             }
 
-            _jobRepoMock.Verify(r => r.AddAsync(It.IsAny<Data.Entities.Job>(), It.IsAny<CancellationToken>()), Times.Never);
+            _jobRepoMock.Verify(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()), Times.Never);
             _jobQueueMock.Verify(q => q.Enqueue(It.IsAny<Guid>()), Times.Never);
         }
 
@@ -91,11 +91,11 @@ namespace RecipeBook.Api.Tests.Features.Recipe.Commands.ShareAll
             var command = new StartShareAllCommand { TargetUserId = "user2" };
             var jobId = Guid.NewGuid();
 
-            Data.Entities.Job? savedJob = null;
+            Common.Data.Entities.Job? savedJob = null;
             _jobRepoMock
-                .Setup(r => r.AddAsync(It.IsAny<Data.Entities.Job>(), It.IsAny<CancellationToken>()))
-                .Callback<Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
-                .ReturnsAsync((Data.Entities.Job job, CancellationToken _) =>
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
                 {
                     job.Id = jobId;
                     return job;
@@ -126,11 +126,11 @@ namespace RecipeBook.Api.Tests.Features.Recipe.Commands.ShareAll
             var filters = new List<Common.Pagination.FilterItem> { new("Name", "Soup", Common.Pagination.FilterOperator.Contains) };
             var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
 
-            Data.Entities.Job? savedJob = null;
+            Common.Data.Entities.Job? savedJob = null;
             _jobRepoMock
-                .Setup(r => r.AddAsync(It.IsAny<Data.Entities.Job>(), It.IsAny<CancellationToken>()))
-                .Callback<Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
-                .ReturnsAsync((Data.Entities.Job job, CancellationToken _) =>
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
                 {
                     job.Id = Guid.NewGuid();
                     return job;
@@ -156,11 +156,11 @@ namespace RecipeBook.Api.Tests.Features.Recipe.Commands.ShareAll
 
             var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
 
-            Data.Entities.Job? savedJob = null;
+            Common.Data.Entities.Job? savedJob = null;
             _jobRepoMock
-                .Setup(r => r.AddAsync(It.IsAny<Data.Entities.Job>(), It.IsAny<CancellationToken>()))
-                .Callback<Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
-                .ReturnsAsync((Data.Entities.Job job, CancellationToken _) =>
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
                 {
                     job.Id = Guid.NewGuid();
                     return job;
@@ -182,7 +182,7 @@ namespace RecipeBook.Api.Tests.Features.Recipe.Commands.ShareAll
             var command = new StartShareAllCommand { TargetUserId = "user2" };
 
             _jobRepoMock
-                .Setup(r => r.AddAsync(It.IsAny<Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new InvalidOperationException("DB error"));
 
             var result = await _handler.Handle(command, CancellationToken.None);

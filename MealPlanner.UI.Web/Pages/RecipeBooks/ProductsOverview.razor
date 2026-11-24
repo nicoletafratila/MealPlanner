@@ -9,10 +9,21 @@
                     <h2>@Resources.ProductsOverview.PageTitle</h2>
                 </td>
                 <td class="text-nowrap">
+                    <button class="btn btn-link p-0" type="button" title="@Resources.ProductsOverview.ShareAllButton" @onclick="async () => await ShareAllAsync()">
+                        <i class="bi bi-share fs-4"></i>
+                    </button>
                     <button class="btn btn-primary btn-sm" type="button" @onclick="() => New()">@Resources.ProductsOverview.NewButton</button>
                 </td>
             </tr>
         </table>
+
+        @if (_isSharingAll)
+        {
+            <Progress>
+                <ProgressBar Color="ProgressColor.Success" Width="@_shareAllPercent" Label="@($"{_shareAllPercent}%")" />
+            </Progress>
+            <div class="text-muted small">@Resources.ProductsOverview.ShareAllInProgressMessage</div>
+        }
     </div>
 
     <div class="card-body">

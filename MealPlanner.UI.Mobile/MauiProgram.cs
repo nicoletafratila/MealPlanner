@@ -1,4 +1,5 @@
 using Common.Http;
+using Common.Services.Jobs.Http;
 using Common.Services.Pdf;
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Storage;
@@ -113,7 +114,7 @@ namespace MealPlanner.UI.Mobile
             services.AddHttpClient<IUnitService, UnitService>(c => ConfigureClient(c, recipeBase, "RecipeBookApi"))
                 .AddHttpMessageHandler<TimingHandler>()
                 .AddHttpMessageHandler<AuthRefreshHandler>();
-            services.AddTransient<IRecipeShareProgressClient, RecipeShareProgressClient>();
+            services.AddTransient<IJobProgressClient, JobProgressClient>();
             services.AddHttpClient<IMealPlanService, MealPlanService>(c => ConfigureClient(c, mealPlannerBase, "MealPlannerApi"))
                 .AddHttpMessageHandler<TimingHandler>()
                 .AddHttpMessageHandler<AuthRefreshHandler>();

@@ -137,7 +137,7 @@ namespace RecipeBook.Api.Controllers
         }
 
         [HttpPost("shareall")]
-        public async Task<ActionResult<JobStartedModel?>> ShareAllAsync(
+        public async Task<ActionResult<JobStartedCommandResponse?>> ShareAllAsync(
             [FromBody] RecipeShareAllModel model,
             CancellationToken cancellationToken)
         {

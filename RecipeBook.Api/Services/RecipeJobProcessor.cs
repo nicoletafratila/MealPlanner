@@ -1,9 +1,12 @@
+using Common.Constants.Jobs;
+using Common.Data.Entities;
+using Common.Data.Repository;
 using Common.Pagination;
+using Common.Services.Jobs;
 using Newtonsoft.Json;
 using RecipeBook.Api.Features.Recipe.Resources;
 using RecipeBook.Api.Repositories;
 using RecipeBook.Data.Entities;
-using RecipeBook.Data.Entities.Enums;
 
 namespace RecipeBook.Api.Services
 {
@@ -13,8 +16,8 @@ namespace RecipeBook.Api.Services
         IProductRepository productRepository,
         IRecipeCategoryShareResolver recipeCategoryResolver,
         IProductCategoryShareResolver productCategoryResolver,
-        IRecipeShareProgressNotifier notifier,
-        ILogger<RecipeJobProcessor> logger) : IRecipeJobProcessor
+        IJobProgressNotifier notifier,
+        ILogger<RecipeJobProcessor> logger) : IJobProcessor
     {
         private const int MaxNameAttempts = 50;
 
@@ -23,8 +26,10 @@ namespace RecipeBook.Api.Services
         private readonly IProductRepository _productRepository = productRepository ?? throw new ArgumentNullException(nameof(productRepository));
         private readonly IRecipeCategoryShareResolver _recipeCategoryResolver = recipeCategoryResolver ?? throw new ArgumentNullException(nameof(recipeCategoryResolver));
         private readonly IProductCategoryShareResolver _productCategoryResolver = productCategoryResolver ?? throw new ArgumentNullException(nameof(productCategoryResolver));
-        private readonly IRecipeShareProgressNotifier _notifier = notifier ?? throw new ArgumentNullException(nameof(notifier));
+        private readonly IJobProgressNotifier _notifier = notifier ?? throw new ArgumentNullException(nameof(notifier));
         private readonly ILogger<RecipeJobProcessor> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        public JobType SupportedType => JobType.Recipe;
 
         public async Task ProcessAsync(Guid jobId, CancellationToken cancellationToken)
         {

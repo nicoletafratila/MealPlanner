@@ -1,5 +1,10 @@
 using Common.Models;
 using Common.Pagination;
+using Common.Services.Jobs.Http;
+using Identity.Services.Http;
+using Identity.Shared.Models;
+using MealPlanner.Services.Http;
+using MealPlanner.UI.Mobile.Services;
 using MealPlanner.UI.Mobile.ViewModels.RecipeBook;
 using Moq;
 using RecipeBook.Services.Http;
@@ -11,13 +16,46 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
     public class ProductsOverviewViewModelTests
     {
         private Mock<IProductService> _productServiceMock = null!;
+        private Mock<IRecipeCategoryService> _lookupCategoryServiceMock = null!;
+        private Mock<IUnitService> _lookupUnitServiceMock = null!;
+        private Mock<IProductCategoryService> _lookupProductCategoryServiceMock = null!;
+        private Mock<IShopService> _lookupShopServiceMock = null!;
+        private Mock<IRecipeService> _lookupRecipeServiceMock = null!;
+        private Mock<IApplicationUserService> _applicationUserServiceMock = null!;
+        private Mock<IJobProgressClient> _shareProgressClientMock = null!;
+        private Mock<IServiceProvider> _serviceProviderMock = null!;
         private ProductsOverviewViewModel _viewModel = null!;
 
         [SetUp]
         public void SetUp()
         {
             _productServiceMock = new Mock<IProductService>(MockBehavior.Strict);
-            _viewModel = new ProductsOverviewViewModel(_productServiceMock.Object);
+            _lookupCategoryServiceMock = new Mock<IRecipeCategoryService>(MockBehavior.Strict);
+            _lookupUnitServiceMock = new Mock<IUnitService>(MockBehavior.Strict);
+            _lookupProductCategoryServiceMock = new Mock<IProductCategoryService>(MockBehavior.Strict);
+            _lookupShopServiceMock = new Mock<IShopService>(MockBehavior.Strict);
+            _lookupRecipeServiceMock = new Mock<IRecipeService>(MockBehavior.Strict);
+            _applicationUserServiceMock = new Mock<IApplicationUserService>(MockBehavior.Strict);
+            _shareProgressClientMock = new Mock<IJobProgressClient>(MockBehavior.Strict);
+            _serviceProviderMock = new Mock<IServiceProvider>(MockBehavior.Strict);
+
+            _shareProgressClientMock.Setup(c => c.ConnectAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+            _shareProgressClientMock.Setup(c => c.DisposeAsync()).Returns(ValueTask.CompletedTask);
+            _serviceProviderMock.Setup(sp => sp.GetService(typeof(IJobProgressClient))).Returns(_shareProgressClientMock.Object);
+
+            var lookupDataService = new ReferenceDataCacheService(
+                _lookupCategoryServiceMock.Object,
+                _lookupUnitServiceMock.Object,
+                _productServiceMock.Object,
+                _lookupProductCategoryServiceMock.Object,
+                _lookupShopServiceMock.Object,
+                _lookupRecipeServiceMock.Object);
+
+            _viewModel = new ProductsOverviewViewModel(
+                _productServiceMock.Object,
+                lookupDataService,
+                _applicationUserServiceMock.Object,
+                _serviceProviderMock.Object);
         }
 
         [Test]
@@ -207,6 +245,125 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(_viewModel.Products, Contains.Item(product));
+                Assert.That(_viewModel.ErrorMessage, Is.EqualTo("boom"));
+                Assert.That(_viewModel.IsBusy, Is.False);
+            }
+        }
+
+        // ---------- GetShareUsersAsync ----------
+        [Test]
+        public async Task GetShareUsersAsync_ReturnsUsersFromService()
+        {
+            var users = new List<ApplicationUserListModel> { new() { UserId = "2", Username = "bob" } };
+
+            _applicationUserServiceMock
+                .Setup(s => s.ListAsync(CancellationToken.None))
+                .ReturnsAsync(users);
+
+            var result = await _viewModel.GetShareUsersAsync();
+
+            Assert.That(result, Is.EquivalentTo(users));
+        }
+
+        [Test]
+        public async Task GetShareUsersAsync_NullFromService_ReturnsEmptyList()
+        {
+            _applicationUserServiceMock
+                .Setup(s => s.ListAsync(CancellationToken.None))
+                .ReturnsAsync((IList<ApplicationUserListModel>?)null);
+
+            var result = await _viewModel.GetShareUsersAsync();
+
+            Assert.That(result, Is.Empty);
+        }
+
+        // ---------- ShareAllToUserAsync ----------
+        [Test]
+        public async Task ShareAllToUserAsync_EmptyTargetUserId_DoesNotCallService()
+        {
+            await _viewModel.ShareAllToUserAsync(string.Empty);
+
+            _productServiceMock.Verify(s => s.ShareAllAsync(It.IsAny<string>(), It.IsAny<IEnumerable<FilterItem>?>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
+        public async Task ShareAllToUserAsync_WhenBusy_DoesNotCallService()
+        {
+            _viewModel.IsBusy = true;
+
+            await _viewModel.ShareAllToUserAsync("user2");
+
+            _productServiceMock.Verify(s => s.ShareAllAsync(It.IsAny<string>(), It.IsAny<IEnumerable<FilterItem>?>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
+        public async Task ShareAllToUserAsync_ServiceSucceeds_ConnectsProgressClient_AndClearsBusy()
+        {
+            var jobId = Guid.NewGuid();
+            _productServiceMock
+                .Setup(s => s.ShareAllAsync("user2", null, CancellationToken.None))
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = true, JobId = jobId });
+
+            await _viewModel.ShareAllToUserAsync("user2");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.IsSharingAll, Is.True);
+                Assert.That(_viewModel.IsBusy, Is.False);
+            }
+            _shareProgressClientMock.Verify(c => c.ConnectAsync(jobId, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task ShareAllToUserAsync_WithActiveSearchFilter_PassesFilterToService()
+        {
+            _viewModel.SearchText = "Soup";
+
+            IEnumerable<FilterItem>? capturedFilters = null;
+            _productServiceMock
+                .Setup(s => s.ShareAllAsync("user2", It.IsAny<IEnumerable<FilterItem>?>(), CancellationToken.None))
+                .Callback<string, IEnumerable<FilterItem>?, CancellationToken>((_, filters, _) => capturedFilters = filters)
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() });
+
+            await _viewModel.ShareAllToUserAsync("user2");
+
+            Assert.That(capturedFilters, Is.Not.Null);
+            var filter = capturedFilters!.Single();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(filter.PropertyName, Is.EqualTo("Name"));
+                Assert.That(filter.Value, Is.EqualTo("Soup"));
+            }
+        }
+
+        [Test]
+        public async Task ShareAllToUserAsync_ServiceReturnsFailure_SetsErrorFromResponseMessage()
+        {
+            _productServiceMock
+                .Setup(s => s.ShareAllAsync("user2", null, CancellationToken.None))
+                .ReturnsAsync(new JobStartedCommandResponse { Succeeded = false, Message = "share rejected" });
+
+            await _viewModel.ShareAllToUserAsync("user2");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.ErrorMessage, Is.EqualTo("share rejected"));
+                Assert.That(_viewModel.IsBusy, Is.False);
+                Assert.That(_viewModel.IsSharingAll, Is.False);
+            }
+        }
+
+        [Test]
+        public async Task ShareAllToUserAsync_ServiceThrows_SetsErrorMessage()
+        {
+            _productServiceMock
+                .Setup(s => s.ShareAllAsync("user2", null, CancellationToken.None))
+                .ThrowsAsync(new InvalidOperationException("boom"));
+
+            await _viewModel.ShareAllToUserAsync("user2");
+
+            using (Assert.EnterMultipleScope())
+            {
                 Assert.That(_viewModel.ErrorMessage, Is.EqualTo("boom"));
                 Assert.That(_viewModel.IsBusy, Is.False);
             }

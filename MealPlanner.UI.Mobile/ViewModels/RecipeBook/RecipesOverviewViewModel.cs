@@ -1,6 +1,8 @@
 ﻿using System.Collections.ObjectModel;
+using Common.Constants.Jobs;
 using Common.Models;
 using Common.Pagination;
+using Common.Services.Jobs.Http;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Identity.Services.Http;
@@ -11,7 +13,7 @@ using MealPlanner.UI.Mobile.Extensions;
 using MealPlanner.UI.Mobile.Pages.RecipeBook.Resources;
 using MealPlanner.UI.Mobile.Services;
 using RecipeBook.Services.Http;
-using RecipeBook.Shared.Enums;
+using RecipeBook.Shared.Constants;
 using RecipeBook.Shared.Models;
 
 namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
@@ -50,7 +52,7 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
         [ObservableProperty]
         private int _shareAllPercent;
 
-        private IRecipeShareProgressClient? _shareProgressClient;
+        private IJobProgressClient? _shareProgressClient;
 
         [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task LoadAsync()
@@ -273,10 +275,10 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
             IsSharingAll = true;
             ShareAllPercent = 0;
 
-            _shareProgressClient = serviceProvider.GetRequiredService<IRecipeShareProgressClient>();
+            _shareProgressClient = serviceProvider.GetRequiredService<IJobProgressClient>();
             _shareProgressClient.ProgressReceived += OnShareProgressReceived;
 
-            await _shareProgressClient.ConnectAsync(jobId);
+            await _shareProgressClient.ConnectAsync(jobId, ApiConfigNames.RecipeBook);
         }
 
         private void OnShareProgressReceived(JobStatusModel status)

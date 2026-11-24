@@ -1,10 +1,10 @@
 using AutoMapper;
+using Common.Constants.Jobs;
+using Common.Data.Repository;
+using Common.Models;
 using Common.Pagination;
 using Moq;
 using RecipeBook.Api.Features.Job.Queries.Search;
-using RecipeBook.Api.Repositories;
-using RecipeBook.Data.Entities.Enums;
-using RecipeBook.Shared.Models;
 
 namespace RecipeBook.Api.Tests.Features.Job.Queries.Search
 {
@@ -72,7 +72,7 @@ namespace RecipeBook.Api.Tests.Features.Job.Queries.Search
             var id1 = Guid.NewGuid();
             var id2 = Guid.NewGuid();
 
-            var entities = new List<Data.Entities.Job>
+            var entities = new List<Common.Data.Entities.Job>
             {
                 new() { Id = id1, Status = JobStatus.Completed },
                 new() { Id = id2, Status = JobStatus.Failed }
@@ -86,7 +86,7 @@ namespace RecipeBook.Api.Tests.Features.Job.Queries.Search
 
             _repoMock
                 .Setup(r => r.SearchAsync(null, null, 1, 10, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new PagedQueryResult<Data.Entities.Job>(entities, 2, 0));
+                .ReturnsAsync(new PagedQueryResult<Common.Data.Entities.Job>(entities, 2, 0));
             _mapperMock.Setup(m => m.Map<IList<JobModel>>(entities)).Returns(models);
 
             var qp = new QueryParameters<JobModel> { Filters = null, Sorting = null, PageNumber = 1, PageSize = 10 };
@@ -107,11 +107,11 @@ namespace RecipeBook.Api.Tests.Features.Job.Queries.Search
         [Test]
         public async Task Handle_MapperReturnsNull_HandledAsEmptyList()
         {
-            var entities = new List<Data.Entities.Job> { new() { Id = Guid.NewGuid() } };
+            var entities = new List<Common.Data.Entities.Job> { new() { Id = Guid.NewGuid() } };
 
             _repoMock
                 .Setup(r => r.SearchAsync(null, null, 1, 10, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new PagedQueryResult<Data.Entities.Job>(entities, 1, 0));
+                .ReturnsAsync(new PagedQueryResult<Common.Data.Entities.Job>(entities, 1, 0));
             _mapperMock.Setup(m => m.Map<IList<JobModel>?>(entities)).Returns((IList<JobModel>?)null);
 
             var qp = new QueryParameters<JobModel> { Filters = null, Sorting = null, PageNumber = 1, PageSize = 10 };

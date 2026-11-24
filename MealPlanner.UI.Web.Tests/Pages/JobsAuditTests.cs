@@ -2,15 +2,14 @@ using System.Reflection;
 using BlazorBootstrap;
 using Blazored.SessionStorage;
 using Bunit;
+using Common.Constants.Jobs;
 using Common.Models;
 using Common.Pagination;
+using Common.Services.Jobs.Http;
 using MealPlanner.UI.Web.Pages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
-using RecipeBook.Services.Http;
-using RecipeBook.Shared.Enums;
-using RecipeBook.Shared.Models;
 
 namespace MealPlanner.UI.Web.Tests.Pages
 {

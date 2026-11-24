@@ -189,18 +189,18 @@ namespace MealPlanner.Api.Tests.Controllers
         }
 
         [Test]
-        public async Task ShareAllAsync_SendsShareAllCommand_WithTokenFromAuthHeader()
+        public async Task ShareAllAsync_SendsStartShareAllCommand_WithTokenFromAuthHeader()
         {
             // Arrange
             _controller.HttpContext.Request.Headers.Authorization = "Bearer token123";
 
             var model = new ShopShareAllModel { TargetUserId = "user2" };
-            var response = CommandResponse.Success();
+            var response = new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() };
 
-            ShareAllCommand? captured = null;
+            StartShareAllCommand? captured = null;
             _senderMock
-                .Setup(m => m.Send(It.IsAny<ShareAllCommand>(), It.IsAny<CancellationToken>()))
-                .Callback<IRequest<CommandResponse?>, CancellationToken>((c, _) => captured = (ShareAllCommand)c)
+                .Setup(m => m.Send(It.IsAny<StartShareAllCommand>(), It.IsAny<CancellationToken>()))
+                .Callback<IRequest<JobStartedCommandResponse?>, CancellationToken>((c, _) => captured = (StartShareAllCommand)c)
                 .ReturnsAsync(response);
 
             // Act

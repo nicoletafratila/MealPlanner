@@ -89,12 +89,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Core\Common.Core.csproj" />
+    <ProjectReference Include="..\Common.Services.Jobs\Common.Services.Jobs.csproj" />
     <ProjectReference Include="..\Identity.Data.Profiles\Identity.Data.Profiles.csproj" />
     <ProjectReference Include="..\RecipeBook.Data.Profiles\RecipeBook.Data.Profiles.csproj" />
     <ProjectReference Include="..\MealPlanner.Data.Profiles\MealPlanner.Data.Profiles.csproj" />
     <ProjectReference Include="..\RecipeBook.Data.TableConfigurations\RecipeBook.Data.TableConfigurations.csproj" />
     <ProjectReference Include="..\MealPlanner.Data.TableConfigurations\MealPlanner.Data.TableConfigurations.csproj" />
     <ProjectReference Include="..\Identity.Data.TableConfigurations\Identity.Data.TableConfigurations.csproj" />
+    <ProjectReference Include="..\Common.Data.TableConfigurations\Common.Data.TableConfigurations.csproj" />
     <ProjectReference Include="..\Common.Constants\Common.Constants.csproj" />
     <ProjectReference Include="..\Common.Data.DataContext\Common.Data.DataContext.csproj" />
     <ProjectReference Include="..\Common.Data.Repository\Common.Data.Repository.csproj" />
@@ -103,9 +105,5 @@
     <ProjectReference Include="..\Common.Pagination\Common.Pagination.csproj" />
     <ProjectReference Include="..\MealPlanner.Shared\MealPlanner.Shared.csproj" />
     <ProjectReference Include="..\RecipeBook.Shared\RecipeBook.Shared.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Migrations\" />
   </ItemGroup>
 </Project>

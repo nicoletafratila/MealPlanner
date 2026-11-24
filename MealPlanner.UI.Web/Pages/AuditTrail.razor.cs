@@ -3,7 +3,7 @@ using Blazored.SessionStorage;
 using Common.Constants;
 using Common.Models;
 using Common.Pagination;
-using Common.Services;
+using Common.Services.Logging;
 using Common.UI;
 using MealPlanner.UI.Web.Services;
 using MealPlanner.UI.Web.Shared;

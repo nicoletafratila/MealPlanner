@@ -4,6 +4,8 @@ using Blazored.SessionStorage;
 using Common.Constants;
 using Common.Models;
 using Common.Pagination;
+using Common.Services.Jobs.Http;
+using Common.Constants.Jobs;
 using Common.UI;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
@@ -12,7 +14,7 @@ using MealPlanner.UI.Web.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using RecipeBook.Services.Http;
-using RecipeBook.Shared.Enums;
+using RecipeBook.Shared.Constants;
 using RecipeBook.Shared.Models;
 
 namespace MealPlanner.UI.Web.Pages.RecipeBooks
@@ -34,7 +36,7 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
         private int _pageSize = 20;
         private bool _isSharingAll;
         private int _shareAllPercent;
-        private IRecipeShareProgressClient? _shareProgressClient;
+        private IJobProgressClient? _shareProgressClient;
 
         [CascadingParameter(Name = "MessageComponent")]
         private IMessageComponent? MessageComponent { get; set; }
@@ -387,10 +389,10 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
             _shareAllPercent = 0;
             StateHasChanged();
 
-            _shareProgressClient = ServiceProvider.GetRequiredService<IRecipeShareProgressClient>();
+            _shareProgressClient = ServiceProvider.GetRequiredService<IJobProgressClient>();
             _shareProgressClient.ProgressReceived += OnShareProgressReceived;
 
-            await _shareProgressClient.ConnectAsync(jobId);
+            await _shareProgressClient.ConnectAsync(jobId, ApiConfigNames.RecipeBook);
         }
 
         private void OnShareProgressReceived(JobStatusModel status)

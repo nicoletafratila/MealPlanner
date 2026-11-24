@@ -1,6 +1,6 @@
 @page "/JobsAudit"
 
-@using RecipeBook.Shared.Models
+@using Common.Models
 
 <style>
     .jobs-columns {
@@ -15,12 +15,16 @@
 
         .jobs-columns th:nth-child(2),
         .jobs-columns td:nth-child(2) {
+            width: 100px !important;
+            max-width: 100px !important;
+        }
+
+        .jobs-columns th:nth-child(3),
+        .jobs-columns td:nth-child(3) {
             width: 150px !important;
             max-width: 150px !important;
         }
 
-        .jobs-columns th:nth-child(3),
-        .jobs-columns td:nth-child(3),
         .jobs-columns th:nth-child(4),
         .jobs-columns td:nth-child(4),
         .jobs-columns th:nth-child(5),
@@ -28,7 +32,9 @@
         .jobs-columns th:nth-child(6),
         .jobs-columns td:nth-child(6),
         .jobs-columns th:nth-child(7),
-        .jobs-columns td:nth-child(7) {
+        .jobs-columns td:nth-child(7),
+        .jobs-columns th:nth-child(8),
+        .jobs-columns td:nth-child(8) {
             vertical-align: top;
         }
 </style>
@@ -56,6 +62,9 @@
                     <ChildContent>
                         @context.CreatedAt
                     </ChildContent>
+                </GridColumn>
+                <GridColumn TItem="JobModel" HeaderText="@Resources.JobsAudit.HeaderType" PropertyName="Type" Sortable="false" Filterable="false">
+                    @context.Type
                 </GridColumn>
                 <GridColumn TItem="JobModel" PropertyName="Status" Sortable="false" Filterable="false">
                     <HeaderContent>

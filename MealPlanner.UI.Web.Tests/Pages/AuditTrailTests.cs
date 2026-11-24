@@ -4,7 +4,7 @@ using Blazored.SessionStorage;
 using Bunit;
 using Common.Models;
 using Common.Pagination;
-using Common.Services;
+using Common.Services.Logging;
 using Common.UI;
 using MealPlanner.UI.Web.Pages;
 using Microsoft.Extensions.DependencyInjection;

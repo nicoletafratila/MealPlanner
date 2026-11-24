@@ -514,5 +514,115 @@ namespace RecipeBook.Services.Http.Tests
 
             mockHttp.VerifyNoOutstandingExpectation();
         }
+
+        // ---------- ShareAllAsync ----------
+        [Test]
+        public async Task ShareAllAsync_PostsModel_AndReturnsJobStartedModel()
+        {
+            // Arrange
+            const string targetUserId = "user2";
+            var jobId = Guid.NewGuid();
+            var expectedResponse = new JobStartedCommandResponse { Succeeded = true, JobId = jobId };
+
+            var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp
+                .Expect(HttpMethod.Post, $"{BaseAddress}{ProductPath}/shareall")
+                .With(m =>
+                {
+                    var body = m.Content!.ReadAsStringAsync().Result;
+                    var deserialized = JsonSerializer.Deserialize<ProductShareAllModel>(body, JsonOptions);
+                    return deserialized is not null && deserialized.TargetUserId == targetUserId;
+                })
+                .Respond("application/json", JsonSerializer.Serialize(expectedResponse, JsonOptions));
+
+            var service = CreateService(mockHttp);
+
+            // Act
+            var result = await service.ShareAllAsync(targetUserId);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.True);
+                Assert.That(result.JobId, Is.EqualTo(jobId));
+            }
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
+        [Test]
+        public async Task ShareAllAsync_WithFilters_IncludesFiltersInPostedModel()
+        {
+            // Arrange
+            const string targetUserId = "user2";
+            var filters = new List<FilterItem> { new("Name", "Soup", FilterOperator.Contains, StringComparison.OrdinalIgnoreCase) };
+            var expectedResponse = new CommandResponse { Succeeded = true };
+
+            var mockHttp = new MockHttpMessageHandler();
+
+            ProductShareAllModel? captured = null;
+            mockHttp
+                .Expect(HttpMethod.Post, $"{BaseAddress}{ProductPath}/shareall")
+                .With(m =>
+                {
+                    var body = m.Content!.ReadAsStringAsync().Result;
+                    captured = JsonSerializer.Deserialize<ProductShareAllModel>(body, JsonOptions);
+                    return captured is not null;
+                })
+                .Respond("application/json", JsonSerializer.Serialize(expectedResponse, JsonOptions));
+
+            var service = CreateService(mockHttp);
+
+            // Act
+            await service.ShareAllAsync(targetUserId, filters);
+
+            // Assert
+            Assert.That(captured, Is.Not.Null);
+            Assert.That(captured!.Filters, Is.Not.Null);
+            Assert.That(captured.Filters!.Single().PropertyName, Is.EqualTo("Name"));
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
+        [Test]
+        public async Task ShareAllAsync_Throws_OnNonSuccessStatusCode()
+        {
+            // Arrange
+            var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp
+                .Expect(HttpMethod.Post, $"{BaseAddress}{ProductPath}/shareall")
+                .Respond(HttpStatusCode.BadRequest);
+
+            var service = CreateService(mockHttp);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<HttpRequestException>(async () => await service.ShareAllAsync("user2"));
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
+        [Test]
+        public async Task ShareAllAsync_InvalidatesCache_NextSearchHitsHttp()
+        {
+            var paged = new PagedList<ProductModel>([new ProductModel()], new Metadata { PageNumber = 1, PageSize = 10, TotalCount = 1 });
+            var shareAllResponse = new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() };
+
+            var mockHttp = new MockHttpMessageHandler();
+            mockHttp.Expect(HttpMethod.Get, $"{BaseAddress}{ProductPath}/search*")
+                .Respond("application/json", JsonSerializer.Serialize(paged, JsonOptions));
+            mockHttp.Expect(HttpMethod.Post, $"{BaseAddress}{ProductPath}/shareall")
+                .Respond("application/json", JsonSerializer.Serialize(shareAllResponse, JsonOptions));
+            mockHttp.Expect(HttpMethod.Get, $"{BaseAddress}{ProductPath}/search*")
+                .Respond("application/json", JsonSerializer.Serialize(paged, JsonOptions));
+
+            var cache = new MemoryCache(new MemoryCacheOptions());
+            var service = CreateService(mockHttp, cache: cache);
+
+            await service.SearchAsync();
+            await service.ShareAllAsync("user2");
+            await service.SearchAsync();
+
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
     }
 }

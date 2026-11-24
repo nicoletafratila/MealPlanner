@@ -1,3 +1,4 @@
+using Common.Models;
 using Common.Pagination;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -6,7 +7,6 @@ using Moq;
 using RecipeBook.Api.Controllers;
 using RecipeBook.Api.Features.Job.Queries.GetStatus;
 using RecipeBook.Api.Features.Job.Queries.Search;
-using RecipeBook.Shared.Models;
 
 namespace RecipeBook.Api.Tests.Controllers
 {

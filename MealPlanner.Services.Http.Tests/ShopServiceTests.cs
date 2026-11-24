@@ -496,10 +496,11 @@ namespace MealPlanner.Services.Http.Tests
 
         // ---------- ShareAllAsync ----------
         [Test]
-        public async Task ShareAllAsync_PostsModel_AndReturnsCommandResponse()
+        public async Task ShareAllAsync_PostsModel_AndReturnsJobStartedModel()
         {
             // Arrange
-            var expectedResponse = new CommandResponse { Succeeded = true };
+            var jobId = Guid.NewGuid();
+            var expectedResponse = new JobStartedCommandResponse { Succeeded = true, JobId = jobId };
 
             var mockHttp = new MockHttpMessageHandler();
 
@@ -520,7 +521,11 @@ namespace MealPlanner.Services.Http.Tests
 
             // Assert
             Assert.That(result, Is.Not.Null);
-            Assert.That(result!.Succeeded, Is.True);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.True);
+                Assert.That(result.JobId, Is.EqualTo(jobId));
+            }
             mockHttp.VerifyNoOutstandingExpectation();
         }
 

@@ -8,6 +8,7 @@ using RecipeBook.Api.Controllers.Resources;
 using RecipeBook.Api.Features.Product.Commands.Add;
 using RecipeBook.Api.Features.Product.Commands.Delete;
 using RecipeBook.Api.Features.Product.Commands.Share;
+using RecipeBook.Api.Features.Product.Commands.ShareAll;
 using RecipeBook.Api.Features.Product.Commands.Update;
 using RecipeBook.Api.Features.Product.Queries.GetEdit;
 using RecipeBook.Api.Features.Product.Queries.Search;
@@ -97,6 +98,16 @@ namespace RecipeBook.Api.Controllers
             CancellationToken cancellationToken)
         {
             var command = new ShareCommand { ProductId = model.ProductId, TargetUserId = model.TargetUserId };
+            var response = await _mediator.Send(command, cancellationToken);
+            return Ok(response);
+        }
+
+        [HttpPost("shareall")]
+        public async Task<ActionResult<JobStartedCommandResponse?>> ShareAllAsync(
+            [FromBody] ProductShareAllModel model,
+            CancellationToken cancellationToken)
+        {
+            var command = new StartShareAllCommand { TargetUserId = model.TargetUserId, Filters = model.Filters };
             var response = await _mediator.Send(command, cancellationToken);
             return Ok(response);
         }

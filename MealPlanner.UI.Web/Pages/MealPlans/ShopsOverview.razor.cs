@@ -3,19 +3,23 @@ using Blazored.Modal.Services;
 using Blazored.SessionStorage;
 using Common.Constants;
 using Common.Pagination;
+using Common.Services.Jobs.Http;
+using Common.Constants.Jobs;
 using Common.UI;
 using MealPlanner.Services.Http;
+using MealPlanner.Shared.Constants;
 using MealPlanner.Shared.Models;
 using MealPlanner.UI.Web.Pages.RecipeBooks;
 using MealPlanner.UI.Web.Services;
 using MealPlanner.UI.Web.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Common.Models;
 
 namespace MealPlanner.UI.Web.Pages.MealPlans
 {
     [Authorize]
-    public partial class ShopsOverview
+    public partial class ShopsOverview : IAsyncDisposable
     {
         private ConfirmDialog _dialog = default!;
         private GridTemplate<ShopModel>? _shopsGrid;
@@ -23,6 +27,9 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
         private BlazorBootstrap.SortDirection _nameSortDirection = BlazorBootstrap.SortDirection.Ascending;
         private int _gridKey = 0;
         private bool _firstLoad = true;
+        private bool _isSharingAll;
+        private int _shareAllPercent;
+        private IJobProgressClient? _shareProgressClient;
 
         [CascadingParameter(Name = "MessageComponent")]
         private IMessageComponent? MessageComponent { get; set; }
@@ -38,6 +45,9 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
 
         [Inject]
         public ISessionStorageService SessionStorage { get; set; } = default!;
+
+        [Inject]
+        public IServiceProvider ServiceProvider { get; set; } = default!;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -149,13 +159,76 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
                 return;
             }
 
-            if (!response.Succeeded)
+            if (!response.Succeeded || response.JobId is null)
             {
                 await ShowErrorAsync(response.Message ?? Resources.ShopsOverview.ShareAllFailed);
                 return;
             }
 
-            await ShowInfoAsync(Resources.ShopsOverview.ShareAllSucceeded);
+            await StartTrackingJobAsync(response.JobId.Value);
+        }
+
+        private async Task StartTrackingJobAsync(Guid jobId)
+        {
+            _isSharingAll = true;
+            _shareAllPercent = 0;
+            StateHasChanged();
+
+            _shareProgressClient = ServiceProvider.GetRequiredService<IJobProgressClient>();
+            _shareProgressClient.ProgressReceived += OnShareProgressReceived;
+
+            await _shareProgressClient.ConnectAsync(jobId, ApiConfigNames.MealPlanner);
+        }
+
+        private void OnShareProgressReceived(JobStatusModel status)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                _shareAllPercent = status.PercentComplete;
+
+                if (status.Status is JobStatus.Completed or JobStatus.Failed)
+                {
+                    await StopTrackingJobAsync(status);
+                    return;
+                }
+
+                StateHasChanged();
+            });
+        }
+
+        private async Task StopTrackingJobAsync(JobStatusModel status)
+        {
+            _isSharingAll = false;
+
+            if (_shareProgressClient is not null)
+            {
+                _shareProgressClient.ProgressReceived -= OnShareProgressReceived;
+                await _shareProgressClient.DisposeAsync();
+                _shareProgressClient = null;
+            }
+
+            if (status.Status == JobStatus.Completed)
+            {
+                await ShowInfoAsync(Resources.ShopsOverview.ShareAllSucceeded);
+            }
+            else
+            {
+                await ShowErrorAsync(status.ErrorMessage ?? Resources.ShopsOverview.ShareAllFailed);
+            }
+
+            if (_shopsGrid is not null)
+                await _shopsGrid.RefreshDataAsync();
+
+            StateHasChanged();
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            if (_shareProgressClient is not null)
+            {
+                _shareProgressClient.ProgressReceived -= OnShareProgressReceived;
+                await _shareProgressClient.DisposeAsync();
+            }
         }
 
         private async Task<List<Common.Pagination.FilterItem>?> GetCurrentFiltersAsync()

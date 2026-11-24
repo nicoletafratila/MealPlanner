@@ -131,7 +131,7 @@ namespace RecipeBook.Services.Http
             }
         }
 
-        public async Task<JobStartedModel?> ShareAllAsync(
+        public async Task<JobStartedCommandResponse?> ShareAllAsync(
             string targetUserId,
             IEnumerable<FilterItem>? filters = null,
             CancellationToken cancellationToken = default)
@@ -139,7 +139,7 @@ namespace RecipeBook.Services.Http
             try
             {
                 var model = new RecipeShareAllModel { TargetUserId = targetUserId, Filters = filters };
-                var r = await PostAsync<RecipeShareAllModel, JobStartedModel>($"{_controller}/{ApiRouteSegments.ShareAll}", model, cancellationToken);
+                var r = await PostAsync<RecipeShareAllModel, JobStartedCommandResponse>($"{_controller}/{ApiRouteSegments.ShareAll}", model, cancellationToken);
                 InvalidateCache();
                 return r;
             }

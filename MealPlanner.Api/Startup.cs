@@ -2,11 +2,17 @@ using System.Reflection;
 using System.Text;
 using AutoMapper;
 using Common.Data.DataContext;
+using Common.Data.Profiles;
+using Common.Data.Repository;
+using Common.Data.TableConfigurations;
+using Common.Services.Jobs;
+using Common.Services.Jobs.Hubs;
 using Duende.IdentityModel;
 using Identity.Data.Profiles;
 using Identity.Data.TableConfigurations;
 using MealPlanner.Api.Abstractions;
 using MealPlanner.Api.Repositories;
+using MealPlanner.Api.Services;
 using MealPlanner.Data.Profiles;
 using MealPlanner.Data.TableConfigurations;
 using MediatR;
@@ -27,7 +33,8 @@ namespace MealPlanner.Api
             services.AddSingleton(new TableConfigurationAssemblies([
                 typeof(RecipeTableConfiguration).Assembly,
                 typeof(MealPlanTableConfiguration).Assembly,
-                typeof(RefreshTokenTableConfiguration).Assembly
+                typeof(RefreshTokenTableConfiguration).Assembly,
+                typeof(JobTableConfiguration).Assembly
             ]));
         }
 
@@ -45,6 +52,7 @@ namespace MealPlanner.Api
             cfg.AddProfile<ShopProfile>();
             cfg.AddProfile<ShopDisplaySequenceProfile>();
             cfg.AddProfile<ApplicationUserProfile>();
+            cfg.AddProfile<JobProfile>();
         }
 
         protected override void RegisterServices(IServiceCollection services)
@@ -52,7 +60,13 @@ namespace MealPlanner.Api
             services.AddSingleton<RecipeBookClientConfig>();
 
             services.AddHttpClient<IRecipeBookClient, RecipeBookClient>()
-                .ConfigureHttpClient(ConfigureRecipeBookClient); 
+                .ConfigureHttpClient(ConfigureRecipeBookClient);
+
+            services.AddSignalR();
+            services.AddSingleton<IJobQueue, JobQueue>();
+            services.AddScoped<IJobProgressNotifier, JobProgressNotifier>();
+            services.AddScoped<IJobProcessor, ShopJobProcessor>();
+            services.AddHostedService<JobDispatcherService>();
 
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(Common.Core.ValidationBehavior<,>));
@@ -88,6 +102,7 @@ namespace MealPlanner.Api
             services.AddScoped<IMealPlanRepository, MealPlanRepository>();
             services.AddScoped<IShoppingListRepository, ShoppingListRepository>();
             services.AddScoped<IShopRepository, ShopRepository>();
+            services.AddScoped<IJobRepository, JobRepository>();
 
             services.AddAuthentication(options =>
                 {
@@ -150,6 +165,7 @@ namespace MealPlanner.Api
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapHub<JobProgressHub>("/hubs/job-progress");
             });
         }
 

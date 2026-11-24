@@ -43,6 +43,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Common.Constants\Common.Constants.csproj" />
     <ProjectReference Include="..\Common.Data.DataContext\Common.Data.DataContext.csproj" />
+    <ProjectReference Include="..\Common.Services.Jobs\Common.Services.Jobs.csproj" />
     <ProjectReference Include="..\MealPlanner.Api\MealPlanner.Api.csproj" />
   </ItemGroup>
 

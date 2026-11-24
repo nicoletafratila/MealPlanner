@@ -622,7 +622,7 @@ namespace RecipeBook.Services.Http.Tests
             // Arrange
             const string targetUserId = "user2";
             var jobId = Guid.NewGuid();
-            var expectedResponse = new JobStartedModel { Succeeded = true, JobId = jobId };
+            var expectedResponse = new JobStartedCommandResponse { Succeeded = true, JobId = jobId };
 
             var mockHttp = new MockHttpMessageHandler();
 
@@ -705,7 +705,7 @@ namespace RecipeBook.Services.Http.Tests
         public async Task ShareAllAsync_InvalidatesCache_NextSearchHitsHttp()
         {
             var paged = new PagedList<RecipeModel>([new RecipeModel()], new Metadata { PageNumber = 1, PageSize = 10, TotalCount = 1 });
-            var shareAllResponse = new JobStartedModel { Succeeded = true, JobId = Guid.NewGuid() };
+            var shareAllResponse = new JobStartedCommandResponse { Succeeded = true, JobId = Guid.NewGuid() };
 
             var mockHttp = new MockHttpMessageHandler();
             mockHttp.Expect(HttpMethod.Get, $"{BaseAddress}{RecipePath}/search*")
