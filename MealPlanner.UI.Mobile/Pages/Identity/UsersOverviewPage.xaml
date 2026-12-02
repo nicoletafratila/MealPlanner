@@ -39,13 +39,13 @@
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="2" Spacing="6" HorizontalOptions="End">
                                     <HorizontalStackLayout Spacing="6" HorizontalOptions="End">
-                                        <Label Text="🟢" FontSize="18" Semantics.Description="{x:Static res:UsersOverviewPage.ActiveLabel}"
+                                        <Label Text="🟢" FontSize="18" SemanticProperties.Description="{x:Static res:UsersOverviewPage.ActiveLabel}"
                                                IsVisible="{Binding IsActive}" />
-                                        <Label Text="⚪" FontSize="18" Semantics.Description="{x:Static res:UsersOverviewPage.InactiveLabel}"
+                                        <Label Text="⚪" FontSize="18" SemanticProperties.Description="{x:Static res:UsersOverviewPage.InactiveLabel}"
                                                IsVisible="{Binding IsActive, Converter={x:Static converters:InvertBoolConverter.Instance}}" />
-                                        <Label Text="🔒" FontSize="18" Semantics.Description="{x:Static res:UsersOverviewPage.LockedLabel}"
+                                        <Label Text="🔒" FontSize="18" SemanticProperties.Description="{x:Static res:UsersOverviewPage.LockedLabel}"
                                                IsVisible="{Binding IsLockedOut}" />
-                                        <Label Text="🔓" FontSize="18" Semantics.Description="{x:Static res:UsersOverviewPage.UnlockedLabel}"
+                                        <Label Text="🔓" FontSize="18" SemanticProperties.Description="{x:Static res:UsersOverviewPage.UnlockedLabel}"
                                                IsVisible="{Binding IsLockedOut, Converter={x:Static converters:InvertBoolConverter.Instance}}" />
                                     </HorizontalStackLayout>
                                     <Button Text="{x:Static res:UsersOverviewPage.UnlockButton}"

@@ -6,9 +6,9 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
-  <!-- All non-MAUI projects target net10.0 -->
+  <!-- All non-MAUI projects target net11.0 -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'MealPlanner.UI.Mobile'">
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
 
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
@@ -16,65 +16,73 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- Microsoft .NET 10 runtime packages (all ship at the same patch) -->
-    <!-- EF Core providers converge with the main group in .NET 10 -->
-    <MicrosoftEFCore>10.0.13</MicrosoftEFCore>
-    <MicrosoftEFCoreSqlServer>10.0.13</MicrosoftEFCoreSqlServer>
-    <MicrosoftEFCoreSqlite>10.0.13</MicrosoftEFCoreSqlite>
-    <MicrosoftEFCoreInMemory>10.0.13</MicrosoftEFCoreInMemory>
-    <MicrosoftEFCoreDesign>10.0.13</MicrosoftEFCoreDesign>
+    <!-- Microsoft .NET 11 runtime packages (all ship at the same patch) -->
+    <!-- EF Core providers converge with the main group in .NET 11 -->
+    <MicrosoftEFCore>11.0.0</MicrosoftEFCore>
+    <MicrosoftEFCoreSqlServer>11.0.0</MicrosoftEFCoreSqlServer>
+    <MicrosoftEFCoreSqlite>11.0.0</MicrosoftEFCoreSqlite>
+    <MicrosoftEFCoreInMemory>11.0.0</MicrosoftEFCoreInMemory>
+    <MicrosoftEFCoreDesign>11.0.0</MicrosoftEFCoreDesign>
     <!-- Other Microsoft packages -->
-    <MicrosoftAspNetCoreAuthenticationJwtBearer>10.0.13</MicrosoftAspNetCoreAuthenticationJwtBearer>
-    <MicrosoftAspNetCoreComponents>10.0.13</MicrosoftAspNetCoreComponents>
-    <MicrosoftAspNetCoreComponentsWebAssemblyAuthentication>10.0.13</MicrosoftAspNetCoreComponentsWebAssemblyAuthentication>
-    <MicrosoftAspNetCoreDiagnosticsEntityFrameworkCore>10.0.13</MicrosoftAspNetCoreDiagnosticsEntityFrameworkCore>
-    <MicrosoftAspNetCoreIdentityEntityFrameworkCore>10.0.13</MicrosoftAspNetCoreIdentityEntityFrameworkCore>
-    <MicrosoftAspNetCoreIdentityUI>10.0.13</MicrosoftAspNetCoreIdentityUI>
-    <MicrosoftAspNetCoreSignalRClient>10.0.13</MicrosoftAspNetCoreSignalRClient>
+    <MicrosoftAspNetCoreAuthenticationJwtBearer>11.0.0</MicrosoftAspNetCoreAuthenticationJwtBearer>
+    <MicrosoftAspNetCoreComponents>11.0.0</MicrosoftAspNetCoreComponents>
+    <MicrosoftAspNetCoreComponentsWebAssemblyAuthentication>11.0.0</MicrosoftAspNetCoreComponentsWebAssemblyAuthentication>
+    <MicrosoftAspNetCoreDiagnosticsEntityFrameworkCore>11.0.0</MicrosoftAspNetCoreDiagnosticsEntityFrameworkCore>
+    <MicrosoftAspNetCoreIdentityEntityFrameworkCore>11.0.0</MicrosoftAspNetCoreIdentityEntityFrameworkCore>
+    <MicrosoftAspNetCoreIdentityUI>11.0.0</MicrosoftAspNetCoreIdentityUI>
+    <MicrosoftAspNetCoreSignalRClient>11.0.0</MicrosoftAspNetCoreSignalRClient>
+    <!-- Microsoft.Data.SqlClient ships on its own cadence, independent of the target .NET version.
+         Left as-is: 8.x is a major bump, needs a separate breaking-change check. -->
     <MicrosoftDataSqlClient>7.1.1</MicrosoftDataSqlClient>
-    <MicrosoftDataSqlite>10.0.13</MicrosoftDataSqlite>
-    <MicrosoftExtensionsCachingMemory>10.0.13</MicrosoftExtensionsCachingMemory>
-    <MicrosoftExtensionsConfigurationAbstractions>10.0.13</MicrosoftExtensionsConfigurationAbstractions>
-    <MicrosoftExtensionsConfigurationJson>10.0.13</MicrosoftExtensionsConfigurationJson>
-    <MicrosoftExtensionsDependencyInjection>10.0.13</MicrosoftExtensionsDependencyInjection>
-    <MicrosoftExtensionsHttp>10.0.13</MicrosoftExtensionsHttp>
-    <MicrosoftExtensionsLoggingAbstractions>10.0.13</MicrosoftExtensionsLoggingAbstractions>
-    <MicrosoftExtensionsLoggingDebug>10.0.13</MicrosoftExtensionsLoggingDebug>
+    <MicrosoftDataSqlite>11.0.0</MicrosoftDataSqlite>
+    <MicrosoftExtensionsCachingMemory>11.0.0</MicrosoftExtensionsCachingMemory>
+    <MicrosoftExtensionsConfiguration>11.0.0</MicrosoftExtensionsConfiguration>
+    <MicrosoftExtensionsConfigurationAbstractions>11.0.0</MicrosoftExtensionsConfigurationAbstractions>
+    <MicrosoftExtensionsConfigurationJson>11.0.0</MicrosoftExtensionsConfigurationJson>
+    <MicrosoftExtensionsDependencyInjection>11.0.0</MicrosoftExtensionsDependencyInjection>
+    <MicrosoftExtensionsHttp>11.0.0</MicrosoftExtensionsHttp>
+    <MicrosoftExtensionsLoggingAbstractions>11.0.0</MicrosoftExtensionsLoggingAbstractions>
+    <MicrosoftExtensionsLoggingDebug>11.0.0</MicrosoftExtensionsLoggingDebug>
     <!-- Transitive override: Microsoft.IdentityModel pulls a vulnerable System.Security.Cryptography.Pkcs by default -->
-    <SystemSecurityCryptographyPkcs>10.0.13</SystemSecurityCryptographyPkcs>
+    <SystemSecurityCryptographyPkcs>11.0.0</SystemSecurityCryptographyPkcs>
     <!-- MAUI (ships on a separate cadence) -->
-    <MicrosoftMaui>10.0.110</MicrosoftMaui>
+    <MicrosoftMaui>11.0.10</MicrosoftMaui>
     <CommunityToolkitMvvm>8.4.2</CommunityToolkitMvvm>
+    <!-- CommunityToolkitMaui left as-is: 17.x is two majors ahead, needs a separate breaking-change check -->
     <CommunityToolkitMaui>15.0.1</CommunityToolkitMaui>
     <!-- Test infrastructure -->
-    <MicrosoftNETTestSdk>18.11.0</MicrosoftNETTestSdk>
+    <MicrosoftNETTestSdk>18.12.0</MicrosoftNETTestSdk>
     <NUnitVersion>5.0.0</NUnitVersion>
     <NUnitAnalyzers>4.15.0</NUnitAnalyzers>
     <NUnit3TestAdapter>6.3.1</NUnit3TestAdapter>
-    <CoverletCollector>10.1.0</CoverletCollector>
+    <CoverletCollector>10.1.1</CoverletCollector>
     <!-- Third-party -->
-    <AngleSharp>1.8.5</AngleSharp>
+    <AngleSharp>1.11.0</AngleSharp>
+    <!-- AutoMapper left as-is: 17.x moved to a commercial license, needs a separate decision -->
     <AutoMapper>16.3.0</AutoMapper>
-    <BlazorBootstrap>4.0.0</BlazorBootstrap>
+    <BlazorBootstrap>4.1.0</BlazorBootstrap>
+    <!-- BlazorExpressChartJS left as-is: 2.x is a major bump, needs a breaking-change check -->
     <BlazorExpressChartJS>1.2.4</BlazorExpressChartJS>
     <BlazoredLocalStorage>4.5.0</BlazoredLocalStorage>
     <BlazoredModal>7.3.1</BlazoredModal>
     <BlazoredSessionStorage>2.4.0</BlazoredSessionStorage>
     <BootstrapDialog>3.3.4.1</BootstrapDialog>
-    <BUnit>2.12.5</BUnit>
-    <DuendeIdentityServer>8.0.10</DuendeIdentityServer>
-    <DuendeIdentityServerAspNetIdentity>8.0.10</DuendeIdentityServerAspNetIdentity>
+    <BUnit>2.15.2</BUnit>
+    <DuendeIdentityServer>8.0.11</DuendeIdentityServer>
+    <DuendeIdentityServerAspNetIdentity>8.0.11</DuendeIdentityServerAspNetIdentity>
     <FluentValidation>12.2.0</FluentValidation>
+    <!-- MediatR left as-is: 13.x+ moved to a commercial license, needs a separate decision -->
     <MediatR>12.5.0</MediatR>
     <Moq>4.21.0</Moq>
-    <MudBlazor>9.11.0</MudBlazor>
+    <MudBlazor>9.14.0</MudBlazor>
     <NewtonsoftJson>13.0.4</NewtonsoftJson>
-    <QuestPDF>2026.9.1</QuestPDF>
+    <QuestPDF>2026.9.2</QuestPDF>
     <RichardSzalayMockHttp>7.1.0</RichardSzalayMockHttp>
-    <Serilog>4.4.0</Serilog>
-    <SerilogAspNetCore>10.0.0</SerilogAspNetCore>
-    <SerilogSinksMSSqlServer>10.0.0</SerilogSinksMSSqlServer>
-    <SkiaSharp>4.153.1</SkiaSharp>
+    <Serilog>4.4.1</Serilog>
+    <SerilogAspNetCore>11.0.0</SerilogAspNetCore>
+    <SerilogSinksMSSqlServer>10.0.1</SerilogSinksMSSqlServer>
+    <SkiaSharp>4.158.0</SkiaSharp>
+    <!-- SwashbuckleAspNetCore left as-is: 11.x is a major bump, needs a breaking-change check -->
     <SwashbuckleAspNetCore>10.3.1</SwashbuckleAspNetCore>
   </PropertyGroup>
 
