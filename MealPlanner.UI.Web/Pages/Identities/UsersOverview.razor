@@ -23,7 +23,7 @@
     </div>
 
     <div class="card-body">
-        <GridTemplate TItem="ApplicationUserModel" @key="@_gridKey" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass">
+        <GridTemplate TItem="ApplicationUserModel" @key="@_gridKey" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass" ShowLoadingPlaceholder="false">
             <Columns>
                 <GridColumn TItem="ApplicationUserModel" HeaderText="@Resources.UsersOverview.ColumnIndex" PropertyName="Index" Filterable="false" Sortable="false">
                     @context.Index

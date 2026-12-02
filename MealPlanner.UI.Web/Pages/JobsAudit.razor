@@ -45,7 +45,7 @@
     </div>
 
     <div class="card-body">
-        <GridTemplate TItem="JobModel" @key="@_gridKey" @ref="_jobsGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass">
+        <GridTemplate TItem="JobModel" @key="@_gridKey" @ref="_jobsGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass" ShowLoadingPlaceholder="false">
             <Columns>
                 <GridColumn TItem="JobModel" PropertyName="CreatedAt" SortString="CreatedAt" SortKeySelector="item => item.CreatedAt" SortDirection="@_createdAtSortDirection" Filterable="false">
                     <HeaderContent>

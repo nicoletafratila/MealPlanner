@@ -48,7 +48,7 @@
     </div>
 
     <div class="card-body">
-        <GridTemplate TItem="LogModel" @key="@_gridKey" @ref="_logsGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass">
+        <GridTemplate TItem="LogModel" @key="@_gridKey" @ref="_logsGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass" ShowLoadingPlaceholder="false">
             <Columns>
                 <GridColumn TItem="LogModel" PropertyName="Timestamp" SortString="Timestamp" SortKeySelector="item => item.Timestamp" SortDirection="@_timestampSortDirection" Filterable="false">
                     <HeaderContent>

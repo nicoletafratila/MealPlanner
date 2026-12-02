@@ -57,7 +57,7 @@
 
                 <div class="card-body">
                     <ValidationMessage For="@(() => MealPlan.Recipes)" />
-                    <GridTemplate TItem="RecipeModel" @ref="_selectedRecipeGrid" DataProvider="RecipesDataProviderAsync" TableGridClass="@_tableGridClass" AllowPaging="false">
+                    <GridTemplate TItem="RecipeModel" @ref="_selectedRecipeGrid" DataProvider="RecipesDataProviderAsync" TableGridClass="@_tableGridClass" AllowPaging="false" ShowLoadingPlaceholder="false">
                         <Caption>@Resources.MealPlanEdit.TableCaptionRecipes</Caption>
                         <Columns>
                             <GridColumn TItem="RecipeModel" Filterable="false">

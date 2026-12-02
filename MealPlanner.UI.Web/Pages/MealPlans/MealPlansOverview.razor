@@ -41,7 +41,7 @@
     </div>
 
     <div class="card-body">
-        <GridTemplate TItem="MealPlanModel" @key="@_gridKey" @ref="_mealPlansGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass">
+        <GridTemplate TItem="MealPlanModel" @key="@_gridKey" @ref="_mealPlansGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass" ShowLoadingPlaceholder="false">
             <Columns>
                 <GridColumn TItem="MealPlanModel" HeaderText="@Resources.MealPlansOverview.ColumnIndex" PropertyName="Index" Filterable="false" Sortable="false">
                     @context.Index

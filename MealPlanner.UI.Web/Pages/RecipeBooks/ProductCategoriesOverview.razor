@@ -30,7 +30,7 @@
     </div>
 
     <div class="card-body">
-        <GridTemplate TItem="ProductCategoryModel" @key="@_gridKey" @ref="_categoriesGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass">
+        <GridTemplate TItem="ProductCategoryModel" @key="@_gridKey" @ref="_categoriesGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass" ShowLoadingPlaceholder="false">
             <Columns>
                 <GridColumn TItem="ProductCategoryModel" HeaderText="@Resources.ProductCategoriesOverview.HeaderIndex" PropertyName="Index" Filterable="false" Sortable="false">
                     @context.Index

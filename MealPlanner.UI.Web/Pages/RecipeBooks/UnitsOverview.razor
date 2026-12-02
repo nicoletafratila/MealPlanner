@@ -36,7 +36,7 @@
     </div>
 
     <div class="card-body">
-        <GridTemplate TItem="UnitModel" @key="@_gridKey" @ref="_unitsGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass">
+        <GridTemplate TItem="UnitModel" @key="@_gridKey" @ref="_unitsGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass" ShowLoadingPlaceholder="false">
             <Columns>
                 <GridColumn TItem="UnitModel" HeaderText="@Resources.UnitsOverview.HeaderIndex" PropertyName="Index" Filterable="false" Sortable="false">
                     @context.Index
