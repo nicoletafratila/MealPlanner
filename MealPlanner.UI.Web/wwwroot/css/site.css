@@ -55,6 +55,16 @@
     display: none;
 }
 
+/* Blazor.Bootstrap 4.1.0 added a second, separate skeleton: while the grid's very
+   first data fetch is in flight, every column's filters-row cell (even non-filterable
+   ones) renders a PlaceholderContainer/Placeholder pair - <span class="placeholder-glow">
+   wrapping <span class="placeholder col-12"> - instead of its real filter control. This
+   is a different component/markup from the tbody td.placeholder-glow above, so it needs
+   its own rule. */
+.hide-loading-placeholder th .placeholder-glow {
+    display: none;
+}
+
 /* The card fills its grid track — the track sizing (desktop auto-fill columns,
    single column on phones) lives in GridTemplate.razor's .table-grid rules. */
 .card-template {
