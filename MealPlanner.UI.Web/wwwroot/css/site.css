@@ -37,6 +37,27 @@
     background-color: #fff !important;
 }
 
+/* A sortable column's header wraps the label + sort-direction icon in a real
+   <button class="bb-grid-sort-button">. Blazor.Bootstrap ships a CSS reset for this class
+   in its own stylesheet, but _Layout.cshtml never links _content/Blazor.Bootstrap/blazor.bootstrap.css
+   (only its .js is referenced) - so the button falls back to the browser's native button chrome
+   (gray background, border, padding), which reads as an actual button next to columns that opt
+   out of the built-in header (Sortable="false"/Filterable="false" with a custom HeaderContent,
+   e.g. RecipesOverview's Category column) and render as a bare <span> instead. Reproduce
+   Blazor.Bootstrap's own reset here so sortable headers read as plain text + icon, matching
+   the custom ones. */
+.bb-table thead .bb-grid-sort-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
 .card-gridTemplate {
     width: max-content;
     min-width: stretch;
@@ -63,6 +84,16 @@
    its own rule. */
 .hide-loading-placeholder th .placeholder-glow {
     display: none;
+}
+
+/* Hiding the skeleton above collapses the filters-row <th> to near-zero height (just the
+   0.3rem cell padding), since its only content was the now-hidden placeholder span. Once
+   the first data fetch resolves, the real filter control (~38px Bootstrap input/button)
+   mounts and the row visibly grows - a layout jump. `height` on a table cell acts as a
+   floor, not a fixed size, so reserving the loaded control's height up front here is a
+   no-op once real content renders, but stops the row from ever being shorter than that. */
+.bb-table thead tr:nth-child(2) th {
+    height: 49px;
 }
 
 /* The card fills its grid track — the track sizing (desktop auto-fill columns,
