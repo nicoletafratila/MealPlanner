@@ -16,8 +16,10 @@ namespace MealPlanner.UI.Web.Pages
     public partial class JobsAudit
     {
         private static readonly string[] StatusOptions = ["Pending", "Running", "Completed", "Failed"];
+        private static readonly string[] TypeOptions = ["Recipe", "Product", "Shop"];
 
         private const string StatusFilterStorageKey = "JobsAuditStatusFilter";
+        private const string TypeFilterStorageKey = "JobsAuditTypeFilter";
         private const string CreatedFromFilterStorageKey = "JobsAuditCreatedFromFilter";
         private const string CreatedToFilterStorageKey = "JobsAuditCreatedToFilter";
 
@@ -29,6 +31,8 @@ namespace MealPlanner.UI.Web.Pages
         private bool _customFilterCorrectionApplied;
 
         private string? StatusFilter { get; set; }
+
+        private string? TypeFilter { get; set; }
 
         private DateTime? CreatedFromFilter { get; set; }
 
@@ -46,6 +50,7 @@ namespace MealPlanner.UI.Web.Pages
         protected override async Task OnInitializedAsync()
         {
             StatusFilter = await SessionStorage.GetItemAsync<string>(name: StatusFilterStorageKey);
+            TypeFilter = await SessionStorage.GetItemAsync<string>(name: TypeFilterStorageKey);
             CreatedFromFilter = await SessionStorage.GetItemAsync<DateTime?>(name: CreatedFromFilterStorageKey);
             CreatedToFilter = await SessionStorage.GetItemAsync<DateTime?>(name: CreatedToFilterStorageKey);
         }
@@ -66,7 +71,7 @@ namespace MealPlanner.UI.Web.Pages
                 }
             }
 
-            var hasCustomFilter = !string.IsNullOrWhiteSpace(StatusFilter) || CreatedFromFilter.HasValue || CreatedToFilter.HasValue;
+            var hasCustomFilter = !string.IsNullOrWhiteSpace(StatusFilter) || !string.IsNullOrWhiteSpace(TypeFilter) || CreatedFromFilter.HasValue || CreatedToFilter.HasValue;
             if (!_customFilterCorrectionApplied && hasCustomFilter)
             {
                 _customFilterCorrectionApplied = true;
@@ -96,6 +101,7 @@ namespace MealPlanner.UI.Web.Pages
         private async Task OnCustomFilterChangedAsync()
         {
             await SessionStorage.SetItemAsync(StatusFilter, name: StatusFilterStorageKey);
+            await SessionStorage.SetItemAsync(TypeFilter, name: TypeFilterStorageKey);
             await SessionStorage.SetItemAsync(CreatedFromFilter, CreatedFromFilterStorageKey);
             await SessionStorage.SetItemAsync(CreatedToFilter, CreatedToFilterStorageKey);
 
@@ -177,6 +183,9 @@ namespace MealPlanner.UI.Web.Pages
         {
             if (!string.IsNullOrWhiteSpace(StatusFilter) && Enum.TryParse<JobStatus>(StatusFilter, out var status))
                 filters.Add(new Common.Pagination.FilterItem("Status", status.ToString(), Common.Pagination.FilterOperator.Equals));
+
+            if (!string.IsNullOrWhiteSpace(TypeFilter) && Enum.TryParse<JobType>(TypeFilter, out var type))
+                filters.Add(new Common.Pagination.FilterItem("Type", type.ToString(), Common.Pagination.FilterOperator.Equals));
 
             if (CreatedFromFilter.HasValue)
                 filters.Add(new Common.Pagination.FilterItem("CreatedAt", CreatedFromFilter.Value.Date, Common.Pagination.FilterOperator.GreaterThanOrEquals));

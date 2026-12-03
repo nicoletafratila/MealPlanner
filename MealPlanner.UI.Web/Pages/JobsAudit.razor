@@ -15,8 +15,8 @@
 
         .jobs-columns th:nth-child(2),
         .jobs-columns td:nth-child(2) {
-            width: 100px !important;
-            max-width: 100px !important;
+            width: 150px !important;
+            max-width: 150px !important;
         }
 
         .jobs-columns th:nth-child(3),
@@ -25,12 +25,16 @@
             max-width: 150px !important;
         }
 
+        .jobs-columns th:nth-child(6),
+        .jobs-columns td:nth-child(6) {
+            width: 100px !important;
+            max-width: 100px !important;
+        }
+
         .jobs-columns th:nth-child(4),
         .jobs-columns td:nth-child(4),
         .jobs-columns th:nth-child(5),
         .jobs-columns td:nth-child(5),
-        .jobs-columns th:nth-child(6),
-        .jobs-columns td:nth-child(6),
         .jobs-columns th:nth-child(7),
         .jobs-columns td:nth-child(7),
         .jobs-columns th:nth-child(8),
@@ -63,8 +67,22 @@
                         @context.CreatedAt
                     </ChildContent>
                 </GridColumn>
-                <GridColumn TItem="JobModel" HeaderText="@Resources.JobsAudit.HeaderType" PropertyName="Type" Sortable="false" Filterable="false">
-                    @context.Type
+                <GridColumn TItem="JobModel" PropertyName="Type" Sortable="false" Filterable="false">
+                    <HeaderContent>
+                        <div class="filter-header">
+                            <span>@Resources.JobsAudit.HeaderType</span>
+                            <div class="filter-control">
+                                <ComboBox Id="jobTypeFilter" Items="TypeOptions" IdSelector="c => c" TextSelector="c => c"
+                                          @bind-Value="TypeFilter"
+                                          @bind-Value:after="OnCustomFilterChangedAsync"
+                                          Placeholder="@Resources.JobsAudit.AllTypesOption"
+                                          ShowClearButton="true" />
+                            </div>
+                        </div>
+                    </HeaderContent>
+                    <ChildContent>
+                        @context.Type
+                    </ChildContent>
                 </GridColumn>
                 <GridColumn TItem="JobModel" PropertyName="Status" Sortable="false" Filterable="false">
                     <HeaderContent>
