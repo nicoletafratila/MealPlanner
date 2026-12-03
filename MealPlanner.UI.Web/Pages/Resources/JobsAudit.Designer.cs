@@ -70,6 +70,15 @@ namespace MealPlanner.UI.Web.Pages.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to All types.
+        /// </summary>
+        internal static string AllTypesOption {
+            get {
+                return ResourceManager.GetString("AllTypesOption", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to From.
         /// </summary>
         internal static string DateFromPlaceholder {

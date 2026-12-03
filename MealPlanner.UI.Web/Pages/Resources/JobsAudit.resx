@@ -69,6 +69,9 @@
   <data name="AllStatusesOption" xml:space="preserve">
     <value>All statuses</value>
   </data>
+  <data name="AllTypesOption" xml:space="preserve">
+    <value>All types</value>
+  </data>
   <data name="DateFromPlaceholder" xml:space="preserve">
     <value>From</value>
   </data>
