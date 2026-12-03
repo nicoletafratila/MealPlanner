@@ -1,4 +1,3 @@
-button on shooping list do not overlap like those in recipe when window is small
 product data from shopping list overlap when window is smalll
 pagination goes outside the window when is small
 
