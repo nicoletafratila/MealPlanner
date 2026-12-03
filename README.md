@@ -1,4 +1,4 @@
-product data from shopping list overlap when window is smalll
+fix warnings
 pagination goes outside the window when is small
 
 
