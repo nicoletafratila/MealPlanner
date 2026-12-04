@@ -59,7 +59,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.Identity
                         p.Filters != null &&
                         p.Filters.Any(f => f.PropertyName == "Username" && (string)f.Value! == "ali")),
                     CancellationToken.None))
-                .ReturnsAsync(new PagedList<ApplicationUserModel>([new ApplicationUserModel { UserId = "1", Username = "alice" }], metadata));
+                .ReturnsAsync(new PagedList<ApplicationUserModel>(new[] { new ApplicationUserModel { UserId = "1", Username = "alice" } }, metadata));
 
             await _viewModel.SearchCommand.ExecuteAsync(null);
 
@@ -76,14 +76,14 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.Identity
             var firstMetadata = Metadata.Create(1, 20, 40);
             _userServiceMock
                 .Setup(x => x.SearchAsync(It.Is<QueryParameters<ApplicationUserModel>>(p => p.PageNumber == 1), CancellationToken.None))
-                .ReturnsAsync(new PagedList<ApplicationUserModel>([new ApplicationUserModel { UserId = "1", Username = "alice" }], firstMetadata));
+                .ReturnsAsync(new PagedList<ApplicationUserModel>(new[] { new ApplicationUserModel { UserId = "1", Username = "alice" } }, firstMetadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
             var secondMetadata = Metadata.Create(2, 20, 40);
             _userServiceMock
                 .Setup(x => x.SearchAsync(It.Is<QueryParameters<ApplicationUserModel>>(p => p.PageNumber == 2), CancellationToken.None))
-                .ReturnsAsync(new PagedList<ApplicationUserModel>([new ApplicationUserModel { UserId = "2", Username = "bob" }], secondMetadata));
+                .ReturnsAsync(new PagedList<ApplicationUserModel>(new[] { new ApplicationUserModel { UserId = "2", Username = "bob" } }, secondMetadata));
 
             await _viewModel.NextPageCommand.ExecuteAsync(null);
 
@@ -112,7 +112,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.Identity
             var metadata = Metadata.Create(1, 20, 40);
             _userServiceMock
                 .Setup(x => x.SearchAsync(It.Is<QueryParameters<ApplicationUserModel>>(p => p.PageNumber == 1), CancellationToken.None))
-                .ReturnsAsync(new PagedList<ApplicationUserModel>([new ApplicationUserModel { UserId = "1", Username = "alice" }], metadata));
+                .ReturnsAsync(new PagedList<ApplicationUserModel>(new[] { new ApplicationUserModel { UserId = "1", Username = "alice" } }, metadata));
 
             await _viewModel.PreviousPageCommand.ExecuteAsync(null);
 
@@ -129,7 +129,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.Identity
             var reloadMetadata = Metadata.Create(1, 20, 1);
             _userServiceMock
                 .Setup(x => x.SearchAsync(It.IsAny<QueryParameters<ApplicationUserModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<ApplicationUserModel>([new ApplicationUserModel { UserId = "user-1", Username = "alice", IsLockedOut = false }], reloadMetadata));
+                .ReturnsAsync(new PagedList<ApplicationUserModel>(new[] { new ApplicationUserModel { UserId = "user-1", Username = "alice", IsLockedOut = false } }, reloadMetadata));
 
             await _viewModel.UnlockUserCommand.ExecuteAsync("user-1");
 

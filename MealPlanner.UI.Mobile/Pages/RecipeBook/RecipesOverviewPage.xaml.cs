@@ -22,7 +22,7 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook
             _vm.LoadCommand.Execute(null);
         }
 
-        private async void OnSelectCategoryTapped(object sender, TappedEventArgs e)
+        private async void OnSelectCategoryTapped(object? sender, TappedEventArgs e)
         {
             var items = _vm.Categories.Where(c => c.Id != Guid.Empty).Select(c => new SelectorItem(c, c.Name)).ToList();
             var popup = new SelectorPopup(
@@ -35,7 +35,7 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook
                 _vm.SelectedCategory = category;
         }
 
-        private async void OnShareAllTapped(object sender, EventArgs e)
+        private async void OnShareAllTapped(object? sender, EventArgs e)
         {
             var users = await _vm.GetShareUsersAsync();
             if (users.Count == 0)

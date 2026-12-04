@@ -248,14 +248,14 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             var firstItem = new RecipeModel(Guid.NewGuid(), "Pasta");
             _recipeServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<RecipeModel>>(), CancellationToken.None))
-                .ReturnsAsync(RecipesPage([firstItem], 1, 20, 40));
+                .ReturnsAsync(RecipesPage(new[] { firstItem }, 1, 20, 40));
 
             await _viewModel.SearchCommand.ExecuteAsync(null);
 
             var secondItem = new RecipeModel(Guid.NewGuid(), "Salad");
             _recipeServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<RecipeModel>>(p => p.PageNumber == 2), CancellationToken.None))
-                .ReturnsAsync(RecipesPage([secondItem], 2, 20, 40));
+                .ReturnsAsync(RecipesPage(new[] { secondItem }, 2, 20, 40));
 
             await _viewModel.NextPageCommand.ExecuteAsync(null);
 

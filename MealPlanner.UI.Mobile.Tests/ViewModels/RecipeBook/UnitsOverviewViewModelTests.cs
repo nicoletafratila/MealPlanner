@@ -1,4 +1,4 @@
-using Common.Constants.Units;
+﻿using Common.Constants.Units;
 using Common.Models;
 using Common.Pagination;
 using MealPlanner.UI.Mobile.ViewModels.RecipeBook;
@@ -52,7 +52,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
 
             _unitServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<UnitModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<UnitModel>([new UnitModel(Guid.NewGuid(), "Kilogram", UnitType.Weight)], metadata));
+                .ReturnsAsync(new PagedList<UnitModel>(new[] { new UnitModel(Guid.NewGuid(), "Kilogram", UnitType.Weight) }, metadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -65,14 +65,14 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             var firstMetadata = Metadata.Create(1, 200, 400);
             _unitServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<UnitModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<UnitModel>([new UnitModel(Guid.NewGuid(), "Kilogram", UnitType.Weight)], firstMetadata));
+                .ReturnsAsync(new PagedList<UnitModel>(new[] { new UnitModel(Guid.NewGuid(), "Kilogram", UnitType.Weight) }, firstMetadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
             var secondMetadata = Metadata.Create(2, 200, 400);
             _unitServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<UnitModel>>(p => p.PageNumber == 2), CancellationToken.None))
-                .ReturnsAsync(new PagedList<UnitModel>([new UnitModel(Guid.NewGuid(), "Liter", UnitType.Liquid)], secondMetadata));
+                .ReturnsAsync(new PagedList<UnitModel>(new[] { new UnitModel(Guid.NewGuid(), "Liter", UnitType.Liquid) }, secondMetadata));
 
             await _viewModel.NextPageCommand.ExecuteAsync(null);
 
@@ -103,7 +103,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             _unitServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<UnitModel>>(p => p.Filters == null), CancellationToken.None))
                 .ReturnsAsync(new PagedList<UnitModel>(
-                    [new UnitModel(Guid.NewGuid(), "Kilogram", UnitType.Weight), new UnitModel(Guid.NewGuid(), "Liter", UnitType.Liquid)], metadata));
+                    new[] { new UnitModel(Guid.NewGuid(), "Kilogram", UnitType.Weight), new UnitModel(Guid.NewGuid(), "Liter", UnitType.Liquid) }, metadata));
 
             _viewModel.SearchText = string.Empty;
             if (_viewModel.SearchCommand.ExecutionTask is { } task)

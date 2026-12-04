@@ -86,7 +86,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             var shop = new ShopModel(Guid.NewGuid(), "Lidl");
             var category = new ProductCategoryModel(Guid.NewGuid(), "Dairy");
             var unit = new UnitModel(Guid.NewGuid(), "Liter", UnitType.Volume);
-            SetupLoadDependencies([shop], [category], [unit]);
+            SetupLoadDependencies(new[] { shop }, new[] { category }, new[] { unit });
 
             _viewModel.ShoppingListId = Guid.Empty.ToString();
 
@@ -114,7 +114,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public void OnShoppingListIdChanged_ExistingShoppingList_LoadsModelAndSelectsMatchingShop()
         {
             var shop = new ShopModel(Guid.NewGuid(), "Lidl");
-            SetupLoadDependencies([shop]);
+            SetupLoadDependencies(new[] { shop });
 
             var id = Guid.NewGuid();
             var existing = new ShoppingListEditModel(id, "Week 1 list", shop.Id) { Products = [] };
@@ -246,7 +246,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public void OnShoppingListIdChanged_ReappliedForSameNewShoppingList_DoesNotClearAddedProducts()
         {
             var shop = new ShopModel(Guid.NewGuid(), "Lidl");
-            SetupLoadDependencies([shop], [], []);
+            SetupLoadDependencies(new[] { shop }, [], []);
 
             _viewModel.ShoppingListId = Guid.Empty.ToString();
 
@@ -386,7 +386,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             var plan = new MealPlanModel(Guid.NewGuid(), "Week 1");
             _mealPlanServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<MealPlanModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<MealPlanModel>([plan], Metadata.Create(1, 200, 1)));
+                .ReturnsAsync(new PagedList<MealPlanModel>(new[] { plan }, Metadata.Create(1, 200, 1)));
 
             var result = await _viewModel.LoadMealPlansForSelectionAsync();
 
@@ -454,7 +454,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
             _recipeServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<RecipeModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<RecipeModel>([recipe], Metadata.Create(1, 500, 1)));
+                .ReturnsAsync(new PagedList<RecipeModel>(new[] { recipe }, Metadata.Create(1, 500, 1)));
 
             var result = await _viewModel.LoadRecipesForSelectionAsync();
 

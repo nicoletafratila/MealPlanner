@@ -1,4 +1,4 @@
-using Common.Models;
+﻿using Common.Models;
 using Common.Pagination;
 using MealPlanner.UI.Mobile.ViewModels.RecipeBook;
 using Moq;
@@ -51,7 +51,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
 
             _categoryServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<RecipeCategoryModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<RecipeCategoryModel>([new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1)], metadata));
+                .ReturnsAsync(new PagedList<RecipeCategoryModel>(new[] { new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1) }, metadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -65,7 +65,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             _categoryServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<RecipeCategoryModel>>(p => p.Filters == null), CancellationToken.None))
                 .ReturnsAsync(new PagedList<RecipeCategoryModel>(
-                    [new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1), new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2)], metadata));
+                    new[] { new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1), new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2) }, metadata));
 
             _viewModel.SearchText = string.Empty;
             if (_viewModel.SearchCommand.ExecutionTask is { } task)
@@ -82,14 +82,14 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             var firstMetadata = Metadata.Create(1, 200, 400);
             _categoryServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<RecipeCategoryModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<RecipeCategoryModel>([new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1)], firstMetadata));
+                .ReturnsAsync(new PagedList<RecipeCategoryModel>(new[] { new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1) }, firstMetadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
             var secondMetadata = Metadata.Create(2, 200, 400);
             _categoryServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<RecipeCategoryModel>>(p => p.PageNumber == 2), CancellationToken.None))
-                .ReturnsAsync(new PagedList<RecipeCategoryModel>([new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2)], secondMetadata));
+                .ReturnsAsync(new PagedList<RecipeCategoryModel>(new[] { new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2) }, secondMetadata));
 
             await _viewModel.NextPageCommand.ExecuteAsync(null);
 

@@ -1,4 +1,4 @@
-using Common.Models;
+﻿using Common.Models;
 using Common.Pagination;
 using Common.Services.Jobs.Http;
 using Identity.Services.Http;
@@ -92,7 +92,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             _productServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ProductModel>>(), CancellationToken.None))
                 .Callback<QueryParameters<ProductModel>, CancellationToken>((p, _) => captured = p)
-                .ReturnsAsync(new PagedList<ProductModel>([new ProductModel(Guid.NewGuid(), "Milk")], metadata));
+                .ReturnsAsync(new PagedList<ProductModel>(new[] { new ProductModel(Guid.NewGuid(), "Milk") }, metadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -130,14 +130,14 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             var firstMetadata = Metadata.Create(1, 20, 40);
             _productServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ProductModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<ProductModel>([new ProductModel(Guid.NewGuid(), "Milk")], firstMetadata));
+                .ReturnsAsync(new PagedList<ProductModel>(new[] { new ProductModel(Guid.NewGuid(), "Milk") }, firstMetadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
             var secondMetadata = Metadata.Create(2, 20, 40);
             _productServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<ProductModel>>(p => p.PageNumber == 2), CancellationToken.None))
-                .ReturnsAsync(new PagedList<ProductModel>([new ProductModel(Guid.NewGuid(), "Bread")], secondMetadata));
+                .ReturnsAsync(new PagedList<ProductModel>(new[] { new ProductModel(Guid.NewGuid(), "Bread") }, secondMetadata));
 
             await _viewModel.NextPageCommand.ExecuteAsync(null);
 
@@ -181,7 +181,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
             _productServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<ProductModel>>(p => p.Filters == null), CancellationToken.None))
                 .ReturnsAsync(new PagedList<ProductModel>(
-                    [new ProductModel(Guid.NewGuid(), "Milk"), new ProductModel(Guid.NewGuid(), "Bread")], metadata));
+                    new[] { new ProductModel(Guid.NewGuid(), "Milk"), new ProductModel(Guid.NewGuid(), "Bread") }, metadata));
 
             _viewModel.SearchText = string.Empty;
             if (_viewModel.SearchCommand.ExecutionTask is { } task)

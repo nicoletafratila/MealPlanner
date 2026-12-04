@@ -15,7 +15,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
             BindingContext = _vm = viewModel;
         }
 
-        private async void OnShareTapped(object sender, EventArgs e)
+        private async void OnShareTapped(object? sender, EventArgs e)
         {
             var users = await _vm.GetShareUsersAsync();
             if (users.Count == 0)

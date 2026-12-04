@@ -107,7 +107,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             var category = new RecipeCategoryModel(Guid.NewGuid(), "Dessert");
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
             var shop = new ShopModel(Guid.NewGuid(), "Lidl");
-            SetupLoadDependencies([category], [recipe], [shop]);
+            SetupLoadDependencies(new[] { category }, new[] { recipe }, new[] { shop });
 
             ApplyMealPlanId(_viewModel, Guid.Empty.ToString());
 
@@ -144,7 +144,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public void OnMealPlanIdChanged_ExistingMealPlan_LoadsPlanRecipesFromService()
         {
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
-            SetupLoadDependencies(recipes: [recipe]);
+            SetupLoadDependencies(recipes: new[] { recipe });
 
             var id = Guid.NewGuid();
             var existing = new MealPlanEditModel(id, "Week 1") { Recipes = [recipe] };
@@ -167,7 +167,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public void LoadAsync_NewMealPlanWithPreselectedRecipeId_AddsRecipeToPlan()
         {
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
-            SetupLoadDependencies(recipes: [recipe]);
+            SetupLoadDependencies(recipes: new[] { recipe });
 
             ApplyMealPlanId(_viewModel, Guid.Empty.ToString(), recipe.Id.ToString());
 
@@ -182,7 +182,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public void LoadAsync_ExistingMealPlanWithPreselectedRecipeAlreadyInPlan_DoesNotAddDuplicate()
         {
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
-            SetupLoadDependencies(recipes: [recipe]);
+            SetupLoadDependencies(recipes: new[] { recipe });
 
             var id = Guid.NewGuid();
             var existing = new MealPlanEditModel(id, "Week 1") { Recipes = [recipe] };
@@ -202,7 +202,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             var category = new RecipeCategoryModel(categoryId, "Dessert");
             var matchingRecipe = new RecipeModel(Guid.NewGuid(), "Cake") { RecipeCategoryId = categoryId.ToString() };
             var otherRecipe = new RecipeModel(Guid.NewGuid(), "Soup") { RecipeCategoryId = Guid.NewGuid().ToString() };
-            SetupLoadDependencies(categories: [category], recipes: [matchingRecipe, otherRecipe]);
+            SetupLoadDependencies(categories: new[] { category }, recipes: new[] { matchingRecipe, otherRecipe });
 
             ApplyMealPlanId(_viewModel, Guid.Empty.ToString());
             _viewModel.SelectedRecipe = matchingRecipe;
@@ -222,7 +222,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         {
             var recipe1 = new RecipeModel(Guid.NewGuid(), "Cake");
             var recipe2 = new RecipeModel(Guid.NewGuid(), "Soup");
-            SetupLoadDependencies(recipes: [recipe1, recipe2]);
+            SetupLoadDependencies(recipes: new[] { recipe1, recipe2 });
 
             ApplyMealPlanId(_viewModel, Guid.Empty.ToString());
 
@@ -235,7 +235,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public void OnSelectedCategoryChanged_WithNull_ShowsAllRecipes()
         {
             var recipe1 = new RecipeModel(Guid.NewGuid(), "Cake");
-            SetupLoadDependencies(recipes: [recipe1]);
+            SetupLoadDependencies(recipes: new[] { recipe1 });
 
             ApplyMealPlanId(_viewModel, Guid.Empty.ToString());
 
@@ -274,7 +274,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         {
             var category = new RecipeCategoryModel(Guid.NewGuid(), "Dessert");
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
-            SetupLoadDependencies([category], [recipe], []);
+            SetupLoadDependencies(new[] { category }, new[] { recipe }, []);
 
             ApplyMealPlanId(_viewModel, Guid.Empty.ToString());
 
@@ -374,7 +374,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public async Task SaveAsync_ExistingMealPlanValid_CallsUpdateAsync()
         {
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
-            SetupLoadDependencies(recipes: [recipe]);
+            SetupLoadDependencies(recipes: new[] { recipe });
             var id = Guid.NewGuid();
             var existing = new MealPlanEditModel(id, "Week 1") { Recipes = [recipe] };
             _mealPlanServiceMock
@@ -432,7 +432,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public async Task MakeShoppingListAsync_WhenPlanHasNoRecipes_DoesNothing()
         {
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
-            SetupLoadDependencies(recipes: [recipe]);
+            SetupLoadDependencies(recipes: new[] { recipe });
             var id = Guid.NewGuid();
             var existing = new MealPlanEditModel(id, "Week 1") { Recipes = [] };
             _mealPlanServiceMock
@@ -456,7 +456,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         public async Task MakeShoppingListAsync_WhenNoShopsAvailable_SetsError()
         {
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
-            SetupLoadDependencies(recipes: [recipe]);
+            SetupLoadDependencies(recipes: new[] { recipe });
             var id = Guid.NewGuid();
             var existing = new MealPlanEditModel(id, "Week 1") { Recipes = [recipe] };
             _mealPlanServiceMock

@@ -79,7 +79,7 @@ namespace MealPlanner.UI.Mobile.Services
                 {
                     PageSize = 500,
                     Sorting = NameSorting,
-                    Filters = [new FilterItem("ThumbnailOnly", true, FilterOperator.Equals)]
+                    Filters = new[] { new FilterItem("ThumbnailOnly", true, FilterOperator.Equals) }
                 });
                 Replace(Products, result?.Items);
                 _productsLoadedAt = DateTimeOffset.UtcNow;
@@ -103,7 +103,7 @@ namespace MealPlanner.UI.Mobile.Services
                 {
                     PageSize = 500,
                     Sorting = NameSorting,
-                    Filters = [new FilterItem("ThumbnailOnly", true, FilterOperator.Equals)]
+                    Filters = new[] { new FilterItem("ThumbnailOnly", true, FilterOperator.Equals) }
                 });
                 Replace(Recipes, result?.Items);
                 _recipesLoadedAt = DateTimeOffset.UtcNow;

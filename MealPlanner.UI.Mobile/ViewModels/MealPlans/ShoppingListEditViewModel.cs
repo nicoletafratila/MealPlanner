@@ -227,17 +227,17 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
                     {
                         PageSize = 500,
                         Sorting = DefaultSorting,
-                        Filters = [new FilterItem("ThumbnailOnly", true, FilterOperator.Equals)]
+                        Filters = new[] { new FilterItem("ThumbnailOnly", true, FilterOperator.Equals) }
                     })
                     : await productService.SearchAsync(new QueryParameters<ProductModel>
                     {
                         PageSize = 500,
                         Sorting = DefaultSorting,
-                        Filters =
-                        [
+                        Filters = new[]
+                        {
                             new FilterItem("ThumbnailOnly", true, FilterOperator.Equals),
                             new FilterItem("ProductCategoryId", categoryId.ToString(), FilterOperator.Equals)
-                        ]
+                        }
                     });
                 ProductsByCategory = result is not null
                     ? new ObservableCollection<ProductModel>(result.Items)

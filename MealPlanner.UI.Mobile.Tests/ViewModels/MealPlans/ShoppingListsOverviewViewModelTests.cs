@@ -1,4 +1,4 @@
-using Common.Models;
+﻿using Common.Models;
 using Common.Pagination;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
@@ -53,7 +53,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             _shoppingListServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ShoppingListModel>>(), CancellationToken.None))
                 .Callback<QueryParameters<ShoppingListModel>, CancellationToken>((p, _) => captured = p)
-                .ReturnsAsync(new PagedList<ShoppingListModel>([new ShoppingListModel(Guid.NewGuid(), "Week 1 list")], metadata));
+                .ReturnsAsync(new PagedList<ShoppingListModel>(new[] { new ShoppingListModel(Guid.NewGuid(), "Week 1 list") }, metadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -104,7 +104,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             _shoppingListServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<ShoppingListModel>>(p => p.Filters == null), CancellationToken.None))
                 .ReturnsAsync(new PagedList<ShoppingListModel>(
-                    [new ShoppingListModel(Guid.NewGuid(), "Week 1 list"), new ShoppingListModel(Guid.NewGuid(), "Week 2 list")], metadata));
+                    new[] { new ShoppingListModel(Guid.NewGuid(), "Week 1 list"), new ShoppingListModel(Guid.NewGuid(), "Week 2 list") }, metadata));
 
             _viewModel.SearchText = string.Empty;
             if (_viewModel.SearchCommand.ExecutionTask is { } task)

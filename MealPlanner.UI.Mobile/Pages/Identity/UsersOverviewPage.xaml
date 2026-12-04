@@ -35,7 +35,7 @@
                                         <Label Text="{Binding FirstName}" FontSize="12" />
                                         <Label Text="{Binding LastName}" FontSize="12" />
                                     </HorizontalStackLayout>
-                                    <Label Text="{Binding EmailAddress}" FontSize="12" TextColor="{StaticResource DarkGray}" />
+                                    <Label Text="{Binding Email}" FontSize="12" TextColor="{StaticResource DarkGray}" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="2" Spacing="6" HorizontalOptions="End">
                                     <HorizontalStackLayout Spacing="6" HorizontalOptions="End">

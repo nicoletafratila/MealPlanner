@@ -16,7 +16,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
             BindingContext = _vm = viewModel;
         }
 
-        private async void OnSelectShopTapped(object sender, TappedEventArgs e)
+        private async void OnSelectShopTapped(object? sender, TappedEventArgs e)
         {
             var items = _vm.Shops
                 .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
@@ -32,7 +32,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
                 _vm.SelectedShop = shop;
         }
 
-        private async void OnSelectProductTapped(object sender, TappedEventArgs e)
+        private async void OnSelectProductTapped(object? sender, TappedEventArgs e)
         {
             var items = _vm.ProductsByCategory.Select(p => new SelectorItem(p, p.Name, p.ProductCategoryName, p.ThumbnailUrl)).ToList();
             var popup = new SelectorPopup(
@@ -45,7 +45,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
                 _vm.SelectedProduct = product;
         }
 
-        private async void OnAddFromMealPlanClicked(object sender, EventArgs e)
+        private async void OnAddFromMealPlanClicked(object? sender, EventArgs e)
         {
             var plans = await _vm.LoadMealPlansForSelectionAsync();
             if (plans is null || plans.Count == 0) return;
@@ -61,7 +61,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
                 await _vm.AddFromMealPlanAsync(plan);
         }
 
-        private async void OnAddFromRecipeClicked(object sender, EventArgs e)
+        private async void OnAddFromRecipeClicked(object? sender, EventArgs e)
         {
             var recipes = await _vm.LoadRecipesForSelectionAsync();
             if (recipes is null || recipes.Count == 0) return;
@@ -77,7 +77,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
                 await _vm.AddFromRecipeAsync(recipe);
         }
 
-        private async void OnProductCollectedChanged(object sender, CheckedChangedEventArgs e)
+        private async void OnProductCollectedChanged(object? sender, CheckedChangedEventArgs e)
         {
             if (sender is not CheckBox { BindingContext: ShoppingListProductEditModel item })
                 return;

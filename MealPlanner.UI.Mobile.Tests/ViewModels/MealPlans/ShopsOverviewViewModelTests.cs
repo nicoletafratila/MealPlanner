@@ -1,4 +1,4 @@
-using Common.Models;
+﻿using Common.Models;
 using Common.Pagination;
 using Common.Services.Jobs.Http;
 using Identity.Services.Http;
@@ -82,7 +82,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             _shopServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ShopModel>>(), CancellationToken.None))
                 .Callback<QueryParameters<ShopModel>, CancellationToken>((p, _) => captured = p)
-                .ReturnsAsync(new PagedList<ShopModel>([new ShopModel(Guid.NewGuid(), "Lidl")], metadata));
+                .ReturnsAsync(new PagedList<ShopModel>(new[] { new ShopModel(Guid.NewGuid(), "Lidl") }, metadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -132,14 +132,14 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             var firstMetadata = Metadata.Create(1, 100, 200);
             _shopServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ShopModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<ShopModel>([new ShopModel(Guid.NewGuid(), "Lidl")], firstMetadata));
+                .ReturnsAsync(new PagedList<ShopModel>(new[] { new ShopModel(Guid.NewGuid(), "Lidl") }, firstMetadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
             var secondMetadata = Metadata.Create(2, 100, 200);
             _shopServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<ShopModel>>(p => p.PageNumber == 2), CancellationToken.None))
-                .ReturnsAsync(new PagedList<ShopModel>([new ShopModel(Guid.NewGuid(), "Kaufland")], secondMetadata));
+                .ReturnsAsync(new PagedList<ShopModel>(new[] { new ShopModel(Guid.NewGuid(), "Kaufland") }, secondMetadata));
 
             await _viewModel.NextPageCommand.ExecuteAsync(null);
 
@@ -196,7 +196,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             _shopServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<ShopModel>>(p => p.Filters == null), CancellationToken.None))
                 .ReturnsAsync(new PagedList<ShopModel>(
-                    [new ShopModel(Guid.NewGuid(), "Lidl"), new ShopModel(Guid.NewGuid(), "Kaufland")], metadata));
+                    new[] { new ShopModel(Guid.NewGuid(), "Lidl"), new ShopModel(Guid.NewGuid(), "Kaufland") }, metadata));
 
             _viewModel.SearchText = string.Empty;
             if (_viewModel.SearchCommand.ExecutionTask is { } task)

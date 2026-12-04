@@ -1,4 +1,4 @@
-using Common.Models;
+﻿using Common.Models;
 using Common.Pagination;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
@@ -54,7 +54,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             _mealPlanServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<MealPlanModel>>(), CancellationToken.None))
                 .Callback<QueryParameters<MealPlanModel>, CancellationToken>((p, _) => captured = p)
-                .ReturnsAsync(new PagedList<MealPlanModel>([new MealPlanModel(Guid.NewGuid(), "Week 1")], metadata));
+                .ReturnsAsync(new PagedList<MealPlanModel>(new[] { new MealPlanModel(Guid.NewGuid(), "Week 1") }, metadata));
 
             await _viewModel.SearchCommand.ExecuteAsync(null);
 
@@ -104,7 +104,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             var metadata = Metadata.Create(1, 20, 1);
             _mealPlanServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<MealPlanModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<MealPlanModel>([new MealPlanModel(Guid.NewGuid(), "Week 1")], metadata));
+                .ReturnsAsync(new PagedList<MealPlanModel>(new[] { new MealPlanModel(Guid.NewGuid(), "Week 1") }, metadata));
 
             await _viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -124,14 +124,14 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             var firstMetadata = Metadata.Create(1, 20, 40);
             _mealPlanServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<MealPlanModel>>(), CancellationToken.None))
-                .ReturnsAsync(new PagedList<MealPlanModel>([new MealPlanModel(Guid.NewGuid(), "Week 1")], firstMetadata));
+                .ReturnsAsync(new PagedList<MealPlanModel>(new[] { new MealPlanModel(Guid.NewGuid(), "Week 1") }, firstMetadata));
 
             await _viewModel.SearchCommand.ExecuteAsync(null);
 
             var secondMetadata = Metadata.Create(2, 20, 40);
             _mealPlanServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<MealPlanModel>>(p => p.PageNumber == 2), CancellationToken.None))
-                .ReturnsAsync(new PagedList<MealPlanModel>([new MealPlanModel(Guid.NewGuid(), "Week 2")], secondMetadata));
+                .ReturnsAsync(new PagedList<MealPlanModel>(new[] { new MealPlanModel(Guid.NewGuid(), "Week 2") }, secondMetadata));
 
             await _viewModel.NextPageCommand.ExecuteAsync(null);
 

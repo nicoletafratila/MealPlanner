@@ -13,7 +13,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
             BindingContext = viewModel;
         }
 
-        private async void OnSelectRecipeTapped(object sender, TappedEventArgs e)
+        private async void OnSelectRecipeTapped(object? sender, TappedEventArgs e)
         {
             if (BindingContext is not MealPlanEditViewModel viewModel)
                 return;
@@ -29,7 +29,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
                 viewModel.SelectedRecipe = recipe;
         }
 
-        private async void OnSelectCategoryTapped(object sender, TappedEventArgs e)
+        private async void OnSelectCategoryTapped(object? sender, TappedEventArgs e)
         {
             if (BindingContext is not MealPlanEditViewModel viewModel)
                 return;

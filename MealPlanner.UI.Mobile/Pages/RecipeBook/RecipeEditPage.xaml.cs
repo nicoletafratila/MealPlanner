@@ -16,7 +16,7 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook
             BindingContext = _vm = viewModel;
         }
 
-        private async void OnSelectProductTapped(object sender, TappedEventArgs e)
+        private async void OnSelectProductTapped(object? sender, TappedEventArgs e)
         {
             var items = _vm.ProductsByCategory.Select(p => new SelectorItem(p, p.Name, p.ProductCategoryName, p.ThumbnailUrl)).ToList();
             var popup = new SelectorPopup(
@@ -29,7 +29,7 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook
                 _vm.SelectedProduct = product;
         }
 
-        private async void OnSelectCategoryTapped(object sender, TappedEventArgs e)
+        private async void OnSelectCategoryTapped(object? sender, TappedEventArgs e)
         {
             var items = _vm.Categories.Select(c => new SelectorItem(c, c.Name)).ToList();
             var popup = new SelectorPopup(
@@ -42,7 +42,7 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook
                 _vm.SelectedCategory = category;
         }
 
-        private async void OnSelectProductCategoryTapped(object sender, TappedEventArgs e)
+        private async void OnSelectProductCategoryTapped(object? sender, TappedEventArgs e)
         {
             var items = _vm.ProductCategories.Select(c => new SelectorItem(c, c.Name)).ToList();
             var popup = new SelectorPopup(
@@ -55,7 +55,7 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook
                 _vm.SelectedProductCategory = category;
         }
 
-        private async void OnSelectUnitTapped(object sender, TappedEventArgs e)
+        private async void OnSelectUnitTapped(object? sender, TappedEventArgs e)
         {
             var items = _vm.UnitsForProduct.Select(u => new SelectorItem(u, u.Name)).ToList();
             var popup = new SelectorPopup(
@@ -68,7 +68,7 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook
                 _vm.SelectedUnit = unit;
         }
 
-        private async void OnShareTapped(object sender, EventArgs e)
+        private async void OnShareTapped(object? sender, EventArgs e)
         {
             var users = await _vm.GetShareUsersAsync();
             if (users.Count == 0)

@@ -47,7 +47,7 @@ public partial class PasswordEntry : ContentView
         UpdateToggleState();
     }
 
-    private void OnToggleClicked(object sender, EventArgs e)
+    private void OnToggleClicked(object? sender, EventArgs e)
     {
         PasswordField.IsPassword = !PasswordField.IsPassword;
         UpdateToggleState();
