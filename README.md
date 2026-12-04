@@ -1,9 +1,3 @@
-fix warnings
-pagination goes outside the window when is small
-
-
-
-
 Mobile
 add contact us, about me, privacy policy in the login view
 register is missing first, last name, phone no

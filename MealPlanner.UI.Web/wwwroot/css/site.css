@@ -280,6 +280,34 @@
         border-color: #dee2e6;
     }
 
+/* The fixed set of up to 11 pagination <li> items (first/prev/[ellipsis]/5 page
+   numbers/[ellipsis]/next/last) doesn't wrap - .pagination is a flex row with no
+   max-width - so on a narrow window it overflows the card instead of shrinking.
+   Progressively hide the page-number/ellipsis items closest to the edges as the
+   window narrows, while always keeping First/Previous/Next/Last and the active
+   page visible. nth-child counts DOM position regardless of display:none, so the
+   three rules below stack cleanly as the width decreases. */
+@media (max-width: 575.98px) {
+    .pagination li:nth-child(3):not(.active),
+    .pagination li:nth-last-child(3):not(.active) {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .pagination li:nth-child(4):not(.active),
+    .pagination li:nth-last-child(4):not(.active) {
+        display: none;
+    }
+}
+
+@media (max-width: 360px) {
+    .pagination li:nth-child(5):not(.active),
+    .pagination li:nth-last-child(5):not(.active) {
+        display: none;
+    }
+}
+
 h1:focus {
     outline: none;
 }
