@@ -101,6 +101,9 @@
 	<data name="HeaderCategory" xml:space="preserve">
 		<value>Category</value>
 	</data>
+	<data name="NameFilterAriaLabel" xml:space="preserve">
+		<value>Filter by Name</value>
+	</data>
 	<data name="MenuName" xml:space="preserve">
     <value>Meniu</value>
   </data>

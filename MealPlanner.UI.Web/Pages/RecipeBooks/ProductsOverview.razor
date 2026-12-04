@@ -29,29 +29,41 @@
     <div class="card-body">
         <GridTemplate TItem="ProductModel" @key="@_gridKey" @ref="_productsGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass" PageSize="@_pageSize" PageSizeSelectorItems="@(new int[] { 20, 40, 60, 80, 100 })" ShowLoadingPlaceholder="false">
             <Columns>
-                <GridColumn TItem="ProductModel" HeaderText="@Resources.ProductsOverview.HeaderName" PropertyName="Name" SortString="Name" SortKeySelector="item => item.Name" IsDefaultSortColumn="true" SortDirection="@_nameSortDirection" StringComparison="StringComparison.OrdinalIgnoreCase">
-                    <div class="card-template">
-                        <div class="card-header p-0">
-                            <img src="@context.ImageUrl" class="img-fluid card-cover-img" @onclick="() => Update(context)" />
+                <GridColumn TItem="ProductModel" PropertyName="Name" SortString="Name" SortKeySelector="item => item.Name" IsDefaultSortColumn="true" SortDirection="@_nameSortDirection" StringComparison="StringComparison.OrdinalIgnoreCase" Filterable="false">
+                    <HeaderContent>
+                        <div class="name-filter-header">
+                            <span>@Resources.ProductsOverview.HeaderName</span>
+                            <div class="name-filter-control">
+                                <GridColumnFilter PropertyType="typeof(string)" PropertyTypeName="String" FilterOperator="_nameFilterOperator" FilterValue="@NameFilter"
+                                                  FilterInputLabel="@Resources.ProductsOverview.NameFilterAriaLabel"
+                                                  GridColumnFilterChanged="OnNameFilterChangedAsync" />
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <table>
-                                <tr>
-                                    <td class="fill-space">
-                                        @context.Name
-                                    </td>
-                                    <td class="min-space">
-                                        <i class="bi bi-trash text-danger fs-5 cursor-pointer" @onclick="() => DeleteAsync(context)"></i>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="fill-space">
-                                        @context.ProductCategoryName
-                                    </td>
-                                </tr>
-                            </table>
+                    </HeaderContent>
+                    <ChildContent>
+                        <div class="card-template">
+                            <div class="card-header p-0">
+                                <img src="@context.ImageUrl" class="img-fluid card-cover-img" @onclick="() => Update(context)" />
+                            </div>
+                            <div class="card-body">
+                                <table>
+                                    <tr>
+                                        <td class="fill-space">
+                                            @context.Name
+                                        </td>
+                                        <td class="min-space">
+                                            <i class="bi bi-trash text-danger fs-5 cursor-pointer" @onclick="() => DeleteAsync(context)"></i>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fill-space">
+                                            @context.ProductCategoryName
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
                         </div>
-                    </div>
+                    </ChildContent>
                 </GridColumn>
                 <GridColumn TItem="ProductModel" PropertyName="ProductCategoryName" Sortable="false" Filterable="false" StringComparison="StringComparison.OrdinalIgnoreCase">
                     <HeaderContent>

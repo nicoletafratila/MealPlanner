@@ -2,10 +2,10 @@ using BlazorBootstrap;
 using Blazored.Modal.Services;
 using Blazored.SessionStorage;
 using Common.Constants;
+using Common.Constants.Jobs;
 using Common.Models;
 using Common.Pagination;
 using Common.Services.Jobs.Http;
-using Common.Constants.Jobs;
 using Common.UI;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
@@ -23,6 +23,8 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
     public partial class RecipesOverview : IAsyncDisposable
     {
         private const string RecipeCategoryFilterIdStorageKey = "RecipeCategoryFilterId";
+        private const string NameFilterStorageKey = "RecipeNameFilter";
+        private const string NameFilterOperatorStorageKey = "RecipeNameFilterOperator";
 
         private ConfirmDialog _dialog = default!;
         private GridTemplate<RecipeModel>? _recipesGrid;
@@ -37,6 +39,8 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
         private bool _isSharingAll;
         private int _shareAllPercent;
         private IJobProgressClient? _shareProgressClient;
+        private BlazorBootstrap.FilterOperator _nameFilterOperator = BlazorBootstrap.FilterOperator.Contains;
+        private CancellationTokenSource? _nameFilterDebounceCts;
 
         [CascadingParameter(Name = "MessageComponent")]
         private IMessageComponent? MessageComponent { get; set; }
@@ -69,6 +73,8 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
 
         public string? RecipeCategoryFilterId { get; set; }
 
+        public string? NameFilter { get; set; }
+
         protected override async Task OnInitializedAsync()
         {
             var queryParameters = new QueryParameters<RecipeCategoryModel>
@@ -89,6 +95,11 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
             RecipeCategories = await RecipeCategoryService.SearchAsync(queryParameters);
 
             RecipeCategoryFilterId = await SessionStorage.GetItemAsync<string>(name: RecipeCategoryFilterIdStorageKey);
+            NameFilter = await SessionStorage.GetItemAsync<string>(name: NameFilterStorageKey);
+
+            var storedNameFilterOperator = await SessionStorage.GetItemAsync<int?>(name: NameFilterOperatorStorageKey);
+            if (storedNameFilterOperator.HasValue)
+                _nameFilterOperator = (BlazorBootstrap.FilterOperator)storedNameFilterOperator.Value;
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -107,7 +118,7 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
                 }
             }
 
-            if (!_categoryFilterCorrectionApplied && !string.IsNullOrWhiteSpace(RecipeCategoryFilterId))
+            if (!_categoryFilterCorrectionApplied && (!string.IsNullOrWhiteSpace(RecipeCategoryFilterId) || !string.IsNullOrWhiteSpace(NameFilter)))
             {
                 _categoryFilterCorrectionApplied = true;
                 _gridKey++;
@@ -208,6 +219,36 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
             StateHasChanged();
         }
 
+        private async Task OnNameFilterChangedAsync(FilterEventArgs e)
+        {
+            var filterChanged = NameFilter != e.Text || _nameFilterOperator != e.FilterOperator;
+
+            NameFilter = e.Text;
+            _nameFilterOperator = e.FilterOperator;
+
+            await SessionStorage.SetItemAsync(NameFilter, name: NameFilterStorageKey);
+            await SessionStorage.SetItemAsync((int)_nameFilterOperator, name: NameFilterOperatorStorageKey);
+
+            if (!filterChanged || _recipesGrid is null)
+                return;
+
+            _nameFilterDebounceCts?.Cancel();
+            _nameFilterDebounceCts?.Dispose();
+            var cts = new CancellationTokenSource();
+            _nameFilterDebounceCts = cts;
+
+            try
+            {
+                await Task.Delay(300, cts.Token);
+            }
+            catch (TaskCanceledException)
+            {
+                return;
+            }
+
+            await _recipesGrid.ResetPageNumberAsync();
+        }
+
         private async Task<GridDataProviderResult<RecipeModel>> DataProviderAsync(GridDataProviderRequest<RecipeModel> request)
         {
             if (request.PageSize > 0)
@@ -261,7 +302,7 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
                 .Select(f => new Common.Pagination.FilterItem(f.PropertyName, f.Value, (Common.Pagination.FilterOperator)(int)f.Operator, f.StringComparison))
                 .ToList() ?? [];
 
-            AddCategoryFilter(filters);
+            AddCustomFilters(filters);
 
             var queryParameters = new QueryParameters<RecipeModel>
             {
@@ -439,6 +480,9 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
 
         public async ValueTask DisposeAsync()
         {
+            _nameFilterDebounceCts?.Cancel();
+            _nameFilterDebounceCts?.Dispose();
+
             if (_shareProgressClient is not null)
             {
                 _shareProgressClient.ProgressReceived -= OnShareProgressReceived;
@@ -451,15 +495,18 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
             var stored = await SessionStorage.GetItemAsync<QueryParameters<RecipeModel>>();
             var filters = stored?.Filters?.ToList() ?? [];
 
-            AddCategoryFilter(filters);
+            AddCustomFilters(filters);
 
             return filters.Count > 0 ? filters : null;
         }
 
-        private void AddCategoryFilter(List<Common.Pagination.FilterItem> filters)
+        private void AddCustomFilters(List<Common.Pagination.FilterItem> filters)
         {
             if (!string.IsNullOrWhiteSpace(RecipeCategoryFilterId))
                 filters.Add(new Common.Pagination.FilterItem("RecipeCategoryId", RecipeCategoryFilterId, Common.Pagination.FilterOperator.Equals, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(NameFilter))
+                filters.Add(new Common.Pagination.FilterItem("Name", NameFilter, (Common.Pagination.FilterOperator)(int)_nameFilterOperator, StringComparison.OrdinalIgnoreCase));
         }
 
         private async Task ShowErrorAsync(string message)

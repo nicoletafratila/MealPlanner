@@ -178,6 +178,15 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Filter by Name.
+        /// </summary>
+        internal static string NameFilterAriaLabel {
+            get {
+                return ResourceManager.GetString("NameFilterAriaLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to New.
         /// </summary>
         internal static string NewButton {

@@ -30,42 +30,54 @@
     <div class="card-body">
         <GridTemplate TItem="RecipeModel" @key="@_gridKey" @ref="_recipesGrid" DataProvider="DataProviderAsync" SettingsProvider="SettingsProviderAsync" TableGridClass="@_tableGridClass" PageSize="@_pageSize" PageSizeSelectorItems="@(new int[] { 20, 40, 60, 80, 100 })" ShowLoadingPlaceholder="false">
             <Columns>
-                <GridColumn TItem="RecipeModel" HeaderText="@Resources.RecipesOverview.HeaderName" PropertyName="Name" SortString="Name" SortKeySelector="item => item.Name" IsDefaultSortColumn="true" SortDirection="@_nameSortDirection" StringComparison="StringComparison.OrdinalIgnoreCase">
-                    <div class="card-template">
-                        <div class="card-header position-relative p-0">
-                            <img src="@context.ImageUrl"
-                                 class="img-fluid card-cover-img"
-                                 @onclick="() => Update(context)" />
+                <GridColumn TItem="RecipeModel" PropertyName="Name" SortString="Name" SortKeySelector="item => item.Name" IsDefaultSortColumn="true" SortDirection="@_nameSortDirection" StringComparison="StringComparison.OrdinalIgnoreCase" Filterable="false">
+                    <HeaderContent>
+                        <div class="name-filter-header">
+                            <span>@Resources.RecipesOverview.HeaderName</span>
+                            <div class="name-filter-control">
+                                <GridColumnFilter PropertyType="typeof(string)" PropertyTypeName="String" FilterOperator="_nameFilterOperator" FilterValue="@NameFilter"
+                                                  FilterInputLabel="@Resources.RecipesOverview.NameFilterAriaLabel"
+                                                  GridColumnFilterChanged="OnNameFilterChangedAsync" />
+                            </div>
+                        </div>
+                    </HeaderContent>
+                    <ChildContent>
+                        <div class="card-template">
+                            <div class="card-header position-relative p-0">
+                                <img src="@context.ImageUrl"
+                                     class="img-fluid card-cover-img"
+                                     @onclick="() => Update(context)" />
 
-                            <i class="bi bi-plus add-icon"
-                               @onclick="() => AddToMealPlanAsync(context)"></i>
+                                <i class="bi bi-plus add-icon"
+                                   @onclick="() => AddToMealPlanAsync(context)"></i>
+                            </div>
+                            <div class="card-body">
+                                <table>
+                                    <tr>
+                                        <td class="fill-space">
+                                            @context.Name
+                                        </td>
+                                        <td class="min-space">
+                                            @if (!string.IsNullOrWhiteSpace((context.Source)))
+                                            {
+                                                <a href="@context.Source" target="_blank">
+                                                    <img src="Images\webIcon.png" alt="icon" class="small-icon">
+                                                </a>
+                                            }
+                                        </td>
+                                        <td class="min-space">
+                                            <i class="bi bi-trash text-danger fs-5 cursor-pointer" @onclick="() => DeleteAsync(context)"></i>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fill-space">
+                                            @context.RecipeCategoryName
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <table>
-                                <tr>
-                                    <td class="fill-space">
-                                        @context.Name
-                                    </td>
-                                    <td class="min-space">
-                                        @if (!string.IsNullOrWhiteSpace((context.Source)))
-                                        {
-                                            <a href="@context.Source" target="_blank">
-                                                <img src="Images\webIcon.png" alt="icon" class="small-icon">
-                                            </a>
-                                        }
-                                    </td>
-                                    <td class="min-space">
-                                        <i class="bi bi-trash text-danger fs-5 cursor-pointer" @onclick="() => DeleteAsync(context)"></i>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="fill-space">
-                                        @context.RecipeCategoryName
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
+                    </ChildContent>
                 </GridColumn>
                 <GridColumn TItem="RecipeModel" PropertyName="RecipeCategoryName" Sortable="false" Filterable="false" StringComparison="StringComparison.OrdinalIgnoreCase">
                     <HeaderContent>

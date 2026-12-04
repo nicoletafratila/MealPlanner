@@ -1,14 +1,17 @@
-.category-filter-header {
+.category-filter-header,
+.name-filter-header {
     position: relative;
     display: flex;
     align-items: center;
 }
 
-.category-filter-header span {
+.category-filter-header span,
+.name-filter-header span {
     white-space: nowrap;
 }
 
-.category-filter-control {
+.category-filter-control,
+.name-filter-control {
     position: absolute;
     top: calc(100% + 0.7rem);
     left: 0;

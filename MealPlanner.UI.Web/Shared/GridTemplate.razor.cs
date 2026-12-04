@@ -88,5 +88,13 @@ namespace MealPlanner.UI.Web.Shared
                 await gridTemplateReference.RefreshDataAsync();
             }
         }
+
+        public async Task ResetPageNumberAsync()
+        {
+            if (gridTemplateReference != null)
+            {
+                await gridTemplateReference.ResetPageNumber();
+            }
+        }
     }
 }
