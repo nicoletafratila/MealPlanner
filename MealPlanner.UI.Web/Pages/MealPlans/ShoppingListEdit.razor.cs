@@ -400,7 +400,13 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
                 );
             }
 
-            await JS.InvokeVoidAsync("copyTextToClipboard", text);
+            try
+            {
+                await JS.InvokeVoidAsync("copyTextToClipboard", text);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
 
             showCopiedMessage = true;
             StateHasChanged();
@@ -521,21 +527,18 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
 
             if (string.IsNullOrWhiteSpace(productId) || productId == "0")
             {
-                StateHasChanged();
                 return;
             }
 
             var product = await ProductService.GetEditAsync(Guid.Parse(productId));
             if (product == null || BaseUnits?.Items == null)
             {
-                StateHasChanged();
                 return;
             }
 
             var baseUnit = BaseUnits.Items.FirstOrDefault(x => x.Id == product.BaseUnitId);
             if (baseUnit == null)
             {
-                StateHasChanged();
                 return;
             }
 
@@ -545,8 +548,6 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
             var selectedUnit = Units.FirstOrDefault(x => x.Id == baseUnit.Id);
             if (selectedUnit != null)
                 selectedUnit.IsSelected = true;
-
-            StateHasChanged();
         }
 
         private async Task OnShopPickerChangedAsync(ChangeEventArgs e)
@@ -585,7 +586,13 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
 
         private async Task CheckQuantityAsync(ChangeEventArgs _)
         {
-            await JS.InvokeVoidAsync("checkQuantity");
+            try
+            {
+                await JS.InvokeVoidAsync("checkQuantity");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
         }
 
         private async Task ShowErrorAsync(string message)

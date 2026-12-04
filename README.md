@@ -1,5 +1,7 @@
+why net11.0-windows10.0.19041.0?
+
+
 Mobile
-add contact us, about me, privacy policy in the login view
 register is missing first, last name, phone no
 in all overview pages add sorting by name or date created
 meal plan -> make shopping list -> select shop picker with search and with images

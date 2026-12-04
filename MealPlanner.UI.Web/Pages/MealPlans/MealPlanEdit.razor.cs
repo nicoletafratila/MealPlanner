@@ -333,7 +333,13 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
             var pdfBytes = MealPlanPdfBuilder.Build(MealPlan);
             var fileName = $"{SanitizeFileName(MealPlan.Name)}.pdf";
 
-            await JS.InvokeVoidAsync("downloadFileFromBase64", fileName, Convert.ToBase64String(pdfBytes));
+            try
+            {
+                await JS.InvokeVoidAsync("downloadFileFromBase64", fileName, Convert.ToBase64String(pdfBytes));
+            }
+            catch (JSDisconnectedException)
+            {
+            }
         }
 
         private static string SanitizeFileName(string name)

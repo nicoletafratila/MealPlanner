@@ -94,7 +94,6 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
             await SessionStorage.SetItemAsync(resetParameters);
 
             _gridKey++;
-            StateHasChanged();
         }
 
         private async Task OnCreatedAfterDateChangedAsync(ChangeEventArgs e)
@@ -272,7 +271,13 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
                 }
             }
 
-            await JS.InvokeVoidAsync("copyTextToClipboard", text);
+            try
+            {
+                await JS.InvokeVoidAsync("copyTextToClipboard", text);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
 
             showCopiedMessage = true;
             StateHasChanged();

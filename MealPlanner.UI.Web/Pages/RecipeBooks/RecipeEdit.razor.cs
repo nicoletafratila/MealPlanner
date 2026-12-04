@@ -394,21 +394,18 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
 
             if (string.IsNullOrWhiteSpace(productId) || productId == "0" || !Guid.TryParse(productId, out var parsedProductId))
             {
-                StateHasChanged();
                 return;
             }
 
             var product = await ProductService.GetEditAsync(parsedProductId);
             if (product == null || BaseUnits?.Items == null)
             {
-                StateHasChanged();
                 return;
             }
 
             var baseUnit = BaseUnits.Items.FirstOrDefault(x => x.Id == product.BaseUnitId);
             if (baseUnit == null)
             {
-                StateHasChanged();
                 return;
             }
 
@@ -420,8 +417,6 @@ namespace MealPlanner.UI.Web.Pages.RecipeBooks
             var selectedUnit = Units.FirstOrDefault(x => x.Id == product.BaseUnitId);
             if (selectedUnit != null)
                 selectedUnit.IsSelected = true;
-
-            StateHasChanged();
         }
 
         private async Task OnInputFileChangeAsync(InputFileChangeEventArgs e)

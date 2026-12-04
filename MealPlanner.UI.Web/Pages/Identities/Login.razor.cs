@@ -81,7 +81,13 @@ namespace MealPlanner.UI.Web.Pages.Identities
         {
             if (firstRender)
             {
-                await JS.InvokeVoidAsync("focusElement", "username");
+                try
+                {
+                    await JS.InvokeVoidAsync("focusElement", "username");
+                }
+                catch (JSDisconnectedException)
+                {
+                }
             }
         }
 

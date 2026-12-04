@@ -45,6 +45,7 @@ namespace MealPlanner.UI.Mobile
             Routing.RegisterRoute("ResetPassword", typeof(ResetPasswordPage));
             Routing.RegisterRoute("Register", typeof(RegisterPage));
             Routing.RegisterRoute("PrivacyPolicyView", typeof(PrivacyPolicyPage));
+            Routing.RegisterRoute("ContactUsView", typeof(ContactUsPage));
         }
     }
 }

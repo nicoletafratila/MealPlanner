@@ -5,6 +5,7 @@
              xmlns:converters="clr-namespace:MealPlanner.UI.Mobile.Converters"
              xmlns:res="clr-namespace:MealPlanner.UI.Mobile.Pages.Identity.Resources"
              xmlns:controls="clr-namespace:MealPlanner.UI.Mobile.Views.Controls"
+             xmlns:strings="clr-namespace:MealPlanner.UI.Mobile.Resources.Strings"
              x:Class="MealPlanner.UI.Mobile.Pages.Identity.LoginPage"
              x:DataType="vm:LoginViewModel"
              Title="{x:Static res:LoginPage.PageTitle}"
@@ -50,6 +51,24 @@
             <Button Text="{x:Static res:LoginPage.ForgotPasswordButton}" Style="{StaticResource OutlineButton}"
                     Command="{Binding GoToForgotPasswordCommand}"
                     HorizontalOptions="Center" />
+
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="16" Margin="0,24,0,0">
+                <Label Text="{x:Static strings:NavStrings.ContactUs}" TextDecorations="Underline" TextColor="{StaticResource Primary}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToContactUsCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <Label Text="{x:Static strings:NavStrings.PrivacyPolicy}" TextDecorations="Underline" TextColor="{StaticResource Primary}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToPrivacyPolicyCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <Label Text="{x:Static strings:NavStrings.AboutMe}" TextDecorations="Underline" TextColor="{StaticResource Primary}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenAboutMeCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
 
         </VerticalStackLayout>
     </ScrollView>

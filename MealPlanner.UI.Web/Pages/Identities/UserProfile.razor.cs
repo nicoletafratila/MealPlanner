@@ -76,7 +76,6 @@ namespace MealPlanner.UI.Web.Pages.Identities
             {
                 ApplicationUser!.IsLockedOut = false;
                 await MessageComponent!.ShowInfoAsync(Resources.UserProfile.UnlockSucceeded);
-                StateHasChanged();
             }
         }
 

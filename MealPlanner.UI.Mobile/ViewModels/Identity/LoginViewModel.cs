@@ -53,5 +53,14 @@ namespace MealPlanner.UI.Mobile.ViewModels.Identity
 
         [RelayCommand]
         private Task GoToForgotPasswordAsync() => Shell.Current.GoToAsync("ForgotPassword");
+
+        [RelayCommand]
+        private Task GoToContactUsAsync() => Shell.Current.GoToAsync("ContactUsView");
+
+        [RelayCommand]
+        private Task GoToPrivacyPolicyAsync() => Shell.Current.GoToAsync("PrivacyPolicyView");
+
+        [RelayCommand]
+        private Task OpenAboutMeAsync() => appShellViewModel.OpenAboutMeCommand.ExecuteAsync(null);
     }
 }

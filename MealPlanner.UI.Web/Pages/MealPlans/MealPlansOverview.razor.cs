@@ -89,7 +89,6 @@ namespace MealPlanner.UI.Web.Pages.MealPlans
             await SessionStorage.SetItemAsync(resetParameters);
 
             _gridKey++;
-            StateHasChanged();
         }
 
         private async Task OnCreatedAfterDateChangedAsync(ChangeEventArgs e)
