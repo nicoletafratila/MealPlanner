@@ -55,7 +55,7 @@ namespace MealPlanner.UI.Mobile.ViewModels.Identity
                     IsLockedOut = Model?.IsLockedOut ?? false;
                     EmailConfirmed = Model?.EmailConfirmed ?? false;
                     ProfileImage = string.IsNullOrWhiteSpace(Model?.ProfilePictureUrl)
-                        ? null
+                        ? ImageSource.FromFile("profile.svg")
                         : ImageSource.FromUri(new Uri(Model.ProfilePictureUrl));
                 }
             }

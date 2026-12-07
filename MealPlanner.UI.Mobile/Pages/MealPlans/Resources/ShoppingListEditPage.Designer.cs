@@ -124,6 +124,24 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No categories found.
+        /// </summary>
+        internal static string EmptyProductCategoriesLabel {
+            get {
+                return ResourceManager.GetString("EmptyProductCategoriesLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No units found.
+        /// </summary>
+        internal static string EmptyUnitsLabel {
+            get {
+                return ResourceManager.GetString("EmptyUnitsLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to No recipes found.
         /// </summary>
         internal static string EmptyRecipesLabel {
@@ -140,7 +158,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("EmptyShopsLabel", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Shopping list copied to clipboard..
         /// </summary>
@@ -223,7 +241,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Qty.
+        ///   Looks up a localized string similar to Enter the quantity.
         /// </summary>
         internal static string PlaceholderQuantity {
             get {
@@ -240,6 +258,24 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Type to search by name....
+        /// </summary>
+        internal static string PlaceholderSearchProductCategories {
+            get {
+                return ResourceManager.GetString("PlaceholderSearchProductCategories", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Type to search by name....
+        /// </summary>
+        internal static string PlaceholderSearchUnits {
+            get {
+                return ResourceManager.GetString("PlaceholderSearchUnits", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Type to search by name....
         /// </summary>
@@ -266,7 +302,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("PlaceholderSearchShops", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Product category.
         /// </summary>
@@ -295,7 +331,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select product.
+        ///   Looks up a localized string similar to Choose....
         /// </summary>
         internal static string SelectProductTitle {
             get {
@@ -313,7 +349,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select shop.
+        ///   Looks up a localized string similar to Choose....
         /// </summary>
         internal static string SelectShopTitle {
             get {
@@ -331,7 +367,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unit.
+        ///   Looks up a localized string similar to Unit of measurement.
         /// </summary>
         internal static string UnitTitle {
             get {

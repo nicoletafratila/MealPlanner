@@ -23,8 +23,7 @@
 
             <Grid RowDefinitions="Auto" ColumnDefinitions="*">
                 <Image Source="{Binding ProfileImage}" HeightRequest="120" WidthRequest="120" Aspect="AspectFill"
-                       HorizontalOptions="Center"
-                       IsVisible="{Binding ProfileImage, Converter={x:Static converters:NotNullConverter.Instance}}" />
+                       HorizontalOptions="Center" />
                 <HorizontalStackLayout HorizontalOptions="End" VerticalOptions="Start" IsVisible="{Binding IsAdmin}">
                     <Label Text="🔒" FontSize="20" VerticalOptions="Center" IsVisible="{Binding IsLockedOut}" />
                     <Label Text="🔓" FontSize="20" VerticalOptions="Center" IsVisible="{Binding IsLockedOut, Converter={x:Static converters:InvertBoolConverter.Instance}}" />
@@ -36,9 +35,6 @@
             <Label Text="{x:Static res:UserProfilePage.UsernameLabel}" Style="{StaticResource SectionHeaderLabel}" />
             <Label Text="{Binding Model.Username}" />
 
-            <Label Text="{x:Static res:UserProfilePage.EmailLabel}" Style="{StaticResource SectionHeaderLabel}" />
-            <Entry Text="{Binding Model.Email}" Keyboard="Email" />
-
             <Label Text="{x:Static res:UserProfilePage.FirstNameLabel}" Style="{StaticResource SectionHeaderLabel}" />
             <Entry Text="{Binding Model.FirstName}" />
 
@@ -47,6 +43,9 @@
 
             <Label Text="{x:Static res:UserProfilePage.PhoneLabel}" Style="{StaticResource SectionHeaderLabel}" />
             <Entry Text="{Binding Model.PhoneNumber}" Keyboard="Telephone" />
+
+            <Label Text="{x:Static res:UserProfilePage.EmailLabel}" Style="{StaticResource SectionHeaderLabel}" />
+            <Entry Text="{Binding Model.Email}" Keyboard="Email" />
 
             <VerticalStackLayout Spacing="8" IsVisible="{Binding IsAdmin}" Margin="0,8,0,0">
                 <HorizontalStackLayout Spacing="8">

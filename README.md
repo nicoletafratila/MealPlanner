@@ -1,14 +1,11 @@
 
 Mobile
-in all overview pages add sorting by name or date created
-edit shopping list -> product region similar as recipe ingredient
 product mobile -> picker for category
 product - > filter by category
+unit -> filter by type
 shop edit->add dots to move the cateogry (context menu)
 recipe category -> add dots to move them (context menu)
-unit -> filter by type
-user -> show default imange
-user edit-> email below phone number, show default image
+in all overview pages add sorting by name or date created
 check if the resources match in all places in both apps
 full test coverage
 translate into other languages

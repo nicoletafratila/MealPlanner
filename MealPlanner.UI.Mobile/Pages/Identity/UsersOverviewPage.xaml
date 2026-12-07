@@ -25,10 +25,9 @@
                             </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="Auto,*,Auto">
                                 <Image Grid.Column="0"
-                                       Source="{Binding ProfilePictureUrl}"
+                                       Source="{Binding ProfilePictureUrl, Converter={x:Static converters:StringOrDefaultConverter.Instance}, ConverterParameter=profile.svg}"
                                        WidthRequest="44" HeightRequest="44"
-                                       Aspect="AspectFill" VerticalOptions="Center"
-                                       IsVisible="{Binding ProfilePictureUrl, Converter={x:Static converters:StringNotNullConverter.Instance}}" />
+                                       Aspect="AspectFill" VerticalOptions="Center" />
                                 <VerticalStackLayout Grid.Column="1" Spacing="2" Margin="8,0,0,0">
                                     <Label Text="{Binding Username}" FontAttributes="Bold" />
                                     <HorizontalStackLayout Spacing="4">

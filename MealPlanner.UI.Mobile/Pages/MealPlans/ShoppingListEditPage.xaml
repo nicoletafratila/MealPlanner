@@ -55,7 +55,8 @@
                         <Image Grid.Column="0"
                                Source="{Binding SelectedShop.ThumbnailUrl, Converter={x:Static converters:StringOrDefaultConverter.Instance}, ConverterParameter=shopplaceholder.jpg}"
                                WidthRequest="26" HeightRequest="26"
-                               Aspect="AspectFill" VerticalOptions="Center" />
+                               Aspect="AspectFill" VerticalOptions="Center"
+                               IsVisible="{Binding SelectedShop, Converter={x:Static converters:NotNullConverter.Instance}}" />
                         <Label Grid.Column="1" VerticalOptions="Center"
                                LineBreakMode="TailTruncation"
                                Text="{Binding SelectedShop.Name, TargetNullValue={x:Static res:ShoppingListEditPage.SelectShopTitle}}">
@@ -72,10 +73,29 @@
 
                 <!-- Add product section -->
                 <Label Text="{x:Static res:ShoppingListEditPage.AddProductLabel}" Style="{StaticResource SectionHeaderLabel}" />
-                <Picker Title="{x:Static res:ShoppingListEditPage.ProductCategoryTitle}"
-                        ItemsSource="{Binding ProductCategories}"
-                        SelectedItem="{Binding SelectedProductCategory}"
-                        ItemDisplayBinding="{Binding Name}" />
+                <Border Stroke="{StaticResource MidGray}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="10,0"
+                        MinimumHeightRequest="44"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource LightGray}, Dark=#2A2A2A}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSelectProductCategoryTapped" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" VerticalOptions="Center"
+                               LineBreakMode="TailTruncation"
+                               Text="{Binding SelectedProductCategory.Name, TargetNullValue={x:Static res:ShoppingListEditPage.ProductCategoryTitle}}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding SelectedProductCategory}" Value="{x:Null}">
+                                    <Setter Property="TextColor" Value="{StaticResource DarkGray}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Label Grid.Column="1" Text="&#x25BE;" VerticalOptions="Center"
+                               FontSize="14" TextColor="{StaticResource DarkGray}" />
+                    </Grid>
+                </Border>
                 <Border Stroke="{StaticResource MidGray}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 8"
@@ -106,10 +126,29 @@
                 </Border>
                 <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
                     <Entry Grid.Column="0" Text="{Binding QuantityText}" Placeholder="{x:Static res:ShoppingListEditPage.PlaceholderQuantity}" Keyboard="Numeric" />
-                    <Picker Grid.Column="1" Title="{x:Static res:ShoppingListEditPage.UnitTitle}"
-                            ItemsSource="{Binding UnitsForProduct}"
-                            SelectedItem="{Binding SelectedUnit}"
-                            ItemDisplayBinding="{Binding Name}" />
+                    <Border Grid.Column="1" Stroke="{StaticResource MidGray}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="10,0"
+                            MinimumHeightRequest="44"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource LightGray}, Dark=#2A2A2A}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSelectUnitTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation"
+                                   Text="{Binding SelectedUnit.Name, TargetNullValue={x:Static res:ShoppingListEditPage.UnitTitle}}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding SelectedUnit}" Value="{x:Null}">
+                                        <Setter Property="TextColor" Value="{StaticResource DarkGray}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Grid.Column="1" Text="&#x25BE;" VerticalOptions="Center"
+                                   FontSize="14" TextColor="{StaticResource DarkGray}" />
+                        </Grid>
+                    </Border>
                     <Button Grid.Column="2" Text="{x:Static res:ShoppingListEditPage.AddButton}"
                             Command="{Binding AddProductCommand}"
                             IsEnabled="{Binding SelectedProduct, Converter={x:Static converters:NotNullConverter.Instance}}"

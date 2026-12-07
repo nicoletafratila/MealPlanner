@@ -32,6 +32,19 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
                 _vm.SelectedShop = shop;
         }
 
+        private async void OnSelectProductCategoryTapped(object? sender, TappedEventArgs e)
+        {
+            var items = _vm.ProductCategories.Select(c => new SelectorItem(c, c.Name)).ToList();
+            var popup = new SelectorPopup(
+                items,
+                MealPlans.Resources.ShoppingListEditPage.ProductCategoryTitle,
+                MealPlans.Resources.ShoppingListEditPage.PlaceholderSearchProductCategories,
+                MealPlans.Resources.ShoppingListEditPage.EmptyProductCategoriesLabel);
+            var result = await this.ShowPopupAsync<object>(popup);
+            if (!result.WasDismissedByTappingOutsideOfPopup && result.Result is ProductCategoryModel category)
+                _vm.SelectedProductCategory = category;
+        }
+
         private async void OnSelectProductTapped(object? sender, TappedEventArgs e)
         {
             var items = _vm.ProductsByCategory.Select(p => new SelectorItem(p, p.Name, p.ProductCategoryName, p.ThumbnailUrl)).ToList();
@@ -43,6 +56,19 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
             var result = await this.ShowPopupAsync<object>(popup);
             if (!result.WasDismissedByTappingOutsideOfPopup && result.Result is ProductModel product)
                 _vm.SelectedProduct = product;
+        }
+
+        private async void OnSelectUnitTapped(object? sender, TappedEventArgs e)
+        {
+            var items = _vm.UnitsForProduct.Select(u => new SelectorItem(u, u.Name)).ToList();
+            var popup = new SelectorPopup(
+                items,
+                MealPlans.Resources.ShoppingListEditPage.UnitTitle,
+                MealPlans.Resources.ShoppingListEditPage.PlaceholderSearchUnits,
+                MealPlans.Resources.ShoppingListEditPage.EmptyUnitsLabel);
+            var result = await this.ShowPopupAsync<object>(popup);
+            if (!result.WasDismissedByTappingOutsideOfPopup && result.Result is UnitModel unit)
+                _vm.SelectedUnit = unit;
         }
 
         private async void OnAddFromMealPlanClicked(object? sender, EventArgs e)

@@ -190,6 +190,7 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
                 await lookupDataService.EnsureLoadedAsync();
                 Shops = lookupDataService.Shops;
                 ProductCategories = WithAllCategoriesOption(lookupDataService.ProductCategories);
+                SelectedProductCategory = ProductCategories.FirstOrDefault();
                 _allUnits = lookupDataService.Units;
 
                 if (!IsNew)
