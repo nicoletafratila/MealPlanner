@@ -313,7 +313,7 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select category.
+        ///   Looks up a localized string similar to Choose....
         /// </summary>
         internal static string SelectCategoryTitle {
             get {

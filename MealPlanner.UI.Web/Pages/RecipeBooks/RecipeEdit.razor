@@ -58,7 +58,7 @@
 
                 <div class="form-group mt-3">
                     <label for="recipeCategory" class="col-sm-3">@Resources.RecipeEdit.LabelRecipeCategory</label>
-                    <ComboBox Id="recipeCategory" Items="RecipeCategories?.Items" IdSelector="c => c.Id" TextSelector="c => c.Name" @bind-Value="Recipe.RecipeCategoryId" For="@(() => Recipe.RecipeCategoryId)" />
+                    <ComboBox Id="recipeCategory" Items="RecipeCategories?.Items" IdSelector="c => c.Id" TextSelector="c => c.Name" @bind-Value="Recipe.RecipeCategoryId" For="@(() => Recipe.RecipeCategoryId)" Placeholder="@Resources.RecipeEdit.ChooseOption" />
                     <ValidationMessage For="@(() => Recipe.RecipeCategoryId)" />
                 </div>
 
@@ -87,7 +87,7 @@
                         </div>
                         <div class="col">
                             <label for="unit">@Resources.RecipeEdit.LabelUnitOfMeasurement</label>
-                            <ComboBox Id="unit" Items="Units" IdSelector="u => u.Id.ToString()" TextSelector="u => u.Name" @bind-Value="UnitId" For="@(() => UnitId)" />
+                            <ComboBox Id="unit" Items="Units" IdSelector="u => u.Id.ToString()" TextSelector="u => u.Name" @bind-Value="UnitId" For="@(() => UnitId)" Placeholder="@Resources.RecipeEdit.ChooseOption" />
                             <ValidationMessage For="@(() => UnitId)" />
                         </div>
                         <div class="col-auto">

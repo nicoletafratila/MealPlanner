@@ -154,7 +154,7 @@
     <value>New shopping list</value>
   </data>
   <data name="SelectMealPlanTitle" xml:space="preserve">
-    <value>Select meal plan</value>
+    <value>Choose...</value>
   </data>
   <data name="PlaceholderSearchMealPlans" xml:space="preserve">
     <value>Type to search by name...</value>
@@ -163,7 +163,7 @@
     <value>No meal plans found</value>
   </data>
   <data name="SelectRecipeTitle" xml:space="preserve">
-    <value>Select recipe</value>
+    <value>Choose...</value>
   </data>
   <data name="PlaceholderSearchRecipes" xml:space="preserve">
     <value>Type to search by name...</value>

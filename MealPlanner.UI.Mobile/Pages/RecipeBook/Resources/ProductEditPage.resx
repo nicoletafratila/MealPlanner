@@ -151,13 +151,13 @@
     <value>Enter product name</value>
   </data>
   <data name="SelectCategoryTitle" xml:space="preserve">
-    <value>Select category</value>
+    <value>Choose...</value>
   </data>
   <data name="UnitLabel" xml:space="preserve">
     <value>Unit</value>
   </data>
   <data name="UnitTitle" xml:space="preserve">
-    <value>Select unit</value>
+    <value>Choose...</value>
   </data>
   <data name="SelectShareUserTitle" xml:space="preserve">
     <value>Share with user</value>

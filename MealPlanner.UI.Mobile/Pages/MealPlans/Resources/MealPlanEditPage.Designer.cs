@@ -223,7 +223,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Select shop.
+        ///   Looks up a localized string similar to Choose....
         /// </summary>
         internal static string SelectShopTitle {
             get {
