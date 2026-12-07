@@ -57,10 +57,16 @@
   <data name="EmptyCategoriesLabel" xml:space="preserve">
     <value>No categories found</value>
   </data>
+  <data name="EmptyShopsLabel" xml:space="preserve">
+    <value>No shops found</value>
+  </data>
   <data name="PlaceholderSearchCategories" xml:space="preserve">
     <value>Type to search by name...</value>
   </data>
   <data name="PlaceholderSearchRecipes" xml:space="preserve">
+    <value>Type to search by name...</value>
+  </data>
+  <data name="PlaceholderSearchShops" xml:space="preserve">
     <value>Type to search by name...</value>
   </data>
   <data name="FilterByCategoryTitle" xml:space="preserve">
@@ -81,9 +87,6 @@
   <data name="PlaceholderName" xml:space="preserve">
     <value>Enter meal plan name</value>
   </data>
-  <data name="PrintButton" xml:space="preserve">
-    <value>Print</value>
-  </data>
   <data name="RecipesInPlanLabel" xml:space="preserve">
     <value>Recipes</value>
   </data>
@@ -92,5 +95,8 @@
   </data>
   <data name="SelectRecipeTitle" xml:space="preserve">
     <value>Choose...</value>
+  </data>
+  <data name="SelectShopTitle" xml:space="preserve">
+    <value>Select shop</value>
   </data>
 </root>

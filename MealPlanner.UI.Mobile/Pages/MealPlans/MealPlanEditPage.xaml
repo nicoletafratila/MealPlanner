@@ -11,7 +11,7 @@
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="{x:Static res:MealPlanEditPage.SaveButton}" Command="{Binding SaveCommand}" />
-        <ToolbarItem Text="{x:Static res:MealPlanEditPage.PrintButton}" Command="{Binding PrintCommand}" />
+        <ToolbarItem IconImageSource="print.svg" Command="{Binding PrintCommand}" />
         <ToolbarItem Text="🗑" Command="{Binding DeleteCommand}"
                      IsDestructive="True"
                      IsEnabled="{Binding IsNew, Converter={x:Static converters:InvertBoolConverter.Instance}}" />
@@ -114,7 +114,7 @@
             <!-- Make shopping list -->
             <Button Text="{x:Static res:MealPlanEditPage.MakeShoppingListButton}"
                     Style="{StaticResource OutlineButton}"
-                    Command="{Binding MakeShoppingListCommand}"
+                    Clicked="OnMakeShoppingListClicked"
                     IsEnabled="{Binding IsNew, Converter={x:Static converters:InvertBoolConverter.Instance}}"
                     Margin="0,8,0,0" />
         </VerticalStackLayout>

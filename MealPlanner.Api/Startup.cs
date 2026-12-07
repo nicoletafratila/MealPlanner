@@ -7,6 +7,7 @@ using Common.Data.Repository;
 using Common.Data.TableConfigurations;
 using Common.Services.Jobs;
 using Common.Services.Jobs.Hubs;
+using Common.Services.Pdf;
 using Duende.IdentityModel;
 using Identity.Data.Profiles;
 using Identity.Data.TableConfigurations;
@@ -15,6 +16,7 @@ using MealPlanner.Api.Repositories;
 using MealPlanner.Api.Services;
 using MealPlanner.Data.Profiles;
 using MealPlanner.Data.TableConfigurations;
+using MealPlanner.Shared.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -58,6 +60,7 @@ namespace MealPlanner.Api
         protected override void RegisterServices(IServiceCollection services)
         {
             services.AddSingleton<RecipeBookClientConfig>();
+            services.AddSingleton<IPdfBuilder<MealPlanEditModel>, MealPlanPdfBuilder>();
 
             services.AddHttpClient<IRecipeBookClient, RecipeBookClient>()
                 .ConfigureHttpClient(ConfigureRecipeBookClient);

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
 using MealPlanner.UI.Mobile.Extensions;
+using MealPlanner.UI.Mobile.Pages.MealPlans.Resources;
 
 namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
 {
@@ -57,6 +58,35 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
 
         [RelayCommand]
         private Task EditAsync(ShoppingListModel sl) => Shell.Current.GoToAsync($"ShoppingListEdit?id={sl.Id}");
+
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private async Task ExportAsync(ShoppingListModel sl)
+        {
+            if (IsBusy) return;
+            IsBusy = true;
+            ClearMessages();
+            try
+            {
+                var data = await shoppingListService.GetEditAsync(sl.Id);
+                var text = data?.Products is { Count: > 0 }
+                    ? string.Join(Environment.NewLine, data.Products.Select(p => $"{p.Product?.Name} - {p.Quantity} {p.Unit?.Name}"))
+                    : string.Empty;
+
+                await Clipboard.SetTextAsync(text);
+                await Shell.Current.DisplayAlertAsync(
+                    ShoppingListsOverviewPage.ExportedTitle,
+                    ShoppingListsOverviewPage.ExportedMessage,
+                    ShoppingListsOverviewPage.OkButton);
+            }
+            catch (Exception ex)
+            {
+                SetError(ex.Message);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
 
         [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task DeleteAsync(ShoppingListModel sl)

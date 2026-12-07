@@ -95,7 +95,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("EditPageTitle", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to No meal plans found.
         /// </summary>
@@ -138,6 +138,24 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         internal static string EmptyShopsLabel {
             get {
                 return ResourceManager.GetString("EmptyShopsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shopping list copied to clipboard..
+        /// </summary>
+        internal static string ExportedMessage {
+            get {
+                return ResourceManager.GetString("ExportedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Exported.
+        /// </summary>
+        internal static string ExportedTitle {
+            get {
+                return ResourceManager.GetString("ExportedTitle", resourceCulture);
             }
         }
         
@@ -185,7 +203,16 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("NewPageTitle", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        internal static string OkButton {
+            get {
+                return ResourceManager.GetString("OkButton", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Enter shopping list name.
         /// </summary>

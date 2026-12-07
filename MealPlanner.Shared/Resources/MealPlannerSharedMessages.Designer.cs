@@ -232,6 +232,15 @@ namespace MealPlanner.Shared.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Failed to generate PDF..
+        /// </summary>
+        public static string PdfGenerateFailed {
+            get {
+                return ResourceManager.GetString("PdfGenerateFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The shopping list requires a name..
         /// </summary>
         public static string ShoppingListNameRequired {

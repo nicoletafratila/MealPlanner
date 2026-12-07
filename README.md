@@ -1,8 +1,6 @@
 
 Mobile
 in all overview pages add sorting by name or date created
-meal plan -> make shopping list -> select shop picker with search and with images
-shoppinglist overview -> export button
 edit shopping list -> product region similar as recipe ingredient
 product mobile -> picker for category
 product - > filter by category

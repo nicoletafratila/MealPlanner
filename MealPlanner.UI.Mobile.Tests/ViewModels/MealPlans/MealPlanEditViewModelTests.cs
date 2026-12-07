@@ -1,6 +1,5 @@
 using Common.Models;
 using Common.Pagination;
-using Common.Services.Pdf;
 using CommunityToolkit.Maui.Storage;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
@@ -25,7 +24,6 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         private Mock<IUnitService> _lookupUnitServiceMock = null!;
         private Mock<IProductService> _lookupProductServiceMock = null!;
         private Mock<IProductCategoryService> _lookupProductCategoryServiceMock = null!;
-        private Mock<IPdfBuilder<MealPlanEditModel>> _pdfBuilderMock = null!;
         private Mock<IFileSaver> _fileSaverMock = null!;
         private MealPlanEditViewModel _viewModel = null!;
 
@@ -41,7 +39,6 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             _lookupUnitServiceMock = new Mock<IUnitService>(MockBehavior.Strict);
             _lookupProductServiceMock = new Mock<IProductService>(MockBehavior.Strict);
             _lookupProductCategoryServiceMock = new Mock<IProductCategoryService>(MockBehavior.Strict);
-            _pdfBuilderMock = new Mock<IPdfBuilder<MealPlanEditModel>>(MockBehavior.Strict);
             _fileSaverMock = new Mock<IFileSaver>(MockBehavior.Strict);
 
             var lookupDataService = new ReferenceDataCacheService(
@@ -56,7 +53,6 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
                 _mealPlanServiceMock.Object,
                 _recipeCategoryServiceMock.Object,
                 _shoppingListServiceMock.Object,
-                _pdfBuilderMock.Object,
                 _fileSaverMock.Object,
                 lookupDataService);
         }
@@ -410,26 +406,23 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         }
 
         [Test]
-        public async Task MakeShoppingListAsync_WhenIsNew_DoesNothing()
+        public void GetShopsForSelection_WhenIsNew_ReturnsNull()
         {
             SetupLoadDependencies();
             ApplyMealPlanId(_viewModel, Guid.Empty.ToString());
             _viewModel.PlanRecipes.Add(new RecipeModel(Guid.NewGuid(), "Pancakes"));
 
-            await _viewModel.MakeShoppingListCommand.ExecuteAsync(null);
+            var shops = _viewModel.GetShopsForSelection();
 
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(shops, Is.Null);
                 Assert.That(_viewModel.ErrorMessage, Is.Null);
-                Assert.That(_viewModel.IsBusy, Is.False);
             }
-            _shoppingListServiceMock.Verify(
-                s => s.MakeShoppingListAsync(It.IsAny<ShoppingListCreateModel>(), It.IsAny<CancellationToken>()),
-                Times.Never);
         }
 
         [Test]
-        public async Task MakeShoppingListAsync_WhenPlanHasNoRecipes_DoesNothing()
+        public void GetShopsForSelection_WhenPlanHasNoRecipes_ReturnsNull()
         {
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
             SetupLoadDependencies(recipes: new[] { recipe });
@@ -440,20 +433,17 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
                 .ReturnsAsync(existing);
             ApplyMealPlanId(_viewModel, id.ToString());
 
-            await _viewModel.MakeShoppingListCommand.ExecuteAsync(null);
+            var shops = _viewModel.GetShopsForSelection();
 
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(shops, Is.Null);
                 Assert.That(_viewModel.ErrorMessage, Is.Null);
-                Assert.That(_viewModel.IsBusy, Is.False);
             }
-            _shoppingListServiceMock.Verify(
-                s => s.MakeShoppingListAsync(It.IsAny<ShoppingListCreateModel>(), It.IsAny<CancellationToken>()),
-                Times.Never);
         }
 
         [Test]
-        public async Task MakeShoppingListAsync_WhenNoShopsAvailable_SetsError()
+        public void GetShopsForSelection_WhenNoShopsAvailable_SetsErrorAndReturnsNull()
         {
             var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
             SetupLoadDependencies(recipes: new[] { recipe });
@@ -465,16 +455,99 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             ApplyMealPlanId(_viewModel, id.ToString());
             Assert.That(_viewModel.Shops, Is.Empty);
 
-            await _viewModel.MakeShoppingListCommand.ExecuteAsync(null);
+            var shops = _viewModel.GetShopsForSelection();
 
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(shops, Is.Null);
                 Assert.That(_viewModel.ErrorMessage, Is.EqualTo(MealPlannerSharedMessages.NoShopsAvailable));
+            }
+        }
+
+        [Test]
+        public async Task PrintAsync_PdfBytesReturned_SavesFile()
+        {
+            var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
+            SetupLoadDependencies(recipes: new[] { recipe });
+            var id = Guid.NewGuid();
+            var existing = new MealPlanEditModel(id, "Week 1") { Recipes = [recipe] };
+            _mealPlanServiceMock
+                .Setup(s => s.GetEditAsync(id, CancellationToken.None))
+                .ReturnsAsync(existing);
+            ApplyMealPlanId(_viewModel, id.ToString());
+
+            var pdfBytes = new byte[] { 1, 2, 3 };
+            _mealPlanServiceMock
+                .Setup(s => s.GetPdfAsync(_viewModel.Model, CancellationToken.None))
+                .ReturnsAsync(pdfBytes);
+            _fileSaverMock
+                .Setup(f => f.SaveAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new FileSaverResult("Week 1.pdf", null));
+
+            await _viewModel.PrintCommand.ExecuteAsync(null);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.ErrorMessage, Is.Null);
                 Assert.That(_viewModel.IsBusy, Is.False);
             }
-            _shoppingListServiceMock.Verify(
-                s => s.MakeShoppingListAsync(It.IsAny<ShoppingListCreateModel>(), It.IsAny<CancellationToken>()),
+            _mealPlanServiceMock.Verify(s => s.GetPdfAsync(_viewModel.Model, CancellationToken.None), Times.Once);
+            _fileSaverMock.Verify(
+                f => f.SaveAsync("Week 1.pdf", It.IsAny<Stream>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task PrintAsync_PdfBytesNull_SetsErrorAndDoesNotSaveFile()
+        {
+            var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
+            SetupLoadDependencies(recipes: new[] { recipe });
+            var id = Guid.NewGuid();
+            var existing = new MealPlanEditModel(id, "Week 1") { Recipes = [recipe] };
+            _mealPlanServiceMock
+                .Setup(s => s.GetEditAsync(id, CancellationToken.None))
+                .ReturnsAsync(existing);
+            ApplyMealPlanId(_viewModel, id.ToString());
+
+            _mealPlanServiceMock
+                .Setup(s => s.GetPdfAsync(_viewModel.Model, CancellationToken.None))
+                .ReturnsAsync((byte[]?)null);
+
+            await _viewModel.PrintCommand.ExecuteAsync(null);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.ErrorMessage, Is.EqualTo(MealPlannerSharedMessages.PdfGenerateFailed));
+                Assert.That(_viewModel.IsBusy, Is.False);
+            }
+            _fileSaverMock.Verify(
+                f => f.SaveAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()),
                 Times.Never);
+        }
+
+        [Test]
+        public async Task PrintAsync_SaveFails_SetsErrorFromResult()
+        {
+            var recipe = new RecipeModel(Guid.NewGuid(), "Pancakes");
+            SetupLoadDependencies(recipes: new[] { recipe });
+            var id = Guid.NewGuid();
+            var existing = new MealPlanEditModel(id, "Week 1") { Recipes = [recipe] };
+            _mealPlanServiceMock
+                .Setup(s => s.GetEditAsync(id, CancellationToken.None))
+                .ReturnsAsync(existing);
+            ApplyMealPlanId(_viewModel, id.ToString());
+
+            var pdfBytes = new byte[] { 1, 2, 3 };
+            _mealPlanServiceMock
+                .Setup(s => s.GetPdfAsync(_viewModel.Model, CancellationToken.None))
+                .ReturnsAsync(pdfBytes);
+            _fileSaverMock
+                .Setup(f => f.SaveAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new FileSaverResult(null, new InvalidOperationException("disk full")));
+
+            await _viewModel.PrintCommand.ExecuteAsync(null);
+
+            Assert.That(_viewModel.ErrorMessage, Is.EqualTo("disk full"));
         }
     }
 }

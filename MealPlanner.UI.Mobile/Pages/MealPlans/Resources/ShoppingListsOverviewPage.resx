@@ -48,4 +48,13 @@
   <data name="PlaceholderSearch" xml:space="preserve">
     <value>Type to search by name...</value>
   </data>
+  <data name="ExportedTitle" xml:space="preserve">
+    <value>Exported</value>
+  </data>
+  <data name="ExportedMessage" xml:space="preserve">
+    <value>Shopping list copied to clipboard.</value>
+  </data>
+  <data name="OkButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
 </root>

@@ -1,6 +1,5 @@
 ﻿using System.Collections.ObjectModel;
 using Common.Pagination;
-using Common.Services.Pdf;
 using CommunityToolkit.Maui.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -18,7 +17,6 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
         IMealPlanService mealPlanService,
         IRecipeCategoryService recipeCategoryService,
         IShoppingListService shoppingListService,
-        IPdfBuilder<MealPlanEditModel> mealPlanPdfBuilder,
         IFileSaver fileSaver,
         ReferenceDataCacheService lookupDataService) : BaseViewModel, IQueryAttributable
     {
@@ -222,7 +220,13 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
             try
             {
                 Model.Recipes = PlanRecipes.ToList();
-                var pdfBytes = mealPlanPdfBuilder.Build(Model);
+                var pdfBytes = await mealPlanService.GetPdfAsync(Model);
+                if (pdfBytes is null)
+                {
+                    SetError(MealPlannerSharedMessages.PdfGenerateFailed);
+                    return;
+                }
+
                 var fileName = $"{SanitizeFileName(Model.Name)}.pdf";
 
                 using var stream = new MemoryStream(pdfBytes);
@@ -247,22 +251,20 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
             return string.IsNullOrWhiteSpace(sanitized) ? "MealPlan" : sanitized;
         }
 
-        [RelayCommand(AllowConcurrentExecutions = true)]
-        private async Task MakeShoppingListAsync()
+        public IReadOnlyList<ShopModel>? GetShopsForSelection()
         {
-            if (IsNew || PlanRecipes.Count == 0) return;
+            if (IsNew || PlanRecipes.Count == 0) return null;
             if (Shops.Count == 0)
             {
-                SetError(MealPlannerSharedMessages.NoShopsAvailable); return;
+                SetError(MealPlannerSharedMessages.NoShopsAvailable);
+                return null;
             }
 
-            var shopNames = Shops.Select(s => s.Name).ToArray();
-            var picked = await Shell.Current.DisplayActionSheetAsync("Select shop", "Cancel", null, shopNames);
-            if (picked is null || picked == "Cancel") return;
+            return Shops;
+        }
 
-            var shop = Shops.FirstOrDefault(s => s.Name == picked);
-            if (shop is null) return;
-
+        public async Task MakeShoppingListAsync(ShopModel shop)
+        {
             IsBusy = true; ClearMessages();
             try
             {

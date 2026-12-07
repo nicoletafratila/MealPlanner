@@ -5,6 +5,7 @@ using MealPlanner.Api.Features.MealPlan.Commands.Add;
 using MealPlanner.Api.Features.MealPlan.Commands.Delete;
 using MealPlanner.Api.Features.MealPlan.Commands.Update;
 using MealPlanner.Api.Features.MealPlan.Queries.GetEdit;
+using MealPlanner.Api.Features.MealPlan.Queries.GetPdf;
 using MealPlanner.Api.Features.MealPlan.Queries.GetShoppingListProducts;
 using MealPlanner.Api.Features.MealPlan.Queries.Search;
 using MealPlanner.Api.Features.MealPlan.Queries.SearchByRecipeId;
@@ -29,6 +30,16 @@ namespace MealPlanner.Api.Controllers
             CancellationToken cancellationToken)
         {
             var query = new GetEditQuery { Id = id };
+            var result = await _mediator.Send(query, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpPost("pdf")]
+        public async Task<ActionResult<byte[]>> GetPdfAsync(
+            [FromBody] MealPlanEditModel model,
+            CancellationToken cancellationToken)
+        {
+            var query = new GetPdfQuery { Model = model };
             var result = await _mediator.Send(query, cancellationToken);
             return Ok(result);
         }

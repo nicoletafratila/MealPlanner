@@ -51,6 +51,12 @@ namespace MealPlanner.Services.Http
             return await GetAsync<IList<ShoppingListProductEditModel>>(url, cancellationToken);
         }
 
+        public async Task<byte[]?> GetPdfAsync(MealPlanEditModel model, CancellationToken cancellationToken = default)
+        {
+            var url = $"{_controller}/{ApiRouteSegments.Pdf}";
+            return await PostAsync<MealPlanEditModel, byte[]>(url, model, cancellationToken);
+        }
+
         public async Task<PagedList<MealPlanModel>?> SearchAsync(QueryParameters<MealPlanModel>? queryParameters = null, CancellationToken cancellationToken = default)
         {
             var userId = JwtUserIdExtractor.GetUserId(await TokenProvider.GetTokenAsync(cancellationToken));

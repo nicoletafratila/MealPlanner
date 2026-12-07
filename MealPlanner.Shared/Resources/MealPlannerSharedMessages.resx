@@ -76,6 +76,9 @@
   <data name="ShoppingListGenerateFailed" xml:space="preserve">
     <value>Failed to generate shopping list.</value>
   </data>
+  <data name="PdfGenerateFailed" xml:space="preserve">
+    <value>Failed to generate PDF.</value>
+  </data>
   <data name="SelectShopFirst" xml:space="preserve">
     <value>Select a shop first.</value>
   </data>

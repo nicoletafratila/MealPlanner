@@ -113,7 +113,16 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("EmptyRecipesSearchLabel", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to No shops found.
+        /// </summary>
+        internal static string EmptyShopsLabel {
+            get {
+                return ResourceManager.GetString("EmptyShopsLabel", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to All categories.
         /// </summary>
@@ -185,13 +194,13 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("PlaceholderSearchRecipes", resourceCulture);
             }
         }
-        
+
         /// <summary>
-        ///   Looks up a localized string similar to Print.
+        ///   Looks up a localized string similar to Type to search by name....
         /// </summary>
-        internal static string PrintButton {
+        internal static string PlaceholderSearchShops {
             get {
-                return ResourceManager.GetString("PrintButton", resourceCulture);
+                return ResourceManager.GetString("PlaceholderSearchShops", resourceCulture);
             }
         }
 
@@ -219,6 +228,15 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         internal static string SelectRecipeTitle {
             get {
                 return ResourceManager.GetString("SelectRecipeTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select shop.
+        /// </summary>
+        internal static string SelectShopTitle {
+            get {
+                return ResourceManager.GetString("SelectShopTitle", resourceCulture);
             }
         }
     }

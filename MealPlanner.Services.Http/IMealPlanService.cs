@@ -16,6 +16,10 @@ namespace MealPlanner.Services.Http
             Guid shopId,
             CancellationToken cancellationToken = default);
 
+        Task<byte[]?> GetPdfAsync(
+            MealPlanEditModel model,
+            CancellationToken cancellationToken = default);
+
         Task<PagedList<MealPlanModel>?> SearchAsync(
             QueryParameters<MealPlanModel>? queryParameters = null,
             CancellationToken cancellationToken = default);

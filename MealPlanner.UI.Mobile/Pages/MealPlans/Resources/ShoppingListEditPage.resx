@@ -204,4 +204,13 @@
   <data name="EmptyShopsLabel" xml:space="preserve">
     <value>No shops found</value>
   </data>
+  <data name="ExportedTitle" xml:space="preserve">
+    <value>Exported</value>
+  </data>
+  <data name="ExportedMessage" xml:space="preserve">
+    <value>Shopping list copied to clipboard.</value>
+  </data>
+  <data name="OkButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
 </root>

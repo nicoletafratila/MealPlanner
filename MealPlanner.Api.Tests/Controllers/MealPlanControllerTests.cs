@@ -5,6 +5,7 @@ using MealPlanner.Api.Features.MealPlan.Commands.Add;
 using MealPlanner.Api.Features.MealPlan.Commands.Delete;
 using MealPlanner.Api.Features.MealPlan.Commands.Update;
 using MealPlanner.Api.Features.MealPlan.Queries.GetEdit;
+using MealPlanner.Api.Features.MealPlan.Queries.GetPdf;
 using MealPlanner.Api.Features.MealPlan.Queries.GetShoppingListProducts;
 using MealPlanner.Api.Features.MealPlan.Queries.Search;
 using MealPlanner.Api.Features.MealPlan.Queries.SearchByRecipeId;
@@ -54,6 +55,28 @@ namespace MealPlanner.Api.Tests.Controllers
             Assert.That(ok!.Value, Is.SameAs(editModel));
 
             _senderMock.Verify(m => m.Send(It.IsAny<GetEditQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task GetPdfAsync_SendsGetPdfQuery()
+        {
+            // Arrange
+            var model = new MealPlanEditModel { Id = Guid.NewGuid(), Name = "Week 1" };
+            var pdfBytes = new byte[] { 1, 2, 3 };
+
+            _senderMock
+                .Setup(m => m.Send(It.Is<GetPdfQuery>(q => q.Model == model), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(pdfBytes);
+
+            // Act
+            var result = await _controller.GetPdfAsync(model, CancellationToken.None);
+
+            // Assert
+            var ok = result.Result as OkObjectResult;
+            Assert.That(ok, Is.Not.Null);
+            Assert.That(ok!.Value, Is.SameAs(pdfBytes));
+
+            _senderMock.Verify(m => m.Send(It.IsAny<GetPdfQuery>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test]

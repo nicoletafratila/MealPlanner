@@ -1,4 +1,5 @@
 using CommunityToolkit.Maui.Extensions;
+using MealPlanner.Shared.Models;
 using MealPlanner.UI.Mobile.ViewModels.MealPlans;
 using MealPlanner.UI.Mobile.Views.Controls;
 using RecipeBook.Shared.Models;
@@ -43,6 +44,29 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
             var result = await this.ShowPopupAsync<object>(popup);
             if (!result.WasDismissedByTappingOutsideOfPopup && result.Result is RecipeCategoryModel category)
                 viewModel.SelectedCategory = category;
+        }
+
+        private async void OnMakeShoppingListClicked(object? sender, EventArgs e)
+        {
+            if (BindingContext is not MealPlanEditViewModel viewModel)
+                return;
+
+            var shops = viewModel.GetShopsForSelection();
+            if (shops is null || shops.Count == 0)
+                return;
+
+            var items = shops
+                .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(s => new SelectorItem(s, s.Name, imageUrl: s.ThumbnailUrl ?? "shopplaceholder.jpg"))
+                .ToList();
+            var popup = new SelectorPopup(
+                items,
+                MealPlans.Resources.MealPlanEditPage.SelectShopTitle,
+                MealPlans.Resources.MealPlanEditPage.PlaceholderSearchShops,
+                MealPlans.Resources.MealPlanEditPage.EmptyShopsLabel);
+            var result = await this.ShowPopupAsync<object>(popup);
+            if (!result.WasDismissedByTappingOutsideOfPopup && result.Result is ShopModel shop)
+                await viewModel.MakeShoppingListAsync(shop);
         }
     }
 }

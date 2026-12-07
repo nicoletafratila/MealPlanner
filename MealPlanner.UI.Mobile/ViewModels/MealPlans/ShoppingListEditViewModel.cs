@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
 using MealPlanner.Shared.Resources;
+using MealPlanner.UI.Mobile.Pages.MealPlans.Resources;
 using MealPlanner.UI.Mobile.Services;
 using RecipeBook.Services.Http;
 using RecipeBook.Shared.Models;
@@ -31,8 +32,8 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
         private bool _isNew;
 
         public string PageTitle => IsNew
-            ? Pages.MealPlans.Resources.ShoppingListEditPage.NewPageTitle
-            : Pages.MealPlans.Resources.ShoppingListEditPage.EditPageTitle;
+            ? ShoppingListEditPage.NewPageTitle
+            : ShoppingListEditPage.EditPageTitle;
 
         // Shop selection
         [ObservableProperty]
@@ -550,7 +551,10 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
             var text = string.Join(Environment.NewLine,
                 ShoppingListProducts.Select(p => $"{p.Product?.Name} - {p.Quantity} {p.Unit?.Name}"));
             await Clipboard.SetTextAsync(text);
-            await Shell.Current.DisplayAlertAsync("Exported", "Shopping list copied to clipboard.", "OK");
+            await Shell.Current.DisplayAlertAsync(
+                ShoppingListEditPage.ExportedTitle,
+                ShoppingListEditPage.ExportedMessage,
+                ShoppingListEditPage.OkButton);
         }
 
         [RelayCommand]

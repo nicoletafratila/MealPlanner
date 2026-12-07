@@ -90,6 +90,55 @@ namespace MealPlanner.Services.Http.Tests
             mockHttp.VerifyNoOutstandingExpectation();
         }
 
+        // ---------- GetPdfAsync ----------
+        [Test]
+        public async Task GetPdfAsync_PostsModel_AndReturnsPdfBytes()
+        {
+            // Arrange
+            var model = new MealPlanEditModel { Id = Guid.NewGuid(), Name = "Week 1" };
+            var expectedBytes = new byte[] { 1, 2, 3, 4 };
+
+            var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp
+                .Expect(HttpMethod.Post, $"{BaseAddress}{MealPlanPath}/pdf")
+                .With(m =>
+                {
+                    var body = m.Content!.ReadAsStringAsync().Result;
+                    var deserialized = JsonSerializer.Deserialize<MealPlanEditModel>(body, JsonOptions);
+                    return deserialized is not null && deserialized.Id == model.Id;
+                })
+                .Respond("application/json", JsonSerializer.Serialize(expectedBytes, JsonOptions));
+
+            var service = CreateService(mockHttp);
+
+            // Act
+            var result = await service.GetPdfAsync(model);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expectedBytes));
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
+        [Test]
+        public async Task GetPdfAsync_Throws_OnNonSuccessStatusCode()
+        {
+            // Arrange
+            var model = new MealPlanEditModel { Id = Guid.NewGuid() };
+
+            var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp
+                .Expect(HttpMethod.Post, $"{BaseAddress}{MealPlanPath}/pdf")
+                .Respond(HttpStatusCode.BadRequest);
+
+            var service = CreateService(mockHttp);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<HttpRequestException>(async () => await service.GetPdfAsync(model));
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
         // ---------- GetShoppingListProductsAsync ----------
         [Test]
         public async Task GetShoppingListProductsAsync_ReturnsList()

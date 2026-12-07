@@ -4,6 +4,7 @@ using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
 using MealPlanner.UI.Mobile.ViewModels.MealPlans;
 using Moq;
+using RecipeBook.Shared.Models;
 
 namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
 {
@@ -113,6 +114,56 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
             }
 
             Assert.That(_viewModel.ShoppingLists, Has.Count.EqualTo(2));
+        }
+
+        [Test]
+        public async Task ExportAsync_WhenIsBusy_DoesNotCallService()
+        {
+            var shoppingList = new ShoppingListModel(Guid.NewGuid(), "Week 1 list");
+            _viewModel.IsBusy = true;
+
+            await _viewModel.ExportCommand.ExecuteAsync(shoppingList);
+
+            _shoppingListServiceMock.Verify(
+                s => s.GetEditAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+
+        [Test]
+        public async Task ExportAsync_CallsGetEditAsyncForSelectedShoppingList()
+        {
+            var shoppingList = new ShoppingListModel(Guid.NewGuid(), "Week 1 list");
+            var editModel = new ShoppingListEditModel(shoppingList.Id, "Week 1 list", Guid.NewGuid())
+            {
+                Products = [new ShoppingListProductEditModel { Product = new ProductModel(Guid.NewGuid(), "Milk"), Quantity = 2, Unit = new UnitModel(Guid.NewGuid(), "L", Common.Constants.Units.UnitType.Liquid) }]
+            };
+            _shoppingListServiceMock
+                .Setup(s => s.GetEditAsync(shoppingList.Id, CancellationToken.None))
+                .ReturnsAsync(editModel);
+
+            // Clipboard.SetTextAsync and Shell.Current.DisplayAlertAsync run after the service
+            // call inside the try/catch, so the resulting exception in this test host is
+            // swallowed into ErrorMessage. Only the service call is verified here.
+            await _viewModel.ExportCommand.ExecuteAsync(shoppingList);
+
+            _shoppingListServiceMock.Verify(s => s.GetEditAsync(shoppingList.Id, CancellationToken.None), Times.Once);
+        }
+
+        [Test]
+        public async Task ExportAsync_ServiceThrows_SetsErrorMessage()
+        {
+            var shoppingList = new ShoppingListModel(Guid.NewGuid(), "Week 1 list");
+            _shoppingListServiceMock
+                .Setup(s => s.GetEditAsync(shoppingList.Id, CancellationToken.None))
+                .ThrowsAsync(new InvalidOperationException("boom"));
+
+            await _viewModel.ExportCommand.ExecuteAsync(shoppingList);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.ErrorMessage, Is.EqualTo("boom"));
+                Assert.That(_viewModel.IsBusy, Is.False);
+            }
         }
 
         [Test]
