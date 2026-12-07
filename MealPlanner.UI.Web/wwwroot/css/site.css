@@ -283,27 +283,33 @@
 /* The fixed set of up to 11 pagination <li> items (first/prev/[ellipsis]/5 page
    numbers/[ellipsis]/next/last) doesn't wrap - .pagination is a flex row with no
    max-width - so on a narrow window it overflows the card instead of shrinking.
-   Progressively hide the page-number/ellipsis items closest to the edges as the
-   window narrows, while always keeping First/Previous/Next/Last and the active
-   page visible. nth-child counts DOM position regardless of display:none, so the
-   three rules below stack cleanly as the width decreases. */
+   First/Previous/Next/Last render a chevron <i>; the "..." ellipsis renders a
+   three-dots <i>; page-number links render plain text with no <i> at all, so
+   ":not(:has(.page-link i[class*=chevron]))" identifies exactly the collapsible
+   set (page numbers + "...", excluding First/Previous/Next/Last). Splitting that
+   set into "before the active page" (":has(~ .active)") and "after the active
+   page" (".active ~ li...") and trimming each half from its own outer edge keeps
+   the numbers immediately next to the active page intact on both sides as the
+   window narrows - trimming by raw DOM position or only from one end either hid
+   a real page number (e.g. "2" on page 1) or opened a gap right next to the
+   active page. */
 @media (max-width: 575.98px) {
-    .pagination li:nth-child(3):not(.active),
-    .pagination li:nth-last-child(3):not(.active) {
+    .pagination li.page-item:not(:has(.page-link i[class*="chevron"])):has(~ .page-item.active):nth-child(-n+1 of li.page-item:not(:has(.page-link i[class*="chevron"])):has(~ .page-item.active)),
+    .pagination .page-item.active ~ li.page-item:not(:has(.page-link i[class*="chevron"])):nth-last-child(-n+1 of .page-item.active ~ li.page-item:not(:has(.page-link i[class*="chevron"]))) {
         display: none;
     }
 }
 
 @media (max-width: 420px) {
-    .pagination li:nth-child(4):not(.active),
-    .pagination li:nth-last-child(4):not(.active) {
+    .pagination li.page-item:not(:has(.page-link i[class*="chevron"])):has(~ .page-item.active):nth-child(-n+2 of li.page-item:not(:has(.page-link i[class*="chevron"])):has(~ .page-item.active)),
+    .pagination .page-item.active ~ li.page-item:not(:has(.page-link i[class*="chevron"])):nth-last-child(-n+2 of .page-item.active ~ li.page-item:not(:has(.page-link i[class*="chevron"]))) {
         display: none;
     }
 }
 
 @media (max-width: 360px) {
-    .pagination li:nth-child(5):not(.active),
-    .pagination li:nth-last-child(5):not(.active) {
+    .pagination li.page-item:not(:has(.page-link i[class*="chevron"])):has(~ .page-item.active):nth-child(-n+3 of li.page-item:not(:has(.page-link i[class*="chevron"])):has(~ .page-item.active)),
+    .pagination .page-item.active ~ li.page-item:not(:has(.page-link i[class*="chevron"])):nth-last-child(-n+3 of .page-item.active ~ li.page-item:not(:has(.page-link i[class*="chevron"]))) {
         display: none;
     }
 }

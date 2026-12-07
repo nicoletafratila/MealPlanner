@@ -1,5 +1,3 @@
-why net11.0-windows10.0.19041.0?
-
 
 Mobile
 register is missing first, last name, phone no
@@ -17,3 +15,4 @@ user -> show default imange
 user edit-> email below phone number, show default image
 check if the resources match in all places in both apps
 translate into other languages
+full test coverage
