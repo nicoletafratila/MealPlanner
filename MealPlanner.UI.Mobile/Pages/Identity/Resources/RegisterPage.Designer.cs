@@ -61,7 +61,7 @@ namespace MealPlanner.UI.Mobile.Pages.Identity.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Confirm Password.
+        ///   Looks up a localized string similar to Confirm password.
         /// </summary>
         internal static string ConfirmPasswordLabel {
             get {
@@ -79,11 +79,29 @@ namespace MealPlanner.UI.Mobile.Pages.Identity.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Create Account.
+        ///   Looks up a localized string similar to First name.
+        /// </summary>
+        internal static string FirstNameLabel {
+            get {
+                return ResourceManager.GetString("FirstNameLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create account.
         /// </summary>
         internal static string Heading {
             get {
                 return ResourceManager.GetString("Heading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last name.
+        /// </summary>
+        internal static string LastNameLabel {
+            get {
+                return ResourceManager.GetString("LastNameLabel", resourceCulture);
             }
         }
         
@@ -106,6 +124,15 @@ namespace MealPlanner.UI.Mobile.Pages.Identity.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Phone number.
+        /// </summary>
+        internal static string PhoneNumberLabel {
+            get {
+                return ResourceManager.GetString("PhoneNumberLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Repeat password.
         /// </summary>
         internal static string PlaceholderConfirmPassword {
@@ -124,6 +151,24 @@ namespace MealPlanner.UI.Mobile.Pages.Identity.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to First name.
+        /// </summary>
+        internal static string PlaceholderFirstName {
+            get {
+                return ResourceManager.GetString("PlaceholderFirstName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last name.
+        /// </summary>
+        internal static string PlaceholderLastName {
+            get {
+                return ResourceManager.GetString("PlaceholderLastName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Password.
         /// </summary>
         internal static string PlaceholderPassword {
@@ -133,7 +178,16 @@ namespace MealPlanner.UI.Mobile.Pages.Identity.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Choose a username.
+        ///   Looks up a localized string similar to Phone number.
+        /// </summary>
+        internal static string PlaceholderPhoneNumber {
+            get {
+                return ResourceManager.GetString("PlaceholderPhoneNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Username.
         /// </summary>
         internal static string PlaceholderUsername {
             get {
@@ -149,7 +203,7 @@ namespace MealPlanner.UI.Mobile.Pages.Identity.Resources {
                 return ResourceManager.GetString("PrivacyPolicyLabelPrefix", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Privacy Policy.
         /// </summary>
@@ -158,7 +212,7 @@ namespace MealPlanner.UI.Mobile.Pages.Identity.Resources {
                 return ResourceManager.GetString("PrivacyPolicyLinkText", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Register.
         /// </summary>

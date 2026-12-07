@@ -21,6 +21,15 @@
             <Label Text="{x:Static res:RegisterPage.UsernameLabel}" Style="{StaticResource SectionHeaderLabel}" />
             <Entry Text="{Binding Model.Username}" Placeholder="{x:Static res:RegisterPage.PlaceholderUsername}" />
 
+            <Label Text="{x:Static res:RegisterPage.FirstNameLabel}" Style="{StaticResource SectionHeaderLabel}" />
+            <Entry Text="{Binding Model.FirstName}" Placeholder="{x:Static res:RegisterPage.PlaceholderFirstName}" />
+
+            <Label Text="{x:Static res:RegisterPage.LastNameLabel}" Style="{StaticResource SectionHeaderLabel}" />
+            <Entry Text="{Binding Model.LastName}" Placeholder="{x:Static res:RegisterPage.PlaceholderLastName}" />
+
+            <Label Text="{x:Static res:RegisterPage.PhoneNumberLabel}" Style="{StaticResource SectionHeaderLabel}" />
+            <Entry Text="{Binding Model.PhoneNumber}" Placeholder="{x:Static res:RegisterPage.PlaceholderPhoneNumber}" Keyboard="Telephone" />
+
             <Label Text="{x:Static res:RegisterPage.EmailLabel}" Style="{StaticResource SectionHeaderLabel}" />
             <Entry Text="{Binding Model.EmailAddress}" Placeholder="{x:Static res:RegisterPage.PlaceholderEmail}" Keyboard="Email" />
 
