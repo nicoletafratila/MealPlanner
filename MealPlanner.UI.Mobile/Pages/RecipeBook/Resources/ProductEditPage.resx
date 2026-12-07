@@ -153,8 +153,14 @@
   <data name="SelectCategoryTitle" xml:space="preserve">
     <value>Choose...</value>
   </data>
+  <data name="PlaceholderSearchCategories" xml:space="preserve">
+    <value>Type to search by name...</value>
+  </data>
+  <data name="EmptyCategoriesLabel" xml:space="preserve">
+    <value>No categories found</value>
+  </data>
   <data name="UnitLabel" xml:space="preserve">
-    <value>Unit</value>
+    <value>Unit of measurement</value>
   </data>
   <data name="UnitTitle" xml:space="preserve">
     <value>Choose...</value>

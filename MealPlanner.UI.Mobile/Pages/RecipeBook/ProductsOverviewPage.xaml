@@ -14,7 +14,7 @@
         <ToolbarItem IconImageSource="add_circle.svg" Command="{Binding AddCommand}" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
         <!-- Share-all progress -->
         <VerticalStackLayout Grid.Row="0" IsVisible="{Binding IsSharingAll}" Margin="12,4" Spacing="2">
             <ProgressBar Progress="{Binding ShareAllPercent, Converter={x:Static converters:PercentToProgressConverter.Instance}}"
@@ -24,7 +24,38 @@
 
         <SearchBar Grid.Row="1" Placeholder="{x:Static res:ProductsOverviewPage.PlaceholderSearch}" Text="{Binding SearchText}"
                    SearchCommand="{Binding SearchCommand}" Margin="12,8" />
-        <RefreshView Grid.Row="2" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
+
+        <!-- Category filter -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="12,0,12,8">
+            <Border Grid.Column="0"
+                    Stroke="{StaticResource MidGray}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="10,0"
+                    MinimumHeightRequest="44"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource LightGray}, Dark=#2A2A2A}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSelectCategoryTapped" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" VerticalOptions="Center"
+                           LineBreakMode="TailTruncation"
+                           Text="{Binding SelectedCategory.Name, TargetNullValue={x:Static res:ProductsOverviewPage.AllCategoriesTitle}}" />
+                    <Label Grid.Column="1" Text="&#x25BE;" VerticalOptions="Center"
+                           FontSize="14" TextColor="{StaticResource DarkGray}" />
+                </Grid>
+            </Border>
+            <Button Grid.Column="1" Text="✕"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource DarkGray}"
+                    FontSize="16"
+                    Padding="8,0"
+                    MinimumHeightRequest="0"
+                    IsVisible="{Binding SelectedCategory, Converter={x:Static converters:NotNullConverter.Instance}}"
+                    Command="{Binding ClearCategoryCommand}" />
+        </Grid>
+
+        <RefreshView Grid.Row="3" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
             <CollectionView ItemsSource="{Binding Products}" SelectionMode="None"
                             RemainingItemsThreshold="2"
                             RemainingItemsThresholdReachedCommand="{Binding NextPageCommand}">

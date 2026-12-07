@@ -2,6 +2,7 @@ using CommunityToolkit.Maui.Extensions;
 using Identity.Shared.Models;
 using MealPlanner.UI.Mobile.ViewModels.RecipeBook;
 using MealPlanner.UI.Mobile.Views.Controls;
+using RecipeBook.Shared.Models;
 
 namespace MealPlanner.UI.Mobile.Pages.RecipeBook
 {
@@ -13,6 +14,19 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook
         {
             InitializeComponent();
             BindingContext = _vm = viewModel;
+        }
+
+        private async void OnSelectCategoryTapped(object? sender, TappedEventArgs e)
+        {
+            var items = _vm.Categories.Select(c => new SelectorItem(c, c.Name)).ToList();
+            var popup = new SelectorPopup(
+                items,
+                RecipeBook.Resources.ProductEditPage.SelectCategoryTitle,
+                RecipeBook.Resources.ProductEditPage.PlaceholderSearchCategories,
+                RecipeBook.Resources.ProductEditPage.EmptyCategoriesLabel);
+            var result = await this.ShowPopupAsync<object>(popup);
+            if (!result.WasDismissedByTappingOutsideOfPopup && result.Result is ProductCategoryModel category)
+                _vm.SelectedCategory = category;
         }
 
         private async void OnShareTapped(object? sender, EventArgs e)

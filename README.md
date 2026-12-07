@@ -1,7 +1,5 @@
 
 Mobile
-product mobile -> picker for category
-product - > filter by category
 unit -> filter by type
 shop edit->add dots to move the cateogry (context menu)
 recipe category -> add dots to move them (context menu)

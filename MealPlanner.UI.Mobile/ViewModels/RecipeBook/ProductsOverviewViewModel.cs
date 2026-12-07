@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Identity.Services.Http;
 using Identity.Shared.Models;
+using MealPlanner.UI.Mobile.Pages.RecipeBook.Resources;
 using MealPlanner.UI.Mobile.Services;
 using RecipeBook.Services.Http;
 using RecipeBook.Shared.Constants;
@@ -24,7 +25,13 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
         private ObservableCollection<ProductModel> _products = [];
 
         [ObservableProperty]
+        private ObservableCollection<ProductCategoryModel> _categories = [];
+
+        [ObservableProperty]
         private string? _searchText;
+
+        [ObservableProperty]
+        private ProductCategoryModel? _selectedCategory;
 
         [ObservableProperty]
         private int _currentPage = 1;
@@ -51,8 +58,14 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
             try
             {
                 var filters = BuildFilters();
-                var result = await productService.SearchAsync(new QueryParameters<ProductModel> { PageNumber = CurrentPage, PageSize = 20, Filters = filters, Sorting = DefaultSorting });
-                if (result is not null)
+                var productsTask = productService.SearchAsync(new QueryParameters<ProductModel> { PageNumber = CurrentPage, PageSize = 20, Filters = filters, Sorting = DefaultSorting });
+                await Task.WhenAll(lookupDataService.EnsureLoadedAsync(), productsTask);
+
+                var allCategories = new List<ProductCategoryModel> { new() { Id = Guid.Empty, Name = ProductsOverviewPage.AllCategoriesTitle } };
+                allCategories.AddRange(lookupDataService.ProductCategories);
+                Categories = new ObservableCollection<ProductCategoryModel>(allCategories);
+
+                if (await productsTask is { } result)
                 {
                     Products = new ObservableCollection<ProductModel>(result.Items);
                     HasNextPage = result.Metadata.HasNextPage;
@@ -72,6 +85,12 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
         private async Task SearchAsync() => await LoadAsync();
 
         partial void OnSearchTextChanged(string? value) => DebounceSearch(SearchCommand, value);
+
+        [RelayCommand]
+        private void ClearCategory() => SelectedCategory = null;
+
+        partial void OnSelectedCategoryChanged(ProductCategoryModel? value) =>
+          SearchCommand.Execute(null);
 
         [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task NextPageAsync()
@@ -103,8 +122,15 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
             }
         }
 
-        private FilterItem[]? BuildFilters() =>
-            string.IsNullOrWhiteSpace(SearchText) ? null : [new FilterItem("Name", SearchText, FilterOperator.Contains, StringComparison.OrdinalIgnoreCase)];
+        private FilterItem[]? BuildFilters()
+        {
+            var filters = new List<FilterItem>();
+            if (!string.IsNullOrWhiteSpace(SearchText))
+                filters.Add(new FilterItem("Name", SearchText, FilterOperator.Contains, StringComparison.OrdinalIgnoreCase));
+            if (SelectedCategory is not null && SelectedCategory.Id != Guid.Empty)
+                filters.Add(new FilterItem("ProductCategoryId", SelectedCategory.Id.ToString(), FilterOperator.Equals));
+            return filters.Count > 0 ? filters.ToArray() : null;
+        }
 
         [RelayCommand]
         private Task AddAsync() => Shell.Current.GoToAsync("ProductEdit?id=0");
@@ -198,11 +224,11 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
             if (status.Status == JobStatus.Completed)
             {
                 lookupDataService.InvalidateProducts();
-                SetSuccess(Pages.RecipeBook.Resources.ProductsOverviewPage.ShareAllSucceeded);
+                SetSuccess(ProductsOverviewPage.ShareAllSucceeded);
             }
             else
             {
-                SetError(status.ErrorMessage ?? Pages.RecipeBook.Resources.ProductsOverviewPage.ShareAllFailedMessage);
+                SetError(status.ErrorMessage ?? ProductsOverviewPage.ShareAllFailedMessage);
             }
         }
     }

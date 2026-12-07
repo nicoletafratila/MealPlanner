@@ -39,7 +39,7 @@
 
                 <div class="form-group mt-3">
                     <label for="productCategory" class="col-sm-3">@Resources.ProductEdit.LabelProductCategory</label>
-                    <ComboBox Id="productCategory" Items="Categories?.Items" IdSelector="c => c.Id" TextSelector="c => c.Name" @bind-Value="Product.ProductCategoryId" For="@(() => Product.ProductCategoryId)" />
+                    <ComboBox Id="productCategory" Items="Categories?.Items" IdSelector="c => c.Id" TextSelector="c => c.Name" @bind-Value="Product.ProductCategoryId" For="@(() => Product.ProductCategoryId)" Placeholder="@Resources.ProductEdit.ChooseOption" />
                     <ValidationMessage For="@(() => Product.ProductCategoryId)" />
                 </div>
 
