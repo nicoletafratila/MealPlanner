@@ -16,7 +16,12 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
         private ProductCategoryEditModel _model = new();
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(PageTitle))]
         private bool _isNew;
+
+        public string PageTitle => IsNew
+            ? Pages.RecipeBook.Resources.ProductCategoryEditPage.NewPageTitle
+            : Pages.RecipeBook.Resources.ProductCategoryEditPage.EditPageTitle;
 
         partial void OnCategoryIdChanged(string value)
         {

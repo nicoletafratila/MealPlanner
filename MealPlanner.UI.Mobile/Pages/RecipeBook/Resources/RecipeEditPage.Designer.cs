@@ -106,6 +106,15 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Edit recipe.
+        /// </summary>
+        internal static string EditPageTitle {
+            get {
+                return ResourceManager.GetString("EditPageTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to No ingredients yet..
         /// </summary>
         internal static string EmptyIngredients {
@@ -195,6 +204,15 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to New recipe.
+        /// </summary>
+        internal static string NewPageTitle {
+            get {
+                return ResourceManager.GetString("NewPageTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Pick image.
         /// </summary>

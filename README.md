@@ -4,7 +4,6 @@ in all overview pages add sorting by name or date created
 meal plan -> make shopping list -> select shop picker with search and with images
 shoppinglist overview -> export button
 edit shopping list -> product region similar as recipe ingredient
-Title="{Binding IsNew, Converter={x:Static converters:BoolToStringConverter.Instance}, ConverterParameter='New shop|Edit shop'}"> -> move those into resx
 product mobile -> picker for category
 product - > filter by category
 shop edit->add dots to move the cateogry (context menu)
@@ -13,5 +12,5 @@ unit -> filter by type
 user -> show default imange
 user edit-> email below phone number, show default image
 check if the resources match in all places in both apps
-translate into other languages
 full test coverage
+translate into other languages

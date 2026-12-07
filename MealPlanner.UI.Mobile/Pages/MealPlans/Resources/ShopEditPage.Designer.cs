@@ -104,7 +104,16 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("DisplayOrderLabel", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Edit shop.
+        /// </summary>
+        internal static string EditPageTitle {
+            get {
+                return ResourceManager.GetString("EditPageTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to No product categories found..
         /// </summary>
@@ -140,7 +149,16 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("NameLabel", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to New shop.
+        /// </summary>
+        internal static string NewPageTitle {
+            get {
+                return ResourceManager.GetString("NewPageTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to OK.
         /// </summary>

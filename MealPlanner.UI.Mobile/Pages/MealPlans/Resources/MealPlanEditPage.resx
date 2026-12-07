@@ -45,6 +45,9 @@
   <data name="AddRecipeLabel" xml:space="preserve">
     <value>Recipe</value>
   </data>
+  <data name="EditPageTitle" xml:space="preserve">
+    <value>Edit meal plan</value>
+  </data>
   <data name="EmptyRecipes" xml:space="preserve">
     <value>No recipes added yet.</value>
   </data>
@@ -68,6 +71,9 @@
   </data>
   <data name="MenuName" xml:space="preserve">
     <value>Meniu</value>
+  </data>
+  <data name="NewPageTitle" xml:space="preserve">
+    <value>New meal plan</value>
   </data>
   <data name="NameLabel" xml:space="preserve">
     <value>Meal plan name</value>

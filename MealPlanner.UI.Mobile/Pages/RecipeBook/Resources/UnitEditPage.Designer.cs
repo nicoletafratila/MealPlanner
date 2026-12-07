@@ -97,6 +97,15 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Edit unit.
+        /// </summary>
+        internal static string EditPageTitle {
+            get {
+                return ResourceManager.GetString("EditPageTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Unit name.
         /// </summary>
         internal static string NameLabel {
@@ -104,7 +113,16 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
                 return ResourceManager.GetString("NameLabel", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to New unit.
+        /// </summary>
+        internal static string NewPageTitle {
+            get {
+                return ResourceManager.GetString("NewPageTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Enter unit name (e.g. Gram).
         /// </summary>

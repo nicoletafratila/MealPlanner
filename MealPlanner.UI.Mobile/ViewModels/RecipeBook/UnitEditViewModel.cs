@@ -17,7 +17,12 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
         private UnitEditModel _model = new();
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(PageTitle))]
         private bool _isNew;
+
+        public string PageTitle => IsNew
+            ? Pages.RecipeBook.Resources.UnitEditPage.NewPageTitle
+            : Pages.RecipeBook.Resources.UnitEditPage.EditPageTitle;
 
         public IReadOnlyList<UnitType> UnitTypes { get; } = Enum.GetValues<UnitType>();
 

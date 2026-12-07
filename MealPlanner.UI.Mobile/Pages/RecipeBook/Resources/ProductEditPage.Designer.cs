@@ -106,6 +106,15 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Edit product.
+        /// </summary>
+        internal static string EditPageTitle {
+            get {
+                return ResourceManager.GetString("EditPageTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to No users found.
         /// </summary>
         internal static string EmptyUsersLabel {
@@ -132,6 +141,15 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to New product.
+        /// </summary>
+        internal static string NewPageTitle {
+            get {
+                return ResourceManager.GetString("NewPageTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to OK.
         /// </summary>

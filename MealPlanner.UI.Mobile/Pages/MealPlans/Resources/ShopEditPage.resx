@@ -129,6 +129,9 @@
   <data name="DeleteConfirmTitle" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="EditPageTitle" xml:space="preserve">
+    <value>Edit shop</value>
+  </data>
   <data name="NameLabel" xml:space="preserve">
     <value>Shop name</value>
   </data>
@@ -167,5 +170,8 @@
   </data>
   <data name="PickImageButton" xml:space="preserve">
     <value>Pick image</value>
+  </data>
+  <data name="NewPageTitle" xml:space="preserve">
+    <value>New shop</value>
   </data>
 </root>

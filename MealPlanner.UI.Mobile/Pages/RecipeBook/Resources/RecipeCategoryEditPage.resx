@@ -129,8 +129,14 @@
   <data name="DeleteConfirmTitle" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="EditPageTitle" xml:space="preserve">
+    <value>Edit category</value>
+  </data>
   <data name="NameLabel" xml:space="preserve">
     <value>Recipe category name</value>
+  </data>
+  <data name="NewPageTitle" xml:space="preserve">
+    <value>New category</value>
   </data>
   <data name="PlaceholderName" xml:space="preserve">
     <value>Enter recipe category name</value>

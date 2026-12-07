@@ -56,7 +56,10 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
         private string _preselectedRecipeId = string.Empty;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(PageTitle))]
         private bool _isNew;
+
+        public string PageTitle => IsNew ? MealPlanEditPage.NewPageTitle : MealPlanEditPage.EditPageTitle;
 
         private bool _hasLoaded;
 

@@ -45,6 +45,9 @@
   <data name="AddIngredientLabel" xml:space="preserve">
     <value>Ingredient</value>
   </data>
+  <data name="EditPageTitle" xml:space="preserve">
+    <value>Edit recipe</value>
+  </data>
   <data name="EmptyIngredients" xml:space="preserve">
     <value>No ingredients yet.</value>
   </data>
@@ -92,6 +95,9 @@
   </data>
   <data name="NameLabel" xml:space="preserve">
     <value>Recipe name</value>
+  </data>
+  <data name="NewPageTitle" xml:space="preserve">
+    <value>New recipe</value>
   </data>
   <data name="PickImageButton" xml:space="preserve">
     <value>Pick image</value>

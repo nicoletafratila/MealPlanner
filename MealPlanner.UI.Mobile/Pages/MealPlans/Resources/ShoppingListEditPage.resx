@@ -126,6 +126,9 @@
   <data name="DetailsLabel" xml:space="preserve">
     <value>Details</value>
   </data>
+  <data name="EditPageTitle" xml:space="preserve">
+    <value>Edit shopping list</value>
+  </data>
   <data name="EmptyProducts" xml:space="preserve">
     <value>No products yet.</value>
   </data>
@@ -146,6 +149,9 @@
   </data>
   <data name="NameLabel" xml:space="preserve">
     <value>Shopping list name</value>
+  </data>
+  <data name="NewPageTitle" xml:space="preserve">
+    <value>New shopping list</value>
   </data>
   <data name="SelectMealPlanTitle" xml:space="preserve">
     <value>Select meal plan</value>

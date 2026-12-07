@@ -27,7 +27,12 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
         private ShoppingListEditModel _model = new();
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(PageTitle))]
         private bool _isNew;
+
+        public string PageTitle => IsNew
+            ? Pages.MealPlans.Resources.ShoppingListEditPage.NewPageTitle
+            : Pages.MealPlans.Resources.ShoppingListEditPage.EditPageTitle;
 
         // Shop selection
         [ObservableProperty]

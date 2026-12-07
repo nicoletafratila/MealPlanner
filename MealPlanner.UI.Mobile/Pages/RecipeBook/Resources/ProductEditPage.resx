@@ -132,11 +132,17 @@
   <data name="DeleteConfirmTitle" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="EditPageTitle" xml:space="preserve">
+    <value>Edit product</value>
+  </data>
   <data name="ImageLabel" xml:space="preserve">
     <value>Select image</value>
   </data>
   <data name="NameLabel" xml:space="preserve">
     <value>Product name</value>
+  </data>
+  <data name="NewPageTitle" xml:space="preserve">
+    <value>New product</value>
   </data>
   <data name="PickImageButton" xml:space="preserve">
     <value>Pick image</value>

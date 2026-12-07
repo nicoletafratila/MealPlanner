@@ -51,7 +51,12 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
         private ImageSource? _recipeImage;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(PageTitle))]
         private bool _isNew;
+
+        public string PageTitle => IsNew
+            ? Pages.RecipeBook.Resources.RecipeEditPage.NewPageTitle
+            : Pages.RecipeBook.Resources.RecipeEditPage.EditPageTitle;
 
         // Product category filter
         [ObservableProperty]

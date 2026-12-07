@@ -88,6 +88,15 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Edit shopping list.
+        /// </summary>
+        internal static string EditPageTitle {
+            get {
+                return ResourceManager.GetString("EditPageTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to No meal plans found.
         /// </summary>
         internal static string EmptyMealPlansLabel {
@@ -168,6 +177,15 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to New shopping list.
+        /// </summary>
+        internal static string NewPageTitle {
+            get {
+                return ResourceManager.GetString("NewPageTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Enter shopping list name.
         /// </summary>

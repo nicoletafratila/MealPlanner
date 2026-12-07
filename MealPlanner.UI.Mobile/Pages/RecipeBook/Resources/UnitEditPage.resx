@@ -129,8 +129,14 @@
   <data name="DeleteConfirmTitle" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="EditPageTitle" xml:space="preserve">
+    <value>Edit unit</value>
+  </data>
   <data name="NameLabel" xml:space="preserve">
     <value>Unit name</value>
+  </data>
+  <data name="NewPageTitle" xml:space="preserve">
+    <value>New unit</value>
   </data>
   <data name="UnitTypeLabel" xml:space="preserve">
     <value>Unit type</value>
