@@ -138,9 +138,6 @@
   <data name="PlaceholderName" xml:space="preserve">
     <value>Enter shop name (e.g. Kaufland)</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Save</value>
-  </data>
   <data name="DisplayOrderLabel" xml:space="preserve">
     <value>Category order</value>
   </data>

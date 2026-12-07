@@ -9,7 +9,7 @@
              Title="{x:Static res:UserProfilePage.PageTitle}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="{x:Static res:UserProfilePage.SaveButton}" Command="{Binding SaveCommand}" />
+        <ToolbarItem IconImageSource="save.svg" Command="{Binding SaveCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>

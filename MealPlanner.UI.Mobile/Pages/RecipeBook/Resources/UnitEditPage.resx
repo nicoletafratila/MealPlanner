@@ -144,7 +144,4 @@
   <data name="PlaceholderName" xml:space="preserve">
     <value>Enter unit name (e.g. Gram)</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Save</value>
-  </data>
 </root>

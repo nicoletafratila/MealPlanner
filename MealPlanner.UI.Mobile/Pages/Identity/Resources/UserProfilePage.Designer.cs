@@ -160,15 +160,6 @@ namespace MealPlanner.UI.Mobile.Pages.Identity.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Save.
-        /// </summary>
-        internal static string SaveButton {
-            get {
-                return ResourceManager.GetString("SaveButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Sign Out.
         /// </summary>
         internal static string SignOutButton {

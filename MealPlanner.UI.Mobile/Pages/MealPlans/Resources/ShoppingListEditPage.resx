@@ -183,9 +183,6 @@
   <data name="ProductsLabel" xml:space="preserve">
     <value>Products</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Save</value>
-  </data>
   <data name="SelectProductTitle" xml:space="preserve">
     <value>Select product</value>
   </data>

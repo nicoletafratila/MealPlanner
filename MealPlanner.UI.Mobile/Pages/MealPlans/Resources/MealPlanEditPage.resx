@@ -90,9 +90,6 @@
   <data name="RecipesInPlanLabel" xml:space="preserve">
     <value>Recipes</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Save</value>
-  </data>
   <data name="SelectRecipeTitle" xml:space="preserve">
     <value>Choose...</value>
   </data>

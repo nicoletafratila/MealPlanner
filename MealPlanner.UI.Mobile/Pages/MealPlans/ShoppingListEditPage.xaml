@@ -10,7 +10,7 @@
              Title="{Binding PageTitle}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="{x:Static res:ShoppingListEditPage.SaveButton}" Command="{Binding SaveCommand}" />
+        <ToolbarItem IconImageSource="save.svg" Command="{Binding SaveCommand}" />
         <ToolbarItem Text="📋" Command="{Binding ExportCommand}" />
         <ToolbarItem Text="🗑" Command="{Binding DeleteCommand}"
                      IsDestructive="True"

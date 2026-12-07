@@ -141,7 +141,4 @@
   <data name="PlaceholderName" xml:space="preserve">
     <value>Enter recipe category name</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Save</value>
-  </data>
 </root>

@@ -150,9 +150,6 @@
   <data name="PlaceholderName" xml:space="preserve">
     <value>Enter product name</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Save</value>
-  </data>
   <data name="SelectCategoryTitle" xml:space="preserve">
     <value>Select category</value>
   </data>

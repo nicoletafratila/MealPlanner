@@ -72,9 +72,6 @@
   <data name="ResendConfirmationEmailSucceeded" xml:space="preserve">
     <value>Confirmation email has been resent successfully</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Save</value>
-  </data>
   <data name="SignOutButton" xml:space="preserve">
     <value>Sign out</value>
   </data>

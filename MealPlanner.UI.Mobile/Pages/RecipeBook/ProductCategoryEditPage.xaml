@@ -9,7 +9,7 @@
              Title="{Binding PageTitle}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="{x:Static res:ProductCategoryEditPage.SaveButton}" Command="{Binding SaveCommand}" />
+        <ToolbarItem IconImageSource="save.svg" Command="{Binding SaveCommand}" />
         <ToolbarItem Text="🗑" Command="{Binding DeleteCommand}"
                      IsDestructive="True"
                      IsEnabled="{Binding IsNew, Converter={x:Static converters:InvertBoolConverter.Instance}}" />

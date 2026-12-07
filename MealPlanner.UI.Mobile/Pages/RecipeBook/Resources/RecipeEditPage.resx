@@ -111,9 +111,6 @@
   <data name="PlaceholderSource" xml:space="preserve">
     <value>Enter the url for the original source</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Save</value>
-  </data>
   <data name="SelectCategoryTitle" xml:space="preserve">
     <value>Select category</value>
   </data>
