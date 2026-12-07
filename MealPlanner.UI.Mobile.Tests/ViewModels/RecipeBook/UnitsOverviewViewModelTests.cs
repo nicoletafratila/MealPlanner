@@ -134,6 +134,47 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
         }
 
         [Test]
+        public async Task SelectedUnitType_Set_FiltersByUnitType()
+        {
+            var metadata = Metadata.Create(1, 200, 1);
+            _unitServiceMock
+                .Setup(s => s.SearchAsync(
+                    It.Is<QueryParameters<UnitModel>>(p => p.Filters != null && p.Filters.Any(f => f.PropertyName == "UnitType" && (string)f.Value! == "Weight")),
+                    CancellationToken.None))
+                .ReturnsAsync(new PagedList<UnitModel>(new[] { new UnitModel(Guid.NewGuid(), "Kilogram", UnitType.Weight) }, metadata));
+
+            _viewModel.SelectedUnitType = UnitType.Weight;
+            if (_viewModel.SearchCommand.ExecutionTask is { } task)
+            {
+                await task;
+            }
+
+            Assert.That(_viewModel.Units, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public async Task ClearUnitType_ResetsSelectedUnitType()
+        {
+            _viewModel.SelectedUnitType = UnitType.Weight;
+
+            _unitServiceMock
+                .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<UnitModel>>(), CancellationToken.None))
+                .ReturnsAsync(new PagedList<UnitModel>([], Metadata.Create(1, 200, 0)));
+            if (_viewModel.SearchCommand.ExecutionTask is { } task)
+            {
+                await task;
+            }
+
+            _viewModel.ClearUnitTypeCommand.Execute(null);
+            if (_viewModel.SearchCommand.ExecutionTask is { } clearTask)
+            {
+                await clearTask;
+            }
+
+            Assert.That(_viewModel.SelectedUnitType, Is.Null);
+        }
+
+        [Test]
         public async Task DeleteAsync_Failure_SetsErrorMessageAndKeepsUnit()
         {
             var unit = new UnitModel(Guid.NewGuid(), "Kilogram", UnitType.Weight);

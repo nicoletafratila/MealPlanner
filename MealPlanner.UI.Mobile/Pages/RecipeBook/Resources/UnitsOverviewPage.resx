@@ -45,4 +45,13 @@
   <data name="PlaceholderSearch" xml:space="preserve">
     <value>Type to search by name...</value>
   </data>
+  <data name="AllTypesTitle" xml:space="preserve">
+    <value>All types</value>
+  </data>
+  <data name="PlaceholderSearchTypes" xml:space="preserve">
+    <value>Type to search by name...</value>
+  </data>
+  <data name="EmptyTypesLabel" xml:space="preserve">
+    <value>No types found</value>
+  </data>
 </root>

@@ -1,6 +1,5 @@
 
 Mobile
-unit -> filter by type
 shop edit->add dots to move the cateogry (context menu)
 recipe category -> add dots to move them (context menu)
 in all overview pages add sorting by name or date created

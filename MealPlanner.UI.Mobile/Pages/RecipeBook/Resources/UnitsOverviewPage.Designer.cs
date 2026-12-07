@@ -77,5 +77,32 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
                 return ResourceManager.GetString("PlaceholderSearch", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to All types.
+        /// </summary>
+        internal static string AllTypesTitle {
+            get {
+                return ResourceManager.GetString("AllTypesTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Type to search by name....
+        /// </summary>
+        internal static string PlaceholderSearchTypes {
+            get {
+                return ResourceManager.GetString("PlaceholderSearchTypes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No types found.
+        /// </summary>
+        internal static string EmptyTypesLabel {
+            get {
+                return ResourceManager.GetString("EmptyTypesLabel", resourceCulture);
+            }
+        }
     }
 }

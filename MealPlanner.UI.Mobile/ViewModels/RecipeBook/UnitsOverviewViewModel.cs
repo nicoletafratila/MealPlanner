@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using Common.Constants.Units;
 using Common.Pagination;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,6 +17,9 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
 
         [ObservableProperty]
         private string? _searchText;
+
+        [ObservableProperty]
+        private UnitType? _selectedUnitType;
 
         [ObservableProperty]
         private int _currentPage = 1;
@@ -61,6 +65,12 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
 
         partial void OnSearchTextChanged(string? value) => DebounceSearch(SearchCommand, value);
 
+        [RelayCommand]
+        private void ClearUnitType() => SelectedUnitType = null;
+
+        partial void OnSelectedUnitTypeChanged(UnitType? value) =>
+            SearchCommand.Execute(null);
+
         [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task NextPageAsync()
         {
@@ -89,8 +99,15 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
             }
         }
 
-        private FilterItem[]? BuildFilters() =>
-            string.IsNullOrWhiteSpace(SearchText) ? null : [new FilterItem("Name", SearchText, FilterOperator.Contains, StringComparison.OrdinalIgnoreCase)];
+        private FilterItem[]? BuildFilters()
+        {
+            var filters = new List<FilterItem>();
+            if (!string.IsNullOrWhiteSpace(SearchText))
+                filters.Add(new FilterItem("Name", SearchText, FilterOperator.Contains, StringComparison.OrdinalIgnoreCase));
+            if (SelectedUnitType is { } unitType)
+                filters.Add(new FilterItem("UnitType", unitType.ToString(), FilterOperator.Equals));
+            return filters.Count > 0 ? filters.ToArray() : null;
+        }
 
         [RelayCommand]
         private Task AddAsync() => Shell.Current.GoToAsync("UnitEdit?id=0");
