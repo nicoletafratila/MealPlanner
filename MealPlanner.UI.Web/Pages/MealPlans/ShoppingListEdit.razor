@@ -62,7 +62,7 @@
                         </div>
                         <div class="col">
                             <label for="unit">@Resources.ShoppingListEdit.LabelUnitOfMeasurement</label>
-                            <ComboBox Id="unit" Items="Units" IdSelector="u => u.Id.ToString()" TextSelector="u => u.Name" @bind-Value="UnitId" For="@(() => UnitId)" />
+                            <ComboBox Id="unit" Items="Units" IdSelector="u => u.Id.ToString()" TextSelector="u => u.Name" @bind-Value="UnitId" For="@(() => UnitId)" Placeholder="@Resources.ShoppingListEdit.ChooseOption" />
                             <ValidationMessage For="@(() => UnitId)" />
                         </div>
                         <div class="col-auto">

@@ -45,7 +45,7 @@
 
                 <div class="form-group mt-3">
                     <label for="unit" class="col-sm-3">@Resources.ProductEdit.LabelUnitOfMeasurement</label>
-                    <ComboBox Id="unit" Items="Units?.Items" IdSelector="u => u.Id" TextSelector="u => u.Name" @bind-Value="Product.BaseUnitId" For="@(() => Product.BaseUnitId)" />
+                    <ComboBox Id="unit" Items="Units?.Items" IdSelector="u => u.Id" TextSelector="u => u.Name" @bind-Value="Product.BaseUnitId" For="@(() => Product.BaseUnitId)" Placeholder="@Resources.ProductEdit.ChooseOption" />
                     <ValidationMessage For="@(() => Product.BaseUnitId)" />
                 </div>
 

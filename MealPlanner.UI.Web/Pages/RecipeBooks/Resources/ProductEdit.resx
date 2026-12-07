@@ -51,6 +51,9 @@
 	<data name="LabelUnitOfMeasurement" xml:space="preserve">
 		<value>Unit of measurement</value>
 	</data>
+	<data name="ChooseOption" xml:space="preserve">
+		<value>Choose...</value>
+	</data>
 	<data name="SaveButton" xml:space="preserve">
 		<value>Save</value>
 	</data>
