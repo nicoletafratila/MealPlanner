@@ -147,6 +147,9 @@
   <data name="SelectShareUserTitle" xml:space="preserve">
     <value>Share with user</value>
   </data>
+  <data name="ShareModalTitle" xml:space="preserve">
+    <value>Select the user to share this shop with</value>
+  </data>
   <data name="PlaceholderSearchUsers" xml:space="preserve">
     <value>Type to search by name...</value>
   </data>

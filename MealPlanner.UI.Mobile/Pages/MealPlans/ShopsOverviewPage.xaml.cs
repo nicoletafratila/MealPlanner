@@ -36,7 +36,7 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
             var items = users.Select(u => new SelectorItem(u, DisplayName(u), u.Username)).ToList();
             var popup = new SelectorPopup(
                 items,
-                MealPlans.Resources.ShopsOverviewPage.ShareAllButton,
+                MealPlans.Resources.ShopsOverviewPage.ShareAllModalTitle,
                 MealPlans.Resources.ShopsOverviewPage.PlaceholderSearchUsers,
                 MealPlans.Resources.ShopsOverviewPage.EmptyUsersLabel);
             var result = await this.ShowPopupAsync<object>(popup);

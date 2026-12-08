@@ -125,7 +125,7 @@
     <value>Select a meal plan</value>
   </data>
   <data name="SelectRecipeModalTitle" xml:space="preserve">
-    <value>Select a recipe</value>
+    <value>Choose...</value>
   </data>
   <data name="PlaceholderShoppingListName" xml:space="preserve">
     <value>Enter shopping list name</value>

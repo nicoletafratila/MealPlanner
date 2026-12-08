@@ -52,7 +52,7 @@
     <value>Exported</value>
   </data>
   <data name="ExportedMessage" xml:space="preserve">
-    <value>Shopping list copied to clipboard.</value>
+    <value>Copied to clipboard</value>
   </data>
   <data name="OkButton" xml:space="preserve">
     <value>OK</value>

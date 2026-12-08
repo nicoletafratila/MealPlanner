@@ -103,7 +103,7 @@
 		<value>Enter product name</value>
 	</data>
 	<data name="ShareButton" xml:space="preserve">
-		<value>Share</value>
+		<value>Share with user</value>
 	</data>
 	<data name="ShareModalTitle" xml:space="preserve">
 		<value>Select the user to share this product with</value>

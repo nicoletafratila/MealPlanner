@@ -64,10 +64,10 @@
     <value>Phone number</value>
   </data>
   <data name="PlaceholderConfirmPassword" xml:space="preserve">
-    <value>Repeat password</value>
+    <value>Confirm password</value>
   </data>
   <data name="PlaceholderEmail" xml:space="preserve">
-    <value>Email address</value>
+    <value>Email</value>
   </data>
   <data name="PlaceholderFirstName" xml:space="preserve">
     <value>First name</value>

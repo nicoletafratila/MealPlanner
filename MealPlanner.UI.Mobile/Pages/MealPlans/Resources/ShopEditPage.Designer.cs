@@ -203,7 +203,16 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("SelectShareUserTitle", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select the user to share this shop with.
+        /// </summary>
+        internal static string ShareModalTitle {
+            get {
+                return ResourceManager.GetString("ShareModalTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to There are no other users to share this shop with..
         /// </summary>

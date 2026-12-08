@@ -48,6 +48,9 @@
   <data name="ShareAllButton" xml:space="preserve">
     <value>Share all</value>
   </data>
+  <data name="ShareAllModalTitle" xml:space="preserve">
+    <value>Select the user to share all shops with</value>
+  </data>
   <data name="PlaceholderSearchUsers" xml:space="preserve">
     <value>Type to search by name...</value>
   </data>

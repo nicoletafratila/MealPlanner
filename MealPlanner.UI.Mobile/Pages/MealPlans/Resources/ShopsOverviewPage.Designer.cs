@@ -88,6 +88,15 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Select the user to share all shops with.
+        /// </summary>
+        internal static string ShareAllModalTitle {
+            get {
+                return ResourceManager.GetString("ShareAllModalTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Type to search by name....
         /// </summary>
         internal static string PlaceholderSearchUsers {

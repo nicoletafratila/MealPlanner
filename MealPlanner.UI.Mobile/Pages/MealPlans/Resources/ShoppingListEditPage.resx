@@ -175,7 +175,7 @@
     <value>Enter shopping list name</value>
   </data>
   <data name="PlaceholderQuantity" xml:space="preserve">
-    <value>Enter the quantity</value>
+    <value>Enter the quantity for the product</value>
   </data>
   <data name="ProductCategoryTitle" xml:space="preserve">
     <value>Product category</value>

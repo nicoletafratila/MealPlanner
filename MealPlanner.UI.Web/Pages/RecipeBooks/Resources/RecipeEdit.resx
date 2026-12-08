@@ -124,7 +124,7 @@
 		<value>Enter the url for the original source</value>
 	</data>
 	<data name="PlaceholderQuantity" xml:space="preserve">
-		<value>Enter the quantity for the product</value>
+		<value>Enter the quantity</value>
 	</data>
 	<data name="ChooseOption" xml:space="preserve">
 		<value>Choose...</value>
@@ -139,7 +139,7 @@
 		<value>Please select a unit of measurement for the ingredient.</value>
 	</data>
 	<data name="ShareButton" xml:space="preserve">
-		<value>Share</value>
+		<value>Share with user</value>
 	</data>
 	<data name="ShareModalTitle" xml:space="preserve">
 		<value>Select the user to share this recipe with</value>

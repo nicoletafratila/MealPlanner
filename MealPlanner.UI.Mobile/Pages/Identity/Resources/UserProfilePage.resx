@@ -61,7 +61,7 @@
     <value>Edit user</value>
   </data>
   <data name="PhoneLabel" xml:space="preserve">
-    <value>Phone</value>
+    <value>Phone number</value>
   </data>
   <data name="PickPictureButton" xml:space="preserve">
     <value>Change picture</value>
@@ -73,7 +73,7 @@
     <value>Confirmation email has been resent successfully</value>
   </data>
   <data name="SignOutButton" xml:space="preserve">
-    <value>Sign out</value>
+    <value>Log out</value>
   </data>
   <data name="UnlockButton" xml:space="preserve">
     <value>Unlock user</value>
