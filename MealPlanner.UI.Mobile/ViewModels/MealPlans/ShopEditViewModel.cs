@@ -132,6 +132,30 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
             Resequence(list);
         }
 
+        [RelayCommand]
+        private void MoveToTop(ShopDisplaySequenceEditModel item)
+        {
+            var list = DisplaySequence.ToList();
+            var index = list.IndexOf(item);
+            if (index <= 0) return;
+
+            list.RemoveAt(index);
+            list.Insert(0, item);
+            Resequence(list);
+        }
+
+        [RelayCommand]
+        private void MoveToBottom(ShopDisplaySequenceEditModel item)
+        {
+            var list = DisplaySequence.ToList();
+            var index = list.IndexOf(item);
+            if (index < 0 || index >= list.Count - 1) return;
+
+            list.RemoveAt(index);
+            list.Add(item);
+            Resequence(list);
+        }
+
         private void Resequence(List<ShopDisplaySequenceEditModel> list)
         {
             for (var i = 0; i < list.Count; i++)

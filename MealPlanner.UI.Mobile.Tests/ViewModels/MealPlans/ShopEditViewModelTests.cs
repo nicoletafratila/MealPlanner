@@ -259,6 +259,78 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         }
 
         [Test]
+        public void MoveToTop_MovesItemToTopAndResequencesValues()
+        {
+            var categoryA = new ProductCategoryModel(Guid.NewGuid(), "Dairy");
+            var categoryB = new ProductCategoryModel(Guid.NewGuid(), "Bakery");
+            var categoryC = new ProductCategoryModel(Guid.NewGuid(), "Produce");
+            var itemA = new ShopDisplaySequenceEditModel(Guid.Empty, 1, categoryA);
+            var itemB = new ShopDisplaySequenceEditModel(Guid.Empty, 2, categoryB);
+            var itemC = new ShopDisplaySequenceEditModel(Guid.Empty, 3, categoryC);
+            _viewModel.DisplaySequence = new ObservableCollection<ShopDisplaySequenceEditModel> { itemA, itemB, itemC };
+
+            _viewModel.MoveToTopCommand.Execute(itemC);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.DisplaySequence.Select(i => i.ProductCategory), Is.EqualTo(new[] { categoryC, categoryA, categoryB }));
+                Assert.That(itemC.Value, Is.EqualTo(1));
+                Assert.That(itemA.Value, Is.EqualTo(2));
+                Assert.That(itemB.Value, Is.EqualTo(3));
+            }
+        }
+
+        [Test]
+        public void MoveToTop_ItemAlreadyFirst_DoesNotChangeOrder()
+        {
+            var categoryA = new ProductCategoryModel(Guid.NewGuid(), "Dairy");
+            var categoryB = new ProductCategoryModel(Guid.NewGuid(), "Bakery");
+            var itemA = new ShopDisplaySequenceEditModel(Guid.Empty, 1, categoryA);
+            var itemB = new ShopDisplaySequenceEditModel(Guid.Empty, 2, categoryB);
+            _viewModel.DisplaySequence = new ObservableCollection<ShopDisplaySequenceEditModel> { itemA, itemB };
+
+            _viewModel.MoveToTopCommand.Execute(itemA);
+
+            Assert.That(_viewModel.DisplaySequence.Select(i => i.ProductCategory), Is.EqualTo(new[] { categoryA, categoryB }));
+        }
+
+        [Test]
+        public void MoveToBottom_MovesItemToBottomAndResequencesValues()
+        {
+            var categoryA = new ProductCategoryModel(Guid.NewGuid(), "Dairy");
+            var categoryB = new ProductCategoryModel(Guid.NewGuid(), "Bakery");
+            var categoryC = new ProductCategoryModel(Guid.NewGuid(), "Produce");
+            var itemA = new ShopDisplaySequenceEditModel(Guid.Empty, 1, categoryA);
+            var itemB = new ShopDisplaySequenceEditModel(Guid.Empty, 2, categoryB);
+            var itemC = new ShopDisplaySequenceEditModel(Guid.Empty, 3, categoryC);
+            _viewModel.DisplaySequence = new ObservableCollection<ShopDisplaySequenceEditModel> { itemA, itemB, itemC };
+
+            _viewModel.MoveToBottomCommand.Execute(itemA);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.DisplaySequence.Select(i => i.ProductCategory), Is.EqualTo(new[] { categoryB, categoryC, categoryA }));
+                Assert.That(itemB.Value, Is.EqualTo(1));
+                Assert.That(itemC.Value, Is.EqualTo(2));
+                Assert.That(itemA.Value, Is.EqualTo(3));
+            }
+        }
+
+        [Test]
+        public void MoveToBottom_ItemAlreadyLast_DoesNotChangeOrder()
+        {
+            var categoryA = new ProductCategoryModel(Guid.NewGuid(), "Dairy");
+            var categoryB = new ProductCategoryModel(Guid.NewGuid(), "Bakery");
+            var itemA = new ShopDisplaySequenceEditModel(Guid.Empty, 1, categoryA);
+            var itemB = new ShopDisplaySequenceEditModel(Guid.Empty, 2, categoryB);
+            _viewModel.DisplaySequence = new ObservableCollection<ShopDisplaySequenceEditModel> { itemA, itemB };
+
+            _viewModel.MoveToBottomCommand.Execute(itemB);
+
+            Assert.That(_viewModel.DisplaySequence.Select(i => i.ProductCategory), Is.EqualTo(new[] { categoryA, categoryB }));
+        }
+
+        [Test]
         public async Task SaveAsync_NameMissing_SetsErrorAndDoesNotCallService()
         {
             _viewModel.Model.Name = string.Empty;

@@ -1,5 +1,6 @@
 using CommunityToolkit.Maui.Extensions;
 using Identity.Shared.Models;
+using MealPlanner.Shared.Models;
 using MealPlanner.UI.Mobile.ViewModels.MealPlans;
 using MealPlanner.UI.Mobile.Views.Controls;
 
@@ -42,6 +43,29 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans
         {
             var fullName = string.Join(" ", new[] { user.FirstName, user.LastName }.Where(s => !string.IsNullOrWhiteSpace(s)));
             return string.IsNullOrWhiteSpace(fullName) ? user.Username : $"{fullName} ({user.Username})";
+        }
+
+        private async void OnReorderMenuTapped(object? sender, EventArgs e)
+        {
+            if (sender is not Button { CommandParameter: ShopDisplaySequenceEditModel item }) return;
+
+            var choice = await this.DisplayActionSheetAsync(
+                MealPlans.Resources.ShopEditPage.ReorderMenuLabel,
+                MealPlans.Resources.ShopEditPage.CancelButton,
+                null,
+                MealPlans.Resources.ShopEditPage.MoveUpAction,
+                MealPlans.Resources.ShopEditPage.MoveDownAction,
+                MealPlans.Resources.ShopEditPage.MoveToTopAction,
+                MealPlans.Resources.ShopEditPage.MoveToBottomAction);
+
+            if (choice == MealPlans.Resources.ShopEditPage.MoveUpAction)
+                _vm.MoveUpCommand.Execute(item);
+            else if (choice == MealPlans.Resources.ShopEditPage.MoveDownAction)
+                _vm.MoveDownCommand.Execute(item);
+            else if (choice == MealPlans.Resources.ShopEditPage.MoveToTopAction)
+                _vm.MoveToTopCommand.Execute(item);
+            else if (choice == MealPlans.Resources.ShopEditPage.MoveToBottomAction)
+                _vm.MoveToBottomCommand.Execute(item);
         }
     }
 }

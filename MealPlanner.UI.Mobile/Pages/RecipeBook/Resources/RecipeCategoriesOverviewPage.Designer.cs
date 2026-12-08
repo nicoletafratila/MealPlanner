@@ -77,5 +77,59 @@ namespace MealPlanner.UI.Mobile.Pages.RecipeBook.Resources {
                 return ResourceManager.GetString("PlaceholderSearch", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string CancelButton {
+            get {
+                return ResourceManager.GetString("CancelButton", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reorder.
+        /// </summary>
+        internal static string ReorderMenuLabel {
+            get {
+                return ResourceManager.GetString("ReorderMenuLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move up.
+        /// </summary>
+        internal static string MoveUpAction {
+            get {
+                return ResourceManager.GetString("MoveUpAction", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move down.
+        /// </summary>
+        internal static string MoveDownAction {
+            get {
+                return ResourceManager.GetString("MoveDownAction", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move to top.
+        /// </summary>
+        internal static string MoveToTopAction {
+            get {
+                return ResourceManager.GetString("MoveToTopAction", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move to bottom.
+        /// </summary>
+        internal static string MoveToBottomAction {
+            get {
+                return ResourceManager.GetString("MoveToBottomAction", resourceCulture);
+            }
+        }
     }
 }

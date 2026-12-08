@@ -36,7 +36,7 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
             try
             {
                 var filters = BuildFilters();
-                var result = await categoryService.SearchAsync(new QueryParameters<RecipeCategoryModel> { PageNumber = CurrentPage, PageSize = PageSize, Filters = filters, Sorting = DefaultSorting });
+                var result = await categoryService.SearchAsync(new QueryParameters<RecipeCategoryModel> { PageNumber = CurrentPage, PageSize = PageSize, Filters = filters });
                 if (result is not null)
                 {
                     Categories = new ObservableCollection<RecipeCategoryModel>(result.Items);
@@ -67,7 +67,7 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
             {
                 CurrentPage++;
                 var filters = BuildFilters();
-                var result = await categoryService.SearchAsync(new QueryParameters<RecipeCategoryModel> { PageNumber = CurrentPage, PageSize = PageSize, Filters = filters, Sorting = DefaultSorting });
+                var result = await categoryService.SearchAsync(new QueryParameters<RecipeCategoryModel> { PageNumber = CurrentPage, PageSize = PageSize, Filters = filters });
                 if (result is not null)
                 {
                     foreach (var item in result.Items)
@@ -91,6 +91,81 @@ namespace MealPlanner.UI.Mobile.ViewModels.RecipeBook
 
         [RelayCommand]
         private Task EditAsync(RecipeCategoryModel cat) => Shell.Current.GoToAsync($"RecipeCategoryEdit?id={cat.Id}");
+
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private async Task MoveUpAsync(RecipeCategoryModel cat)
+        {
+            var index = Categories.IndexOf(cat);
+            if (index <= 0) return;
+            await ReorderAsync(list =>
+            {
+                list.RemoveAt(index);
+                list.Insert(index - 1, cat);
+            });
+        }
+
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private async Task MoveDownAsync(RecipeCategoryModel cat)
+        {
+            var index = Categories.IndexOf(cat);
+            if (index < 0 || index >= Categories.Count - 1) return;
+            await ReorderAsync(list =>
+            {
+                list.RemoveAt(index);
+                list.Insert(index + 1, cat);
+            });
+        }
+
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private async Task MoveToTopAsync(RecipeCategoryModel cat)
+        {
+            var index = Categories.IndexOf(cat);
+            if (index <= 0) return;
+            await ReorderAsync(list =>
+            {
+                list.Remove(cat);
+                list.Insert(0, cat);
+            });
+        }
+
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private async Task MoveToBottomAsync(RecipeCategoryModel cat)
+        {
+            var index = Categories.IndexOf(cat);
+            if (index < 0 || index >= Categories.Count - 1) return;
+            await ReorderAsync(list =>
+            {
+                list.Remove(cat);
+                list.Add(cat);
+            });
+        }
+
+        private async Task ReorderAsync(Action<IList<RecipeCategoryModel>> reorder)
+        {
+            if (IsBusy) return;
+            var list = Categories.ToList();
+            reorder(list);
+            for (var i = 0; i < list.Count; i++)
+                list[i].DisplaySequence = i + 1;
+            Categories = new ObservableCollection<RecipeCategoryModel>(list);
+
+            IsBusy = true;
+            ClearMessages();
+            try
+            {
+                var result = await categoryService.UpdateAsync(list);
+                if (result?.Succeeded != true)
+                    SetError(result?.Message);
+            }
+            catch (Exception ex)
+            {
+                SetError(ex.Message);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
 
         [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task DeleteAsync(RecipeCategoryModel cat)

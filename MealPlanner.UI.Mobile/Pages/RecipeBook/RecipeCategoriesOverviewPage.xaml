@@ -43,7 +43,21 @@
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeCategoriesViewModel}}, Path=EditCommand}"
                                         CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
-                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                    <Label Grid.Column="0" Text="{Binding Name}" FontAttributes="Bold" VerticalOptions="Center" />
+                                    <Button Grid.Column="1" Text="&#9650;" BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
+                                            Padding="6,2"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeCategoriesViewModel}}, Path=MoveUpCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="2" Text="&#9660;" BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
+                                            Padding="6,2" Margin="4,0,0,0"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RecipeCategoriesViewModel}}, Path=MoveDownCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="3" Text="&#8942;" BackgroundColor="Transparent" TextColor="{StaticResource DarkGray}"
+                                            Padding="6,2" Margin="4,0,0,0"
+                                            Clicked="OnReorderMenuTapped"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
                             </Border>
                         </SwipeView>
                     </DataTemplate>

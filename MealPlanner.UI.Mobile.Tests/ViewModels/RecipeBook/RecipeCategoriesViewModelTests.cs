@@ -114,6 +114,135 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
         }
 
         [Test]
+        public async Task MoveUpAsync_MovesItemUpAndAutoSaves()
+        {
+            var categoryA = new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1);
+            var categoryB = new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2);
+            _viewModel.Categories.Add(categoryA);
+            _viewModel.Categories.Add(categoryB);
+
+            IList<RecipeCategoryModel>? saved = null;
+            _categoryServiceMock
+                .Setup(s => s.UpdateAsync(It.IsAny<IList<RecipeCategoryModel>>(), CancellationToken.None))
+                .Callback<IList<RecipeCategoryModel>, CancellationToken>((models, _) => saved = models)
+                .ReturnsAsync(CommandResponse.Success());
+
+            await _viewModel.MoveUpCommand.ExecuteAsync(categoryB);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.Categories.Select(c => c), Is.EqualTo(new[] { categoryB, categoryA }));
+                Assert.That(categoryB.DisplaySequence, Is.EqualTo(1));
+                Assert.That(categoryA.DisplaySequence, Is.EqualTo(2));
+                Assert.That(_viewModel.ErrorMessage, Is.Null);
+            }
+            Assert.That(saved, Is.EqualTo(new[] { categoryB, categoryA }));
+        }
+
+        [Test]
+        public async Task MoveUpAsync_ItemAlreadyFirst_DoesNotCallService()
+        {
+            var category = new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1);
+            _viewModel.Categories.Add(category);
+
+            await _viewModel.MoveUpCommand.ExecuteAsync(category);
+
+            _categoryServiceMock.Verify(
+                s => s.UpdateAsync(It.IsAny<IList<RecipeCategoryModel>>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+
+        [Test]
+        public async Task MoveDownAsync_MovesItemDownAndAutoSaves()
+        {
+            var categoryA = new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1);
+            var categoryB = new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2);
+            _viewModel.Categories.Add(categoryA);
+            _viewModel.Categories.Add(categoryB);
+
+            _categoryServiceMock
+                .Setup(s => s.UpdateAsync(It.IsAny<IList<RecipeCategoryModel>>(), CancellationToken.None))
+                .ReturnsAsync(CommandResponse.Success());
+
+            await _viewModel.MoveDownCommand.ExecuteAsync(categoryA);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.Categories.Select(c => c), Is.EqualTo(new[] { categoryB, categoryA }));
+                Assert.That(categoryB.DisplaySequence, Is.EqualTo(1));
+                Assert.That(categoryA.DisplaySequence, Is.EqualTo(2));
+            }
+        }
+
+        [Test]
+        public async Task MoveDownAsync_ItemAlreadyLast_DoesNotCallService()
+        {
+            var category = new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1);
+            _viewModel.Categories.Add(category);
+
+            await _viewModel.MoveDownCommand.ExecuteAsync(category);
+
+            _categoryServiceMock.Verify(
+                s => s.UpdateAsync(It.IsAny<IList<RecipeCategoryModel>>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+
+        [Test]
+        public async Task MoveToTopAsync_MovesItemToTopAndAutoSaves()
+        {
+            var categoryA = new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1);
+            var categoryB = new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2);
+            var categoryC = new RecipeCategoryModel(Guid.NewGuid(), "Gustari", 3);
+            _viewModel.Categories.Add(categoryA);
+            _viewModel.Categories.Add(categoryB);
+            _viewModel.Categories.Add(categoryC);
+
+            _categoryServiceMock
+                .Setup(s => s.UpdateAsync(It.IsAny<IList<RecipeCategoryModel>>(), CancellationToken.None))
+                .ReturnsAsync(CommandResponse.Success());
+
+            await _viewModel.MoveToTopCommand.ExecuteAsync(categoryC);
+
+            Assert.That(_viewModel.Categories.Select(c => c), Is.EqualTo(new[] { categoryC, categoryA, categoryB }));
+        }
+
+        [Test]
+        public async Task MoveToBottomAsync_MovesItemToBottomAndAutoSaves()
+        {
+            var categoryA = new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1);
+            var categoryB = new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2);
+            var categoryC = new RecipeCategoryModel(Guid.NewGuid(), "Gustari", 3);
+            _viewModel.Categories.Add(categoryA);
+            _viewModel.Categories.Add(categoryB);
+            _viewModel.Categories.Add(categoryC);
+
+            _categoryServiceMock
+                .Setup(s => s.UpdateAsync(It.IsAny<IList<RecipeCategoryModel>>(), CancellationToken.None))
+                .ReturnsAsync(CommandResponse.Success());
+
+            await _viewModel.MoveToBottomCommand.ExecuteAsync(categoryA);
+
+            Assert.That(_viewModel.Categories.Select(c => c), Is.EqualTo(new[] { categoryB, categoryC, categoryA }));
+        }
+
+        [Test]
+        public async Task MoveUpAsync_ServiceFails_SetsErrorMessage()
+        {
+            var categoryA = new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1);
+            var categoryB = new RecipeCategoryModel(Guid.NewGuid(), "Fel principal", 2);
+            _viewModel.Categories.Add(categoryA);
+            _viewModel.Categories.Add(categoryB);
+
+            _categoryServiceMock
+                .Setup(s => s.UpdateAsync(It.IsAny<IList<RecipeCategoryModel>>(), CancellationToken.None))
+                .ReturnsAsync(CommandResponse.Failed("cannot reorder"));
+
+            await _viewModel.MoveUpCommand.ExecuteAsync(categoryB);
+
+            Assert.That(_viewModel.ErrorMessage, Is.EqualTo("cannot reorder"));
+        }
+
+        [Test]
         public async Task DeleteAsync_Success_RemovesCategoryFromCollection()
         {
             var category = new RecipeCategoryModel(Guid.NewGuid(), "Desert", 1);
