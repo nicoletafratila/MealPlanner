@@ -113,5 +113,14 @@ namespace MealPlanner.UI.Mobile.Pages.MealPlans.Resources {
                 return ResourceManager.GetString("OkButton", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Created after.
+        /// </summary>
+        internal static string CreatedAfterPlaceholder {
+            get {
+                return ResourceManager.GetString("CreatedAfterPlaceholder", resourceCulture);
+            }
+        }
     }
 }

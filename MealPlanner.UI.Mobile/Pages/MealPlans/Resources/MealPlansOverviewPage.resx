@@ -48,4 +48,7 @@
   <data name="PlaceholderSearch" xml:space="preserve">
     <value>Type to search by name...</value>
   </data>
+  <data name="CreatedAfterPlaceholder" xml:space="preserve">
+    <value>Created after</value>
+  </data>
 </root>

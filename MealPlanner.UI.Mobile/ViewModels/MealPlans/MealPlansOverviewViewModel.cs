@@ -20,6 +20,12 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
         private string? _searchText;
 
         [ObservableProperty]
+        private DateTime? _createdAfterFilter;
+
+        [ObservableProperty]
+        private DateTime _createdAfterPickerDate = DateTime.Today;
+
+        [ObservableProperty]
         private int _currentPage = 1;
 
         [ObservableProperty]
@@ -63,12 +69,29 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
 
         partial void OnSearchTextChanged(string? value) => DebounceSearch(SearchCommand, value);
 
+        partial void OnCreatedAfterPickerDateChanged(DateTime value)
+        {
+            CreatedAfterFilter = value.Date;
+            SearchCommand.Execute(null);
+        }
+
+        [RelayCommand]
+        private void ClearCreatedAfterFilter()
+        {
+            CreatedAfterFilter = null;
+            SearchCommand.Execute(null);
+        }
+
         private List<FilterItem> BuildFilters()
         {
             var filters = new List<FilterItem>();
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
                 filters.Add(new FilterItem("Name", SearchText, FilterOperator.Contains, StringComparison.OrdinalIgnoreCase));
+            }
+            if (CreatedAfterFilter.HasValue)
+            {
+                filters.Add(new FilterItem("CreatedAt", CreatedAfterFilter.Value.Date, FilterOperator.GreaterThanOrEquals));
             }
             return filters;
         }

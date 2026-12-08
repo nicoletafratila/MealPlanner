@@ -71,6 +71,58 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.MealPlans
         }
 
         [Test]
+        public async Task CreatedAfterPickerDate_Changed_PassesCreatedAtGreaterThanOrEqualsFilter()
+        {
+            var metadata = Metadata.Create(1, 20, 1);
+
+            QueryParameters<ShoppingListModel>? captured = null;
+            _shoppingListServiceMock
+                .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ShoppingListModel>>(), CancellationToken.None))
+                .Callback<QueryParameters<ShoppingListModel>, CancellationToken>((p, _) => captured = p)
+                .ReturnsAsync(new PagedList<ShoppingListModel>(new[] { new ShoppingListModel(Guid.NewGuid(), "Week 1 list") }, metadata));
+
+            var date = new DateTime(2026, 1, 15);
+            _viewModel.CreatedAfterPickerDate = date;
+            if (_viewModel.SearchCommand.ExecutionTask is { } task)
+            {
+                await task;
+            }
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(_viewModel.CreatedAfterFilter, Is.EqualTo(date));
+                Assert.That(captured, Is.Not.Null);
+                var filter = captured!.Filters!.Single();
+                Assert.That(filter.PropertyName, Is.EqualTo("CreatedAt"));
+                Assert.That(filter.Value, Is.EqualTo(date));
+                Assert.That(filter.Operator, Is.EqualTo(FilterOperator.GreaterThanOrEquals));
+            }
+        }
+
+        [Test]
+        public async Task ClearCreatedAfterFilter_ResetsFilterAndReloads()
+        {
+            var metadata = Metadata.Create(1, 20, 1);
+            _shoppingListServiceMock
+                .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ShoppingListModel>>(), CancellationToken.None))
+                .ReturnsAsync(new PagedList<ShoppingListModel>(new[] { new ShoppingListModel(Guid.NewGuid(), "Week 1 list") }, metadata));
+
+            _viewModel.CreatedAfterPickerDate = new DateTime(2026, 1, 15);
+            if (_viewModel.SearchCommand.ExecutionTask is { } task)
+            {
+                await task;
+            }
+
+            _viewModel.ClearCreatedAfterFilterCommand.Execute(null);
+            if (_viewModel.SearchCommand.ExecutionTask is { } clearTask)
+            {
+                await clearTask;
+            }
+
+            Assert.That(_viewModel.CreatedAfterFilter, Is.Null);
+        }
+
+        [Test]
         public async Task LoadAsync_WhenIsBusy_DoesNotCallService()
         {
             _viewModel.IsBusy = true;

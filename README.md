@@ -1,5 +1,4 @@
 
-in all overview pages add sorting by name or date created
 check if the resources match in all places in both apps
 full test coverage
 translate into other languages

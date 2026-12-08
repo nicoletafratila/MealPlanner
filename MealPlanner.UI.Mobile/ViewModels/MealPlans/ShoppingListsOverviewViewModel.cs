@@ -20,6 +20,12 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
         [ObservableProperty]
         private string? _searchText;
 
+        [ObservableProperty]
+        private DateTime? _createdAfterFilter;
+
+        [ObservableProperty]
+        private DateTime _createdAfterPickerDate = DateTime.Today;
+
         [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task LoadAsync()
         {
@@ -29,7 +35,7 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
             try
             {
                 var filters = BuildFilters();
-                var result = await shoppingListService.SearchAsync(new QueryParameters<ShoppingListModel> { Filters = filters, Sorting = CreatedAtDescendingSorting });
+                var result = await shoppingListService.SearchAsync(new QueryParameters<ShoppingListModel> { Filters = filters.Count > 0 ? filters : null, Sorting = CreatedAtDescendingSorting });
                 if (result is not null)
                 {
                     ShoppingLists.Replace(result.Items);
@@ -50,8 +56,32 @@ namespace MealPlanner.UI.Mobile.ViewModels.MealPlans
 
         partial void OnSearchTextChanged(string? value) => DebounceSearch(SearchCommand, value);
 
-        private FilterItem[]? BuildFilters() =>
-            string.IsNullOrWhiteSpace(SearchText) ? null : [new FilterItem("Name", SearchText, FilterOperator.Contains, StringComparison.OrdinalIgnoreCase)];
+        partial void OnCreatedAfterPickerDateChanged(DateTime value)
+        {
+            CreatedAfterFilter = value.Date;
+            SearchCommand.Execute(null);
+        }
+
+        [RelayCommand]
+        private void ClearCreatedAfterFilter()
+        {
+            CreatedAfterFilter = null;
+            SearchCommand.Execute(null);
+        }
+
+        private List<FilterItem> BuildFilters()
+        {
+            var filters = new List<FilterItem>();
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                filters.Add(new FilterItem("Name", SearchText, FilterOperator.Contains, StringComparison.OrdinalIgnoreCase));
+            }
+            if (CreatedAfterFilter.HasValue)
+            {
+                filters.Add(new FilterItem("CreatedAt", CreatedAfterFilter.Value.Date, FilterOperator.GreaterThanOrEquals));
+            }
+            return filters;
+        }
 
         [RelayCommand]
         private Task AddAsync() => Shell.Current.GoToAsync($"ShoppingListEdit?id={Guid.Empty}");

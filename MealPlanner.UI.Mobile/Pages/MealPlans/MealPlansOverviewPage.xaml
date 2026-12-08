@@ -13,13 +13,47 @@
         <ToolbarItem IconImageSource="add_circle.svg" Command="{Binding AddCommand}" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
         <SearchBar Grid.Row="0" Placeholder="{x:Static res:MealPlansOverviewPage.PlaceholderSearch}"
                    Text="{Binding SearchText}"
                    SearchCommand="{Binding SearchCommand}"
                    Margin="12,8" />
 
-        <RefreshView Grid.Row="1" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
+        <!-- Created after filter -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="12,0,12,8">
+            <Grid Grid.Column="0">
+                <Border Stroke="{StaticResource MidGray}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="10,0"
+                        MinimumHeightRequest="44"
+                        InputTransparent="True"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource LightGray}, Dark=#2A2A2A}">
+                    <Grid ColumnDefinitions="*,Auto" InputTransparent="True" CascadeInputTransparent="True">
+                        <Label Grid.Column="0" VerticalOptions="Center"
+                               LineBreakMode="TailTruncation"
+                               Text="{Binding CreatedAfterFilter, StringFormat='{0:d}', TargetNullValue={x:Static res:MealPlansOverviewPage.CreatedAfterPlaceholder}}" />
+                        <Label Grid.Column="1" Text="&#x25BE;" VerticalOptions="Center"
+                               FontSize="14" TextColor="{StaticResource DarkGray}" />
+                    </Grid>
+                </Border>
+                <DatePicker Date="{Binding CreatedAfterPickerDate, Mode=TwoWay}"
+                            Opacity="0.02"
+                            BackgroundColor="Transparent"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Fill" />
+            </Grid>
+            <Button Grid.Column="1" Text="✕"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource DarkGray}"
+                    FontSize="16"
+                    Padding="8,0"
+                    MinimumHeightRequest="0"
+                    IsVisible="{Binding CreatedAfterFilter, Converter={x:Static converters:NotNullConverter.Instance}}"
+                    Command="{Binding ClearCreatedAfterFilterCommand}" />
+        </Grid>
+
+        <RefreshView Grid.Row="2" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
             <CollectionView ItemsSource="{Binding MealPlans}" SelectionMode="None"
                             ItemSizingStrategy="MeasureFirstItem"
                             RemainingItemsThreshold="2"
