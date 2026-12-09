@@ -7,9 +7,11 @@ using Common.Pagination;
 using Common.Services.Logging;
 using Common.UI;
 using MealPlanner.UI.Web.Pages;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Newtonsoft.Json;
 
 namespace MealPlanner.UI.Web.Tests.Pages
 {
@@ -65,6 +67,7 @@ namespace MealPlanner.UI.Web.Tests.Pages
             _ctx.Services.AddScoped<BreadcrumbService>();
             _ctx.Services.AddScoped<ModalService>();
             _ctx.Services.AddScoped<PreloadService>();
+            _ctx.Services.AddBlazorBootstrap();
 
             _ctx.JSInterop.SetupVoid("window.blazorBootstrap.dropdown.initialize", _ => true);
         }
@@ -100,6 +103,22 @@ namespace MealPlanner.UI.Web.Tests.Pages
             Assert.That(property, Is.Not.Null, $"{propertyName} property not found via reflection.");
             property!.SetValue(instance, value);
         }
+
+        private static object? GetPrivateProperty(AuditTrail instance, string propertyName)
+        {
+            var property = typeof(AuditTrail).GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(property, Is.Not.Null, $"{propertyName} property not found via reflection.");
+            return property!.GetValue(instance);
+        }
+
+        private static void ClickConfirmDialogButton(IRenderedComponent<AuditTrail> cut, bool confirm)
+        {
+            // AuditTrail sets YesButtonColor = Success and NoButtonColor = Danger on its ConfirmDialogOptions.
+            var selector = confirm ? "button.btn-success.px-4" : "button.btn-danger.me-md-2.px-4";
+            cut.WaitForElement(selector).Click();
+        }
+
+        private static ChangeEventArgs CreateChangeEventArgs(string? value) => new() { Value = value };
 
         // ---------- DataProviderAsync ----------
         [Test]
@@ -264,6 +283,198 @@ namespace MealPlanner.UI.Web.Tests.Pages
                     It.IsAny<Exception>(),
                     It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
                 Times.Once);
+        }
+
+        // ---------- DeleteAllLogsAsync ----------
+        [Test]
+        public async Task DeleteAllLogsAsync_DeletesLogs_WhenConfirmationAccepted()
+        {
+            // Arrange
+            _loggerServiceMock
+                .Setup(s => s.DeleteLogsAsync(CancellationToken.None))
+                .Returns(Task.CompletedTask);
+
+            var cut = RenderWithMessageComponent();
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)InvokePrivate(cut.Instance, "DeleteAllLogsAsync"); });
+
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _loggerServiceMock.Verify(s => s.DeleteLogsAsync(CancellationToken.None), Times.Once);
+            _messageComponentMock.Verify(
+                m => m.ShowInfoAsync(It.IsAny<string>(), It.IsAny<string>(), CancellationToken.None),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task DeleteAllLogsAsync_DoesNotDeleteLogs_WhenConfirmationDeclined()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)InvokePrivate(cut.Instance, "DeleteAllLogsAsync"); });
+
+            ClickConfirmDialogButton(cut, confirm: false);
+            await workTask;
+
+            // Assert
+            _loggerServiceMock.Verify(s => s.DeleteLogsAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        // ---------- OnFromDateChangedAsync ----------
+        [Test]
+        public async Task OnFromDateChangedAsync_SetsTimestampFromFilter_AndUpdatesSessionStorage_WhenValidDate()
+        {
+            // Arrange
+            string? savedJson = null;
+            _sessionStorageMock
+                .Setup(s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Callback<string, string, CancellationToken>((_, json, _) => savedJson = json)
+                .Returns(ValueTask.CompletedTask);
+
+            var cut = RenderWithMessageComponent();
+            var e = CreateChangeEventArgs("2026-01-15");
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)InvokePrivate(cut.Instance, "OnFromDateChangedAsync", e);
+                await task;
+            });
+
+            // Assert
+            var timestampFromFilter = (DateTime?)GetPrivateProperty(cut.Instance, "TimestampFromFilter");
+            Assert.That(timestampFromFilter, Is.EqualTo(new DateTime(2026, 1, 15)));
+            Assert.That(savedJson, Does.Contain("\"PageNumber\":1"));
+        }
+
+        [Test]
+        public async Task OnFromDateChangedAsync_SetsTimestampFromFilterToNull_WhenValueIsNotAValidDate()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+            SetPrivateProperty(cut.Instance, "TimestampFromFilter", new DateTime(2026, 1, 1));
+
+            var e = CreateChangeEventArgs("not-a-date");
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)InvokePrivate(cut.Instance, "OnFromDateChangedAsync", e);
+                await task;
+            });
+
+            // Assert
+            var timestampFromFilter = GetPrivateProperty(cut.Instance, "TimestampFromFilter");
+            Assert.That(timestampFromFilter, Is.Null);
+        }
+
+        // ---------- OnToDateChangedAsync ----------
+        [Test]
+        public async Task OnToDateChangedAsync_SetsTimestampToFilter_AndUpdatesSessionStorage_WhenValidDate()
+        {
+            // Arrange
+            string? savedJson = null;
+            _sessionStorageMock
+                .Setup(s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Callback<string, string, CancellationToken>((_, json, _) => savedJson = json)
+                .Returns(ValueTask.CompletedTask);
+
+            var cut = RenderWithMessageComponent();
+            var e = CreateChangeEventArgs("2026-01-31");
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)InvokePrivate(cut.Instance, "OnToDateChangedAsync", e);
+                await task;
+            });
+
+            // Assert
+            var timestampToFilter = (DateTime?)GetPrivateProperty(cut.Instance, "TimestampToFilter");
+            Assert.That(timestampToFilter, Is.EqualTo(new DateTime(2026, 1, 31)));
+            Assert.That(savedJson, Does.Contain("\"PageNumber\":1"));
+        }
+
+        [Test]
+        public async Task OnToDateChangedAsync_SetsTimestampToFilterToNull_WhenValueIsEmpty()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+            SetPrivateProperty(cut.Instance, "TimestampToFilter", new DateTime(2026, 1, 31));
+
+            var e = CreateChangeEventArgs(string.Empty);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)InvokePrivate(cut.Instance, "OnToDateChangedAsync", e);
+                await task;
+            });
+
+            // Assert
+            var timestampToFilter = GetPrivateProperty(cut.Instance, "TimestampToFilter");
+            Assert.That(timestampToFilter, Is.Null);
+        }
+
+        // ---------- SettingsProviderAsync ----------
+        [Test]
+        public async Task SettingsProviderAsync_ReturnsNull_WhenNoQueryParametersStored()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+
+            // Act
+            var result = await cut.InvokeAsync(async () =>
+            {
+                var task = (Task<GridSettings?>)InvokePrivate(cut.Instance, "SettingsProviderAsync");
+                return await task;
+            });
+
+            // Assert
+            Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task SettingsProviderAsync_ReturnsMappedGridSettings_WhenQueryParametersStored()
+        {
+            // Arrange
+            var stored = new QueryParameters<LogModel>
+            {
+                PageNumber = 2,
+                PageSize = 15,
+                Filters = [new Common.Pagination.FilterItem("Level", "Error", Common.Pagination.FilterOperator.Equals, StringComparison.OrdinalIgnoreCase)]
+            };
+            var key = typeof(QueryParameters<LogModel>).FullName!;
+            var json = JsonConvert.SerializeObject(stored);
+
+            _sessionStorageMock
+                .Setup(s => s.GetItemAsync<string?>(It.Is<string>(k => k == key), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(json);
+
+            var cut = RenderWithMessageComponent();
+
+            // Act
+            var result = await cut.InvokeAsync(async () =>
+            {
+                var task = (Task<GridSettings?>)InvokePrivate(cut.Instance, "SettingsProviderAsync");
+                return await task;
+            });
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.PageNumber, Is.EqualTo(2));
+                Assert.That(result.PageSize, Is.EqualTo(15));
+                Assert.That(result.Filters!.Single().PropertyName, Is.EqualTo("Level"));
+            }
         }
     }
 }

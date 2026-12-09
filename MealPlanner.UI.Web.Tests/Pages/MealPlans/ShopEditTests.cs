@@ -72,6 +72,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             });
         }
 
+        private static void ClickConfirmDialogButton(IRenderedComponent<ShopEdit> cut, bool confirm)
+        {
+            // ShopEdit sets YesButtonColor = Success and NoButtonColor = Danger on its ConfirmDialogOptions.
+            var selector = confirm ? "button.btn-success.px-4" : "button.btn-danger.me-md-2.px-4";
+            cut.WaitForElement(selector).Click();
+        }
+
         // ---------- OnInitializedAsync ----------
         [Test]
         public void OnInitializedAsync_WithIdZero_CreatesNewShop()
@@ -299,6 +306,76 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
                 Times.Once);
         }
 
+        // ---------- SaveAsync ----------
+        [Test]
+        public async Task SaveAsync_AddsShop_UsingCurrentShop()
+        {
+            // Arrange
+            ArrangeCategories();
+
+            var response = new CommandResponse { Succeeded = true, Message = "ok" };
+
+            _shopServiceMock
+                .Setup(s => s.AddAsync(It.IsAny<ShopEditModel>(), CancellationToken.None))
+                .ReturnsAsync(response);
+
+            var cut = RenderComponent("0");
+            cut.Instance.Shop.Name = "Button Save";
+
+            var method = typeof(ShopEdit).GetMethod("SaveAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [])!;
+                await task;
+            });
+
+            // Assert
+            _shopServiceMock.Verify(
+                s => s.AddAsync(It.Is<ShopEditModel>(m => m.Name == "Button Save"), CancellationToken.None),
+                Times.Once);
+
+            _messageComponentMock.Verify(
+                m => m.ShowInfoAsync("Data has been saved successfully", It.IsAny<string>(), CancellationToken.None),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task SaveAsync_ShowsValidationFailure_WhenResponseFailed()
+        {
+            // Arrange
+            ArrangeCategories();
+
+            var response = new CommandResponse
+            {
+                Succeeded = false,
+                Message = "Name is required"
+            };
+
+            _shopServiceMock
+                .Setup(s => s.AddAsync(It.IsAny<ShopEditModel>(), CancellationToken.None))
+                .ReturnsAsync(response);
+
+            var cut = RenderComponent("0");
+
+            var method = typeof(ShopEdit).GetMethod("SaveAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [])!;
+                await task;
+            });
+
+            // Assert
+            _messageComponentMock.Verify(
+                m => m.ShowErrorAsync("Name is required", It.IsAny<string>(), It.IsAny<Exception>(), CancellationToken.None),
+                Times.Once);
+        }
+
         // ---------- DeleteAsync / DeleteCoreAsync ----------
         [Test]
         public async Task DeleteAsync_DoesNothing_WhenIdIsZero()
@@ -460,6 +537,76 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             _messageComponentMock.Verify(
                 m => m.ShowErrorAsync("Delete failed because of dependency", It.IsAny<string>(), It.IsAny<Exception>(), CancellationToken.None),
                 Times.Once);
+        }
+
+        // ---------- DeleteAsync (full dialog flow) ----------
+        [Test]
+        public async Task DeleteAsync_DeletesShop_WhenConfirmationAccepted()
+        {
+            // Arrange
+            ArrangeCategories();
+
+            var response = new CommandResponse { Succeeded = true, Message = "ok" };
+
+            var id = Guid.NewGuid();
+            var existing = new ShopEditModel([]) { Id = id };
+
+            _shopServiceMock
+                .Setup(s => s.GetEditAsync(id, CancellationToken.None))
+                .ReturnsAsync(existing);
+
+            _shopServiceMock
+                .Setup(s => s.DeleteAsync(id, CancellationToken.None))
+                .ReturnsAsync(response);
+
+            var cut = RenderComponent(id.ToString());
+
+            var method = typeof(ShopEdit).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [])!; });
+
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _shopServiceMock.Verify(s => s.DeleteAsync(id, CancellationToken.None), Times.Once);
+
+            var nav = _ctx.Services.GetRequiredService<NavigationManager>();
+            Assert.That(nav.Uri, Does.EndWith("mealplans/shopsoverview"));
+        }
+
+        [Test]
+        public async Task DeleteAsync_KeepsShop_WhenConfirmationDeclined()
+        {
+            // Arrange
+            ArrangeCategories();
+
+            var id = Guid.NewGuid();
+            var existing = new ShopEditModel([]) { Id = id };
+
+            _shopServiceMock
+                .Setup(s => s.GetEditAsync(id, CancellationToken.None))
+                .ReturnsAsync(existing);
+
+            var cut = RenderComponent(id.ToString());
+
+            var method = typeof(ShopEdit).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [])!; });
+
+            ClickConfirmDialogButton(cut, confirm: false);
+            await workTask;
+
+            // Assert
+            _shopServiceMock.Verify(
+                s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None),
+                Times.Never);
         }
 
         // ---------- OnInputFileChangeAsync ----------

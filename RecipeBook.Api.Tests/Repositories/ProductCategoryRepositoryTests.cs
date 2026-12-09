@@ -44,6 +44,8 @@ namespace RecipeBook.Api.Tests.Repositories
             return new ProductCategoryRepository(context);
         }
 
+        private static Guid ProductCategoryGuid(int seed) => new(seed, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
         [Test]
         public async Task AddAsync_PersistsCategory()
         {
@@ -264,6 +266,158 @@ namespace RecipeBook.Api.Tests.Repositories
                 Assert.That(items, Is.Empty);
                 Assert.That(totalCount, Is.Zero);
             }
+        }
+
+        // ---------- SearchByIdsAsync ----------
+        [Test]
+        public async Task Given_EmptyIdList_When_SearchByIdsAsync_Then_ReturnsAllCategories()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.ProductCategories.AddRange(
+                new ProductCategory { Id = ProductCategoryGuid(1), Name = "Dairy" },
+                new ProductCategory { Id = ProductCategoryGuid(2), Name = "Snacks" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync([], null, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(2));
+            Assert.That(result.Select(c => c.Name), Is.EquivalentTo(["Dairy", "Snacks"]));
+        }
+
+        [Test]
+        public async Task Given_MatchingIds_When_SearchByIdsAsync_Then_ReturnsMatchingCategories()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.ProductCategories.AddRange(
+                new ProductCategory { Id = ProductCategoryGuid(1), Name = "Dairy" },
+                new ProductCategory { Id = ProductCategoryGuid(2), Name = "Snacks" },
+                new ProductCategory { Id = ProductCategoryGuid(3), Name = "Frozen" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [ProductCategoryGuid(1), ProductCategoryGuid(3)], null, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(2));
+            Assert.That(result.Select(c => c.Name), Is.EquivalentTo(["Dairy", "Frozen"]));
+        }
+
+        [Test]
+        public async Task Given_NonMatchingIds_When_SearchByIdsAsync_Then_ReturnsEmptyResult()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.ProductCategories.Add(new ProductCategory { Id = ProductCategoryGuid(1), Name = "Dairy" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync([ProductCategoryGuid(99)], null, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public async Task Given_MixOfMatchingAndNonMatchingIds_When_SearchByIdsAsync_Then_ReturnsOnlyMatchingCategories()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.ProductCategories.AddRange(
+                new ProductCategory { Id = ProductCategoryGuid(1), Name = "Dairy" },
+                new ProductCategory { Id = ProductCategoryGuid(2), Name = "Snacks" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [ProductCategoryGuid(1), ProductCategoryGuid(99)], null, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(1));
+            Assert.That(result.Single().Name, Is.EqualTo("Dairy"));
+        }
+
+        [Test]
+        public async Task Given_IdsSpanningMultipleUsers_When_SearchByIdsAsync_Then_ReturnsMatchesRegardlessOfOwner()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.ProductCategories.AddRange(
+                new ProductCategory { Id = ProductCategoryGuid(1), Name = "Dairy", UserId = "user1" },
+                new ProductCategory { Id = ProductCategoryGuid(2), Name = "Frozen", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [ProductCategoryGuid(1), ProductCategoryGuid(2)], null, null, CancellationToken.None);
+
+            // Assert
+            // SearchByIdsAsync does not scope by user; matching ids are returned regardless of owner.
+            Assert.That(result, Has.Count.EqualTo(2));
+            Assert.That(result.Select(c => c.Name), Is.EquivalentTo(["Dairy", "Frozen"]));
+        }
+
+        [Test]
+        public async Task Given_NullIds_When_SearchByIdsAsync_Then_ThrowsArgumentNullException()
+        {
+            // Arrange
+            var repo = CreateRepository(out _);
+
+            // Act / Assert
+            await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+                await repo.SearchByIdsAsync(null!, null, null, CancellationToken.None));
+        }
+
+        [Test]
+        public async Task Given_NameFilter_When_SearchByIdsAsync_Then_ReturnsOnlyMatchingCategories()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.ProductCategories.AddRange(
+                new ProductCategory { Id = ProductCategoryGuid(1), Name = "Dairy" },
+                new ProductCategory { Id = ProductCategoryGuid(2), Name = "Frozen" });
+            await ctx.SaveChangesAsync();
+
+            var filters = new[] { new FilterItem(nameof(ProductCategory.Name), "Dairy", FilterOperator.Contains) };
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [ProductCategoryGuid(1), ProductCategoryGuid(2)], filters, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(1));
+            Assert.That(result.Single().Name, Is.EqualTo("Dairy"));
+        }
+
+        [Test]
+        public async Task Given_Sorting_When_SearchByIdsAsync_Then_ReturnsSortedByRequestedProperty()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.ProductCategories.AddRange(
+                new ProductCategory { Id = ProductCategoryGuid(1), Name = "Snacks" },
+                new ProductCategory { Id = ProductCategoryGuid(2), Name = "Dairy" });
+            await ctx.SaveChangesAsync();
+
+            var sorting = new[] { new SortingModel { PropertyName = nameof(ProductCategory.Name), Direction = SortDirection.Ascending } };
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [ProductCategoryGuid(1), ProductCategoryGuid(2)], null, sorting, CancellationToken.None);
+
+            // Assert
+            Assert.That(result.Select(c => c.Name), Is.EqualTo(["Dairy", "Snacks"]));
         }
     }
 }

@@ -352,6 +352,122 @@ namespace RecipeBook.Api.Tests.Repositories
             }
         }
 
+        // ---------- SearchAsync by name, category and user ----------
+        [Test]
+        public async Task Given_NoMatches_When_SearchAsyncByNameCategoryAndUser_Then_ReturnsNull()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            var r1 = CreateRecipeGraph(RecipeGuid(1), "My Recipe", RecipeCategoryGuid(10), "Main");
+            r1.UserId = "user1";
+            ctx.Recipes.Add(r1);
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchAsync("Other Recipe", RecipeCategoryGuid(10), "user1", CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task Given_SingleMatch_When_SearchAsyncByNameCategoryAndUser_Then_ReturnsRecipe()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            var r1 = CreateRecipeGraph(RecipeGuid(1), "My Recipe", RecipeCategoryGuid(10), "Main");
+            r1.UserId = "user1";
+            ctx.Recipes.Add(r1);
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchAsync("my recipe", RecipeCategoryGuid(10), "user1", CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Id, Is.EqualTo(RecipeGuid(1)));
+                Assert.That(result.RecipeCategory, Is.Not.Null);
+            }
+        }
+
+        [Test]
+        public async Task Given_MultipleRecipesExist_When_SearchAsyncByNameCategoryAndUser_Then_ReturnsOnlyMatchingRecipe()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            var r1 = CreateRecipeGraph(RecipeGuid(1), "My Recipe", RecipeCategoryGuid(10), "Main");
+            var r2 = CreateRecipeGraph(RecipeGuid(2), "Other", RecipeCategoryGuid(20), "Dessert");
+            r1.UserId = r2.UserId = "user1";
+            ctx.Recipes.AddRange(r1, r2);
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchAsync("My Recipe", RecipeCategoryGuid(10), "user1", CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result!.Id, Is.EqualTo(RecipeGuid(1)));
+        }
+
+        [Test]
+        public async Task Given_MatchingNameButDifferentCategory_When_SearchAsyncByNameCategoryAndUser_Then_ReturnsNull()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            var r1 = CreateRecipeGraph(RecipeGuid(1), "My Recipe", RecipeCategoryGuid(10), "Main");
+            r1.UserId = "user1";
+            ctx.Recipes.Add(r1);
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchAsync("My Recipe", RecipeCategoryGuid(20), "user1", CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task Given_MatchingNameAndCategoryButDifferentUser_When_SearchAsyncByNameCategoryAndUser_Then_ReturnsNull()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            var r1 = CreateRecipeGraph(RecipeGuid(1), "My Recipe", RecipeCategoryGuid(10), "Main");
+            r1.UserId = "user2";
+            ctx.Recipes.Add(r1);
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchAsync("My Recipe", RecipeCategoryGuid(10), "user1", CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task Given_NullOrWhitespaceName_When_SearchAsyncByNameCategoryAndUser_Then_ReturnsNull()
+        {
+            // Arrange
+            var repo = CreateRepository(out _);
+
+            // Act
+            var result1 = await repo.SearchAsync((string)null!, RecipeCategoryGuid(10), "user1", CancellationToken.None);
+            var result2 = await repo.SearchAsync("   ", RecipeCategoryGuid(10), "user1", CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                // Assert
+                Assert.That(result1, Is.Null);
+                Assert.That(result2, Is.Null);
+            }
+        }
+
         // ---------- UpdateAsync ----------
         [Test]
         public async Task UpdateAsync_AddsNewIngredient_ToRecipe()

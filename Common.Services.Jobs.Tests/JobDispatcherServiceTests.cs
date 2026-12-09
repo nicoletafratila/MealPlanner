@@ -1,3 +1,4 @@
+using System.Reflection;
 using Common.Constants.Jobs;
 using Common.Data.Entities;
 using Common.Data.Repository;
@@ -173,6 +174,52 @@ namespace Common.Services.Jobs.Tests
                     It.IsAny<Exception>(),
                     It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
                 Times.AtLeastOnce);
+        }
+
+        [Test]
+        public async Task PollPendingPeriodicallyAsync_OnTick_EnqueuesPendingJobs()
+        {
+            var jobId = Guid.NewGuid();
+            var pendingJob = new Job { Id = jobId, Status = JobStatus.Pending, Type = JobType.Recipe };
+
+            _jobRepoMock.Setup(r => r.GetPendingAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Job> { pendingJob });
+
+            var method = typeof(JobDispatcherService).GetMethod("PollPendingPeriodicallyAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            using var cts = new CancellationTokenSource();
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(5));
+
+            var pollTask = (Task)method!.Invoke(_dispatcher, [timer, cts.Token])!;
+
+            using var readCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            Guid enqueuedId = default;
+            await foreach (var id in _queue.ReadAllAsync(readCts.Token))
+            {
+                enqueuedId = id;
+                break;
+            }
+
+            cts.Cancel();
+            await pollTask;
+
+            Assert.That(enqueuedId, Is.EqualTo(jobId));
+        }
+
+        [Test]
+        public async Task PollPendingPeriodicallyAsync_WhenCancelledBeforeAnyTick_CompletesWithoutThrowing()
+        {
+            var method = typeof(JobDispatcherService).GetMethod("PollPendingPeriodicallyAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            using var cts = new CancellationTokenSource();
+            using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
+            cts.Cancel();
+
+            var pollTask = (Task)method!.Invoke(_dispatcher, [timer, cts.Token])!;
+
+            await Assert.DoesNotThrowAsync(async () => await pollTask);
         }
     }
 }

@@ -60,6 +60,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
             _ctx.Services.AddBlazoredModal();
 
             _ctx.JSInterop.SetupVoid("window.blazorBootstrap.dropdown.initialize", _ => true);
+            _ctx.JSInterop.SetupVoid("window.blazorBootstrap.confirmDialog.show", _ => true);
 
             _recipeServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<RecipeModel>>(), CancellationToken.None))
@@ -115,6 +116,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
                 parameters.AddCascadingValue("MessageComponent", _messageComponentMock.Object);
                 parameters.AddCascadingValue("RefreshCurrentMealPlan", callback);
             });
+        }
+
+        private static void ClickConfirmDialogButton(IRenderedComponent<RecipesOverview> cut, bool confirm)
+        {
+            // RecipesOverview sets YesButtonColor = Success and NoButtonColor = Danger on its ConfirmDialogOptions.
+            var selector = confirm ? "button.btn-success.px-4" : "button.btn-danger.me-md-2.px-4";
+            cut.WaitForElement(selector).Click();
         }
 
         private static async Task InvokeAddToMealPlanAsync(IRenderedComponent<RecipesOverview> cut, RecipeModel recipe)
@@ -253,6 +261,76 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
             _messageComponentMock.Verify(m => m.ShowErrorAsync("Delete failed. Please try again.", It.IsAny<string>(), It.IsAny<Exception>(), CancellationToken.None), Times.Once);
         }
 
+        // ---------- DeleteAsync (confirm dialog flow) ----------
+        [Test]
+        public async Task DeleteAsync_DoesNothing_WhenItemIsNull()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(RecipesOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [null!])!;
+                await task;
+            });
+
+            // Assert
+            _recipeServiceMock.Verify(s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None), Times.Never);
+        }
+
+        [Test]
+        public async Task DeleteAsync_WhenConfirmed_DeletesRecipe_AndShowsInfo()
+        {
+            // Arrange
+            var recipe = new RecipeModel { Id = Guid.NewGuid() };
+
+            _recipeServiceMock
+                .Setup(s => s.DeleteAsync(recipe.Id, CancellationToken.None))
+                .ReturnsAsync(new CommandResponse { Succeeded = true });
+
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(RecipesOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [recipe])!; });
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _recipeServiceMock.Verify(s => s.DeleteAsync(recipe.Id, CancellationToken.None), Times.Once);
+            _messageComponentMock.Verify(
+                m => m.ShowInfoAsync("Data has been deleted successfully", It.IsAny<string>(), CancellationToken.None),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task DeleteAsync_WhenCancelled_DoesNotDeleteRecipe()
+        {
+            // Arrange
+            var recipe = new RecipeModel { Id = Guid.NewGuid() };
+
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(RecipesOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [recipe])!; });
+            ClickConfirmDialogButton(cut, confirm: false);
+            await workTask;
+
+            // Assert
+            _recipeServiceMock.Verify(s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None), Times.Never);
+        }
+
         // ---------- DataProviderAsync ----------
         [Test]
         public async Task DataProviderAsync_CallsService_SavesQuery_InSessionStorage_AndReturnsData()
@@ -311,6 +389,116 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
                 Assert.That(result.Data!.Count(), Is.EqualTo(2));
                 Assert.That(result.TotalCount, Is.EqualTo(2));
             }
+        }
+
+        // ---------- OnRecipeCategoryChangedAsync ----------
+        [Test]
+        public async Task OnRecipeCategoryChangedAsync_PersistsFilterId_AndIncrementsGridKey()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+            cut.Instance.RecipeCategoryFilterId = Guid.NewGuid().ToString();
+
+            // Pin the one-time category-filter correction (OnAfterRenderAsync) as already applied,
+            // so it doesn't also bump _gridKey here and conflate with the increment under test.
+            var correctionAppliedField = typeof(RecipesOverview).GetField("_categoryFilterCorrectionApplied", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(correctionAppliedField, Is.Not.Null);
+            correctionAppliedField!.SetValue(cut.Instance, true);
+
+            var gridKeyField = typeof(RecipesOverview).GetField("_gridKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridKeyField, Is.Not.Null);
+            var before = (int)gridKeyField!.GetValue(cut.Instance)!;
+
+            var method = typeof(RecipesOverview).GetMethod("OnRecipeCategoryChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [new ChangeEventArgs()])!;
+                await task;
+            });
+
+            // Assert
+            var after = (int)gridKeyField!.GetValue(cut.Instance)!;
+            Assert.That(after, Is.EqualTo(before + 1));
+
+            // The two explicit writes below are the behavior under test; incrementing _gridKey also
+            // forces a grid remount via @key, which independently triggers its own data-provider
+            // reload and can persist settings again, so assert at-least rather than an exact count.
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.AtLeast(2));
+        }
+
+        // ---------- OnNameFilterChangedAsync ----------
+        [Test]
+        public async Task OnNameFilterChangedAsync_WhenFilterChanged_UpdatesNameFilter_AndPersistsToSessionStorage()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+
+            // Deterministically skip the debounce/grid-reset branch so the test is fast and isolated
+            // from GridTemplate's own rendering behavior.
+            var gridField = typeof(RecipesOverview).GetField("_recipesGrid", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridField, Is.Not.Null);
+            gridField!.SetValue(cut.Instance, null);
+
+            var method = typeof(RecipesOverview).GetMethod("OnNameFilterChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            var filterArgs = new FilterEventArgs("chicken", BlazorBootstrap.FilterOperator.Contains);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [filterArgs])!;
+                await task;
+            });
+
+            // Assert
+            Assert.That(cut.Instance.NameFilter, Is.EqualTo("chicken"));
+
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.Exactly(2));
+        }
+
+        [Test]
+        public async Task OnNameFilterChangedAsync_WhenFilterUnchanged_StillPersists_ButReturnsEarly()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+
+            // Skip the debounce/grid-reset branch so this test only observes session-storage
+            // persistence, isolated from GridTemplate's own rendering/data-reload behavior.
+            var gridField = typeof(RecipesOverview).GetField("_recipesGrid", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridField, Is.Not.Null);
+            gridField!.SetValue(cut.Instance, null);
+
+            var method = typeof(RecipesOverview).GetMethod("OnNameFilterChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            var filterArgs = new FilterEventArgs("chicken", BlazorBootstrap.FilterOperator.Contains);
+
+            // First call establishes NameFilter = "chicken"
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [filterArgs])!;
+                await task;
+            });
+
+            // Act - same text/operator again, so filterChanged is false
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [filterArgs])!;
+                await task;
+            });
+
+            // Assert - both invocations persist (2 session writes each), regardless of the filterChanged branch
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.Exactly(4));
         }
 
         // ---------- AddToMealPlanAsync ----------

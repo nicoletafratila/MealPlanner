@@ -65,6 +65,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             });
         }
 
+        private static void ClickConfirmDialogButton(IRenderedComponent<MealPlansOverview> cut, bool confirm)
+        {
+            // MealPlansOverview sets YesButtonColor = Success and NoButtonColor = Danger on its ConfirmDialogOptions.
+            var selector = confirm ? "button.btn-success.px-4" : "button.btn-danger.me-md-2.px-4";
+            cut.WaitForElement(selector).Click();
+        }
+
         // ---------- OnInitialized ----------
 
         [Test]
@@ -318,6 +325,204 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
                 Assert.That(result!.Data!.Count(), Is.EqualTo(1));
                 Assert.That(result.TotalCount, Is.EqualTo(1));
             }
+        }
+
+        // ---------- DeleteAsync (full dialog flow) ----------
+        [Test]
+        public async Task DeleteAsync_DeletesMealPlan_WhenConfirmationAccepted()
+        {
+            // Arrange
+            var response = new CommandResponse { Succeeded = true, Message = "ok" };
+
+            var id = Guid.NewGuid();
+            _mealPlanServiceMock
+                .Setup(s => s.DeleteAsync(id, CancellationToken.None))
+                .ReturnsAsync(response);
+
+            var cut = RenderComponent();
+            var item = new MealPlanModel { Id = id, Name = "Plan" };
+
+            var method = typeof(MealPlansOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [item])!; });
+
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _mealPlanServiceMock.Verify(s => s.DeleteAsync(id, CancellationToken.None), Times.Once);
+            _messageComponentMock.Verify(
+                m => m.ShowInfoAsync("Data has been deleted successfully", It.IsAny<string>(), CancellationToken.None),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task DeleteAsync_KeepsMealPlan_WhenConfirmationDeclined()
+        {
+            // Arrange
+            var cut = RenderComponent();
+            var item = new MealPlanModel { Id = Guid.NewGuid(), Name = "Plan" };
+
+            var method = typeof(MealPlansOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [item])!; });
+
+            ClickConfirmDialogButton(cut, confirm: false);
+            await workTask;
+
+            // Assert
+            _mealPlanServiceMock.Verify(
+                s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None),
+                Times.Never);
+        }
+
+        // ---------- OnCreatedAfterDateChangedAsync / OnCreatedAfterFilterChangedAsync ----------
+        [Test]
+        public async Task OnCreatedAfterDateChangedAsync_SetsFilter_AndReloadsGrid_WhenValidDate()
+        {
+            // Arrange
+            var cut = RenderComponent();
+            var date = new DateTime(2024, 5, 1);
+
+            var method = typeof(MealPlansOverview).GetMethod("OnCreatedAfterDateChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            var filterProp = typeof(MealPlansOverview).GetProperty("CreatedAfterFilter", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(filterProp, Is.Not.Null);
+
+            var gridKeyField = typeof(MealPlansOverview).GetField("_gridKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridKeyField, Is.Not.Null);
+            var gridKeyBefore = (int)gridKeyField!.GetValue(cut.Instance)!;
+
+            var args = new ChangeEventArgs { Value = date.ToString("yyyy-MM-dd") };
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [args])!;
+                await task;
+            });
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(filterProp!.GetValue(cut.Instance), Is.EqualTo(date));
+                Assert.That((int)gridKeyField!.GetValue(cut.Instance)!, Is.EqualTo(gridKeyBefore + 1));
+            }
+
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync("MealPlansOverviewCreatedAfterFilter", It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task OnCreatedAfterDateChangedAsync_ClearsFilter_WhenDateIsInvalid()
+        {
+            // Arrange
+            var cut = RenderComponent();
+
+            var method = typeof(MealPlansOverview).GetMethod("OnCreatedAfterDateChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            var filterProp = typeof(MealPlansOverview).GetProperty("CreatedAfterFilter", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(filterProp, Is.Not.Null);
+
+            var args = new ChangeEventArgs { Value = "not-a-date" };
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [args])!;
+                await task;
+            });
+
+            // Assert
+            Assert.That(filterProp!.GetValue(cut.Instance), Is.Null);
+        }
+
+        [Test]
+        public async Task OnCreatedAfterFilterChangedAsync_PersistsResetQueryParameters_AndReloadsGrid()
+        {
+            // Arrange
+            var cut = RenderComponent();
+
+            var filterProp = typeof(MealPlansOverview).GetProperty("CreatedAfterFilter", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(filterProp, Is.Not.Null);
+            filterProp!.SetValue(cut.Instance, new DateTime(2024, 1, 10));
+
+            var gridKeyField = typeof(MealPlansOverview).GetField("_gridKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridKeyField, Is.Not.Null);
+            var gridKeyBefore = (int)gridKeyField!.GetValue(cut.Instance)!;
+
+            var method = typeof(MealPlansOverview).GetMethod("OnCreatedAfterFilterChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [])!;
+                await task;
+            });
+
+            // Assert
+            Assert.That((int)gridKeyField!.GetValue(cut.Instance)!, Is.EqualTo(gridKeyBefore + 1));
+
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync("MealPlansOverviewCreatedAfterFilter", It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        // ---------- OnCreatedAtSortClickedAsync ----------
+        [Test]
+        public async Task OnCreatedAtSortClickedAsync_CyclesSortDirection_AndPersistsToSessionStorage()
+        {
+            // Arrange
+            var cut = RenderComponent();
+
+            var sortField = typeof(MealPlansOverview).GetField("_createdAtSortDirection", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(sortField, Is.Not.Null);
+            Assert.That(sortField!.GetValue(cut.Instance), Is.EqualTo(BlazorBootstrap.SortDirection.Descending));
+
+            var gridKeyField = typeof(MealPlansOverview).GetField("_gridKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridKeyField, Is.Not.Null);
+            var gridKeyBefore = (int)gridKeyField!.GetValue(cut.Instance)!;
+
+            var method = typeof(MealPlansOverview).GetMethod("OnCreatedAtSortClickedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act: Descending -> None
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [])!;
+                await task;
+            });
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(sortField!.GetValue(cut.Instance), Is.EqualTo(BlazorBootstrap.SortDirection.None));
+                Assert.That((int)gridKeyField!.GetValue(cut.Instance)!, Is.EqualTo(gridKeyBefore + 1));
+            }
+
+            // Act: None -> Ascending
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [])!;
+                await task;
+            });
+
+            // Assert
+            Assert.That(sortField!.GetValue(cut.Instance), Is.EqualTo(BlazorBootstrap.SortDirection.Ascending));
+
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.AtLeast(2));
         }
     }
 }

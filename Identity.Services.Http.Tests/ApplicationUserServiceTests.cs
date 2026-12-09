@@ -213,6 +213,42 @@ namespace Identity.Services.Http.Tests
             mockHttp.VerifyNoOutstandingExpectation();
         }
 
+        [TestCase("")]
+        [TestCase("   ")]
+        [TestCase(null)]
+        public async Task GetEditAsync_NullOrWhitespaceName_ThrowsArgumentException(string? name)
+        {
+            // Arrange
+            var mockHttp = new MockHttpMessageHandler();
+            var service = CreateService(mockHttp);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<ArgumentException>(async () => await service.GetEditAsync(name!));
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
+        [Test]
+        public async Task GetEditAsync_NullDeserializedResponse_ReturnsNull()
+        {
+            // Arrange
+            const string userName = "john.doe@example.com";
+
+            var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp
+                .Expect(HttpMethod.Get, $"{BaseAddress}{UserPath}/edit*")
+                .Respond("application/json", "null");
+
+            var service = CreateService(mockHttp);
+
+            // Act
+            var result = await service.GetEditAsync(userName);
+
+            // Assert
+            Assert.That(result, Is.Null);
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
         // ---------- UpdateAsync ----------
         [Test]
         public async Task UpdateAsync_OnSuccess_DeserializesAndReturnsResponse()

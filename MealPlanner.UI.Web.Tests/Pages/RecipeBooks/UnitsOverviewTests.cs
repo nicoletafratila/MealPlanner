@@ -53,6 +53,7 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
                 .Returns(ValueTask.CompletedTask);
 
             _ctx.JSInterop.SetupVoid("window.blazorBootstrap.dropdown.initialize", _ => true);
+            _ctx.JSInterop.SetupVoid("window.blazorBootstrap.confirmDialog.show", _ => true);
         }
 
         [TearDown]
@@ -70,6 +71,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
             {
                 parameters.AddCascadingValue("MessageComponent", _messageComponentMock.Object);
             });
+        }
+
+        private static void ClickConfirmDialogButton(IRenderedComponent<UnitsOverview> cut, bool confirm)
+        {
+            // UnitsOverview sets YesButtonColor = Success and NoButtonColor = Danger on its ConfirmDialogOptions.
+            var selector = confirm ? "button.btn-success.px-4" : "button.btn-danger.me-md-2.px-4";
+            cut.WaitForElement(selector).Click();
         }
 
         // ---------- Navigation ----------
@@ -176,6 +184,76 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
 
             // Assert
             _messageComponentMock.Verify(m => m.ShowErrorAsync("delete failed", It.IsAny<string>(), It.IsAny<Exception>(), CancellationToken.None), Times.Once);
+        }
+
+        // ---------- DeleteAsync (confirm dialog flow) ----------
+        [Test]
+        public async Task DeleteAsync_DoesNothing_WhenItemIsNull()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(UnitsOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [null!])!;
+                await task;
+            });
+
+            // Assert
+            _unitServiceMock.Verify(s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None), Times.Never);
+        }
+
+        [Test]
+        public async Task DeleteAsync_WhenConfirmed_DeletesUnit_AndShowsInfo()
+        {
+            // Arrange
+            var unit = new UnitModel { Id = Guid.NewGuid() };
+
+            _unitServiceMock
+                .Setup(s => s.DeleteAsync(unit.Id, CancellationToken.None))
+                .ReturnsAsync(new CommandResponse { Succeeded = true });
+
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(UnitsOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [unit])!; });
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _unitServiceMock.Verify(s => s.DeleteAsync(unit.Id, CancellationToken.None), Times.Once);
+            _messageComponentMock.Verify(
+                m => m.ShowInfoAsync("Data has been deleted successfully", It.IsAny<string>(), CancellationToken.None),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task DeleteAsync_WhenCancelled_DoesNotDeleteUnit()
+        {
+            // Arrange
+            var unit = new UnitModel { Id = Guid.NewGuid() };
+
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(UnitsOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [unit])!; });
+            ClickConfirmDialogButton(cut, confirm: false);
+            await workTask;
+
+            // Assert
+            _unitServiceMock.Verify(s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None), Times.Never);
         }
 
         // ---------- DataProviderAsync ----------

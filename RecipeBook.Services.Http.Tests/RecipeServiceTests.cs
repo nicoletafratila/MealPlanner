@@ -74,6 +74,74 @@ namespace RecipeBook.Services.Http.Tests
             mockHttp.VerifyNoOutstandingRequest();
         }
 
+        [Test]
+        public async Task Given_NotFoundStatusCode_When_GetByIdAsync_Then_ReturnsNull()
+        {
+            // Arrange
+            var recipeId = Guid.NewGuid();
+
+            var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp
+                .Expect(HttpMethod.Get, $"{BaseAddress}{RecipePath}*")
+                .With(m => m.RequestUri!.Query.Contains($"id={recipeId}"))
+                .Respond(HttpStatusCode.NotFound);
+
+            var service = CreateService(mockHttp);
+
+            // Act
+            var result = await service.GetByIdAsync(recipeId);
+
+            // Assert
+            Assert.That(result, Is.Null);
+            mockHttp.VerifyNoOutstandingExpectation();
+            mockHttp.VerifyNoOutstandingRequest();
+        }
+
+        [Test]
+        public async Task Given_FullRecipeResponseBody_When_GetByIdAsync_Then_ReturnsFullyMappedModel()
+        {
+            // Arrange
+            var recipeId = Guid.NewGuid();
+            var expected = new RecipeModel
+            {
+                Id = recipeId,
+                Name = "Lasagna",
+                ImageUrl = "https://example.test/image.jpg",
+                ThumbnailUrl = "https://example.test/thumb.jpg",
+                Source = "Cookbook",
+                RecipeCategoryName = "Dinner",
+                RecipeCategoryId = Guid.NewGuid().ToString()
+            };
+
+            var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp
+                .Expect(HttpMethod.Get, $"{BaseAddress}{RecipePath}*")
+                .With(m => m.RequestUri!.Query.Contains($"id={recipeId}"))
+                .Respond("application/json", JsonSerializer.Serialize(expected, JsonOptions));
+
+            var service = CreateService(mockHttp);
+
+            // Act
+            var result = await service.GetByIdAsync(recipeId);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Id, Is.EqualTo(expected.Id));
+                Assert.That(result.Name, Is.EqualTo(expected.Name));
+                Assert.That(result.ImageUrl, Is.EqualTo(expected.ImageUrl));
+                Assert.That(result.ThumbnailUrl, Is.EqualTo(expected.ThumbnailUrl));
+                Assert.That(result.Source, Is.EqualTo(expected.Source));
+                Assert.That(result.RecipeCategoryName, Is.EqualTo(expected.RecipeCategoryName));
+                Assert.That(result.RecipeCategoryId, Is.EqualTo(expected.RecipeCategoryId));
+            }
+            mockHttp.VerifyNoOutstandingExpectation();
+            mockHttp.VerifyNoOutstandingRequest();
+        }
+
         // ---------- GetEditAsync ----------
         [Test]
         public async Task GetEditAsync_ReturnsDeserializedModel_AndSendsAuthHeader()

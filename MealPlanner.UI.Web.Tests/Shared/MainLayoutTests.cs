@@ -368,6 +368,29 @@ namespace MealPlanner.UI.Web.Tests.Shared
         }
 
         [Test]
+        public async Task RefreshCurrentMealPlanAsync_WhenServiceThrows_KeepsPreviousPlanDisplayed()
+        {
+            // Arrange — initial load succeeds with a plan, refresh then fails
+            _authContext.SetAuthorized("member1");
+            var id = Guid.NewGuid();
+            _mealPlanServiceMock
+                .SetupSequence(s => s.GetCurrentAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new MealPlanModel { Id = id, Name = "Meniu 2025/1" })
+                .ThrowsAsync(new HttpRequestException("boom"));
+
+            var cut = _ctx.Render<MainLayout>();
+            await cut.InvokeAsync(() => Task.CompletedTask);
+
+            Assert.That(cut.Markup, Does.Contain("Meniu 2025/1"), "Label should be present before refresh.");
+
+            // Act — the throwing refresh is swallowed internally and must not blank out the UI
+            await cut.InvokeAsync(() => cut.Instance.RefreshCurrentMealPlanAsync());
+
+            // Assert — previously loaded plan remains displayed
+            Assert.That(cut.Markup, Does.Contain("Meniu 2025/1"));
+        }
+
+        [Test]
         public void Layout_Cascades_IMessageComponent_ToChildren()
         {
             // Arrange

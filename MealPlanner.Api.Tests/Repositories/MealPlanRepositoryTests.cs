@@ -587,6 +587,93 @@ namespace MealPlanner.Api.Tests.Repositories
             }
         }
 
+        // ---------- SearchByUserAsync ----------
+        [Test]
+        public async Task SearchByUserAsync_NoMatches_ReturnsEmptyPagedResult()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.MealPlans.Add(new MealPlan { Id = MealPlanId(1), Name = "Plan1", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Is.Empty);
+                Assert.That(result.TotalCount, Is.EqualTo(0));
+            }
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_SingleMatch_ReturnsThatMealPlan()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.MealPlans.AddRange(
+                new MealPlan { Id = MealPlanId(1), Name = "Plan1", UserId = "user1" },
+                new MealPlan { Id = MealPlanId(2), Name = "Plan2", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(1));
+                Assert.That(result.TotalCount, Is.EqualTo(1));
+            }
+            Assert.That(result.Items.Single().Name, Is.EqualTo("Plan1"));
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_MultipleMatches_ReturnsAllMealPlansForThatUser()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.MealPlans.AddRange(
+                new MealPlan { Id = MealPlanId(1), Name = "Plan1", UserId = "user1" },
+                new MealPlan { Id = MealPlanId(2), Name = "Plan2", UserId = "user1" },
+                new MealPlan { Id = MealPlanId(3), Name = "Plan3", UserId = "user1" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(3));
+                Assert.That(result.TotalCount, Is.EqualTo(3));
+            }
+            Assert.That(result.Items.Select(p => p.Name), Is.EquivalentTo(["Plan1", "Plan2", "Plan3"]));
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_OtherUsersMealPlansExist_AreNeverReturned()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.MealPlans.AddRange(
+                new MealPlan { Id = MealPlanId(1), Name = "Plan1", UserId = "user1" },
+                new MealPlan { Id = MealPlanId(2), Name = "OtherUsersPlan", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(1));
+                Assert.That(result.Items.Select(p => p.UserId), Is.All.EqualTo("user1"));
+                Assert.That(result.Items.Any(p => p.Name == "OtherUsersPlan"), Is.False);
+            }
+        }
+
         // ---------- DeleteAsync ----------
 
         [Test]

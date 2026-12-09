@@ -4,6 +4,7 @@ using Common.Services.Jobs.Http;
 using Identity.Services.Http;
 using Identity.Shared.Models;
 using MealPlanner.Services.Http;
+using MealPlanner.Shared.Models;
 using MealPlanner.UI.Mobile.Services;
 using MealPlanner.UI.Mobile.ViewModels.RecipeBook;
 using Moq;
@@ -58,9 +59,26 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
                 _serviceProviderMock.Object);
         }
 
+        private void SetupDummyLookups()
+        {
+            _lookupCategoryServiceMock
+                .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<RecipeCategoryModel>>(), CancellationToken.None))
+                .ReturnsAsync(new PagedList<RecipeCategoryModel>([], Metadata.Create(1, 100, 0)));
+            _lookupUnitServiceMock
+                .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<UnitModel>>(), CancellationToken.None))
+                .ReturnsAsync(new PagedList<UnitModel>([], Metadata.Create(1, 100, 0)));
+            _lookupProductCategoryServiceMock
+                .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ProductCategoryModel>>(), CancellationToken.None))
+                .ReturnsAsync(new PagedList<ProductCategoryModel>([], Metadata.Create(1, 200, 0)));
+            _lookupShopServiceMock
+                .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ShopModel>>(), CancellationToken.None))
+                .ReturnsAsync(new PagedList<ShopModel>([], Metadata.Create(1, 200, 0)));
+        }
+
         [Test]
         public async Task LoadAsync_NoSearchText_PopulatesProductsAndHasNextPage()
         {
+            SetupDummyLookups();
             var items = new List<ProductModel>
             {
                 new(Guid.NewGuid(), "Milk"),
@@ -111,6 +129,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
         [Test]
         public async Task LoadAsync_ServiceThrows_SetsErrorMessage()
         {
+            SetupDummyLookups();
             _productServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ProductModel>>(), CancellationToken.None))
                 .ThrowsAsync(new InvalidOperationException("boom"));
@@ -127,6 +146,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
         [Test]
         public async Task NextPageAsync_WhenHasNextPage_AppendsItemsAndIncrementsPage()
         {
+            SetupDummyLookups();
             var firstMetadata = Metadata.Create(1, 20, 40);
             _productServiceMock
                 .Setup(s => s.SearchAsync(It.IsAny<QueryParameters<ProductModel>>(), CancellationToken.None))
@@ -177,6 +197,7 @@ namespace MealPlanner.UI.Mobile.Tests.ViewModels.RecipeBook
         [Test]
         public async Task SearchText_ClearedAfterSearch_ReloadsAllProducts()
         {
+            SetupDummyLookups();
             var metadata = Metadata.Create(1, 20, 2);
             _productServiceMock
                 .Setup(s => s.SearchAsync(It.Is<QueryParameters<ProductModel>>(p => p.Filters == null), CancellationToken.None))

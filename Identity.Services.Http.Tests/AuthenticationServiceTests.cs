@@ -179,6 +179,93 @@ namespace Identity.Services.Http.Tests
             mockHttp.VerifyNoOutstandingExpectation();
         }
 
+        [Test]
+        public async Task LoginAsync_NullDeserializedResponse_ReturnsFailedAuthenticationFailed()
+        {
+            // Arrange
+            var loginModel = new LoginModel { Username = "user", Password = "pass" };
+
+            var mockHttp = new MockHttpMessageHandler();
+            mockHttp
+                .Expect(HttpMethod.Post, $"{BaseAddress}{AuthPath}/login")
+                .Respond("application/json", "null");
+
+            var (service, tokenMock) = CreateService(mockHttp);
+
+            // Act
+            var result = await service.LoginAsync(loginModel);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("Authentication failed."));
+            }
+            tokenMock.Verify(
+                t => t.SetTokenAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
+        [Test]
+        public async Task LoginAsync_MalformedJsonResponse_ReturnsFailedInvalidResponse()
+        {
+            // Arrange
+            var loginModel = new LoginModel { Username = "user", Password = "pass" };
+
+            var mockHttp = new MockHttpMessageHandler();
+            mockHttp
+                .Expect(HttpMethod.Post, $"{BaseAddress}{AuthPath}/login")
+                .Respond("application/json", "{ invalid json ");
+
+            var (service, tokenMock) = CreateService(mockHttp);
+
+            // Act
+            var result = await service.LoginAsync(loginModel);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("Invalid response from authentication server."));
+            }
+            tokenMock.Verify(
+                t => t.SetTokenAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
+        [Test]
+        public async Task LoginAsync_RequestTimesOut_ReturnsFailedNetworkError()
+        {
+            // Arrange
+            var loginModel = new LoginModel { Username = "user", Password = "pass" };
+
+            var mockHttp = new MockHttpMessageHandler();
+            mockHttp
+                .Expect(HttpMethod.Post, $"{BaseAddress}{AuthPath}/login")
+                .Throw(new TaskCanceledException("The request timed out."));
+
+            var (service, tokenMock) = CreateService(mockHttp);
+
+            // Act
+            var result = await service.LoginAsync(loginModel);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("Network error during authentication."));
+            }
+            tokenMock.Verify(
+                t => t.SetTokenAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+            mockHttp.VerifyNoOutstandingExpectation();
+        }
+
         // ---------- LogoutAsync ----------
         [Test]
         public async Task LogoutAsync_Succeeds_RemovesToken_AndReturnsResponse()

@@ -7,6 +7,7 @@ using Common.Models;
 using Common.Pagination;
 using Common.Services.Jobs.Http;
 using MealPlanner.UI.Web.Pages;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -92,6 +93,15 @@ namespace MealPlanner.UI.Web.Tests.Pages
             Assert.That(property, Is.Not.Null, $"{propertyName} property not found via reflection.");
             property!.SetValue(instance, value);
         }
+
+        private static object? GetPrivateProperty(JobsAudit instance, string propertyName)
+        {
+            var property = typeof(JobsAudit).GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(property, Is.Not.Null, $"{propertyName} property not found via reflection.");
+            return property!.GetValue(instance);
+        }
+
+        private static ChangeEventArgs CreateChangeEventArgs(string? value) => new() { Value = value };
 
         [Test]
         public async Task DataProviderAsync_CallsSearchAsync_SavesQuery_InSessionStorage_AndReturnsData()
@@ -200,6 +210,102 @@ namespace MealPlanner.UI.Web.Tests.Pages
             });
 
             Assert.That(savedJson, Does.Contain("\"PageNumber\":1"));
+        }
+
+        // ---------- OnFromDateChangedAsync ----------
+        [Test]
+        public async Task OnFromDateChangedAsync_SetsCreatedFromFilter_AndUpdatesSessionStorage_WhenValidDate()
+        {
+            // Arrange
+            string? savedJson = null;
+            _sessionStorageMock
+                .Setup(s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Callback<string, string, CancellationToken>((_, json, _) => savedJson = json)
+                .Returns(ValueTask.CompletedTask);
+
+            var cut = Render();
+            var e = CreateChangeEventArgs("2026-01-15");
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)InvokePrivate(cut.Instance, "OnFromDateChangedAsync", e);
+                await task;
+            });
+
+            // Assert
+            var createdFromFilter = (DateTime?)GetPrivateProperty(cut.Instance, "CreatedFromFilter");
+            Assert.That(createdFromFilter, Is.EqualTo(new DateTime(2026, 1, 15)));
+            Assert.That(savedJson, Does.Contain("\"PageNumber\":1"));
+        }
+
+        [Test]
+        public async Task OnFromDateChangedAsync_SetsCreatedFromFilterToNull_WhenValueIsNotAValidDate()
+        {
+            // Arrange
+            var cut = Render();
+            SetPrivateProperty(cut.Instance, "CreatedFromFilter", new DateTime(2026, 1, 1));
+
+            var e = CreateChangeEventArgs("not-a-date");
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)InvokePrivate(cut.Instance, "OnFromDateChangedAsync", e);
+                await task;
+            });
+
+            // Assert
+            var createdFromFilter = GetPrivateProperty(cut.Instance, "CreatedFromFilter");
+            Assert.That(createdFromFilter, Is.Null);
+        }
+
+        // ---------- OnToDateChangedAsync ----------
+        [Test]
+        public async Task OnToDateChangedAsync_SetsCreatedToFilter_AndUpdatesSessionStorage_WhenValidDate()
+        {
+            // Arrange
+            string? savedJson = null;
+            _sessionStorageMock
+                .Setup(s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Callback<string, string, CancellationToken>((_, json, _) => savedJson = json)
+                .Returns(ValueTask.CompletedTask);
+
+            var cut = Render();
+            var e = CreateChangeEventArgs("2026-01-31");
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)InvokePrivate(cut.Instance, "OnToDateChangedAsync", e);
+                await task;
+            });
+
+            // Assert
+            var createdToFilter = (DateTime?)GetPrivateProperty(cut.Instance, "CreatedToFilter");
+            Assert.That(createdToFilter, Is.EqualTo(new DateTime(2026, 1, 31)));
+            Assert.That(savedJson, Does.Contain("\"PageNumber\":1"));
+        }
+
+        [Test]
+        public async Task OnToDateChangedAsync_SetsCreatedToFilterToNull_WhenValueIsEmpty()
+        {
+            // Arrange
+            var cut = Render();
+            SetPrivateProperty(cut.Instance, "CreatedToFilter", new DateTime(2026, 1, 31));
+
+            var e = CreateChangeEventArgs(string.Empty);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)InvokePrivate(cut.Instance, "OnToDateChangedAsync", e);
+                await task;
+            });
+
+            // Assert
+            var createdToFilter = GetPrivateProperty(cut.Instance, "CreatedToFilter");
+            Assert.That(createdToFilter, Is.Null);
         }
     }
 }

@@ -197,5 +197,212 @@ namespace RecipeBook.Api.Tests.Features.Product.Commands.ShareAll
 
             _jobQueueMock.Verify(q => q.Enqueue(It.IsAny<Guid>()), Times.Never);
         }
+
+        [Test]
+        public async Task Given_EmptyUserId_When_Handle_Then_ReturnsFailedResponseWithoutPersistingOrEnqueuing()
+        {
+            // Arrange
+            _currentUserMock.Setup(s => s.UserId).Returns(string.Empty);
+            var command = new StartShareAllCommand { TargetUserId = "user2" };
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("User id is required."));
+            }
+
+            _jobRepoMock.Verify(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()), Times.Never);
+            _jobQueueMock.Verify(q => q.Enqueue(It.IsAny<Guid>()), Times.Never);
+        }
+
+        [Test]
+        public async Task Given_IntegerJsonElementFilterValue_When_Handle_Then_NormalizesToLongBeforeSerializing()
+        {
+            // Arrange
+            using var jsonElementDocument = System.Text.Json.JsonDocument.Parse("42");
+            var filters = new List<Common.Pagination.FilterItem>
+            {
+                new("Quantity", jsonElementDocument.RootElement, Common.Pagination.FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            Common.Data.Entities.Job? savedJob = null;
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = Guid.NewGuid();
+                    return job;
+                });
+
+            _jobQueueMock.Setup(q => q.Enqueue(It.IsAny<Guid>()));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result!.Succeeded, Is.True);
+            var roundTripped = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Common.Pagination.FilterItem>>(savedJob!.FiltersJson!)!;
+            Assert.That(roundTripped[0].Value, Is.EqualTo(42L));
+        }
+
+        [Test]
+        public async Task Given_DecimalJsonElementFilterValue_When_Handle_Then_NormalizesToDoubleBeforeSerializing()
+        {
+            // Arrange
+            using var jsonElementDocument = System.Text.Json.JsonDocument.Parse("12.5");
+            var filters = new List<Common.Pagination.FilterItem>
+            {
+                new("Price", jsonElementDocument.RootElement, Common.Pagination.FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            Common.Data.Entities.Job? savedJob = null;
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = Guid.NewGuid();
+                    return job;
+                });
+
+            _jobQueueMock.Setup(q => q.Enqueue(It.IsAny<Guid>()));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result!.Succeeded, Is.True);
+            var roundTripped = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Common.Pagination.FilterItem>>(savedJob!.FiltersJson!)!;
+            Assert.That(roundTripped[0].Value, Is.EqualTo(12.5));
+        }
+
+        [Test]
+        public async Task Given_TrueJsonElementFilterValue_When_Handle_Then_NormalizesToBooleanTrueBeforeSerializing()
+        {
+            // Arrange
+            using var jsonElementDocument = System.Text.Json.JsonDocument.Parse("true");
+            var filters = new List<Common.Pagination.FilterItem>
+            {
+                new("IsActive", jsonElementDocument.RootElement, Common.Pagination.FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            Common.Data.Entities.Job? savedJob = null;
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = Guid.NewGuid();
+                    return job;
+                });
+
+            _jobQueueMock.Setup(q => q.Enqueue(It.IsAny<Guid>()));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result!.Succeeded, Is.True);
+            var roundTripped = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Common.Pagination.FilterItem>>(savedJob!.FiltersJson!)!;
+            Assert.That(roundTripped[0].Value, Is.EqualTo(true));
+        }
+
+        [Test]
+        public async Task Given_FalseJsonElementFilterValue_When_Handle_Then_NormalizesToBooleanFalseBeforeSerializing()
+        {
+            // Arrange
+            using var jsonElementDocument = System.Text.Json.JsonDocument.Parse("false");
+            var filters = new List<Common.Pagination.FilterItem>
+            {
+                new("IsActive", jsonElementDocument.RootElement, Common.Pagination.FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            Common.Data.Entities.Job? savedJob = null;
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = Guid.NewGuid();
+                    return job;
+                });
+
+            _jobQueueMock.Setup(q => q.Enqueue(It.IsAny<Guid>()));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result!.Succeeded, Is.True);
+            var roundTripped = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Common.Pagination.FilterItem>>(savedJob!.FiltersJson!)!;
+            Assert.That(roundTripped[0].Value, Is.EqualTo(false));
+        }
+
+        [Test]
+        public async Task Given_NullJsonElementFilterValue_When_Handle_Then_NormalizesToNullBeforeSerializing()
+        {
+            // Arrange
+            using var jsonElementDocument = System.Text.Json.JsonDocument.Parse("null");
+            var filters = new List<Common.Pagination.FilterItem>
+            {
+                new("Category", jsonElementDocument.RootElement, Common.Pagination.FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            Common.Data.Entities.Job? savedJob = null;
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = Guid.NewGuid();
+                    return job;
+                });
+
+            _jobQueueMock.Setup(q => q.Enqueue(It.IsAny<Guid>()));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result!.Succeeded, Is.True);
+            var roundTripped = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Common.Pagination.FilterItem>>(savedJob!.FiltersJson!)!;
+            Assert.That(roundTripped[0].Value, Is.Null);
+        }
+
+        [Test]
+        public async Task Given_UnsupportedJsonElementFilterValueKind_When_Handle_Then_ReturnsFailedResponse()
+        {
+            // Arrange
+            using var jsonElementDocument = System.Text.Json.JsonDocument.Parse("[1,2,3]");
+            var filters = new List<Common.Pagination.FilterItem>
+            {
+                new("Tags", jsonElementDocument.RootElement, Common.Pagination.FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("An error occurred when saving the product."));
+            }
+
+            _jobQueueMock.Verify(q => q.Enqueue(It.IsAny<Guid>()), Times.Never);
+        }
     }
 }

@@ -86,6 +86,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             });
         }
 
+        private static void ClickConfirmDialogButton(IRenderedComponent<ShopsOverview> cut, bool confirm)
+        {
+            // ShopsOverview sets YesButtonColor = Success and NoButtonColor = Danger on its ConfirmDialogOptions.
+            var selector = confirm ? "button.btn-success.px-4" : "button.btn-danger.me-md-2.px-4";
+            cut.WaitForElement(selector).Click();
+        }
+
         // ---------- OnInitialized ----------
         [Test]
         public void OnInitialized_SetsBreadcrumb()
@@ -250,6 +257,61 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             _messageComponentMock.Verify(
                 m => m.ShowErrorAsync("Delete failed because of dependency", It.IsAny<string>(), It.IsAny<Exception>(), CancellationToken.None),
                 Times.Once);
+        }
+
+        // ---------- DeleteAsync (full dialog flow) ----------
+        [Test]
+        public async Task DeleteAsync_DeletesShop_WhenConfirmationAccepted()
+        {
+            // Arrange
+            var response = new CommandResponse { Succeeded = true, Message = "ok" };
+
+            var id = Guid.NewGuid();
+            _shopServiceMock
+                .Setup(s => s.DeleteAsync(id, CancellationToken.None))
+                .ReturnsAsync(response);
+
+            var cut = RenderComponent();
+            var item = new ShopModel { Id = id, Name = "Shop" };
+
+            var method = typeof(ShopsOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [item])!; });
+
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _shopServiceMock.Verify(s => s.DeleteAsync(id, CancellationToken.None), Times.Once);
+            _messageComponentMock.Verify(
+                m => m.ShowInfoAsync("Data has been deleted successfully", It.IsAny<string>(), CancellationToken.None),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task DeleteAsync_KeepsShop_WhenConfirmationDeclined()
+        {
+            // Arrange
+            var cut = RenderComponent();
+            var item = new ShopModel { Id = Guid.NewGuid(), Name = "Shop" };
+
+            var method = typeof(ShopsOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [item])!; });
+
+            ClickConfirmDialogButton(cut, confirm: false);
+            await workTask;
+
+            // Assert
+            _shopServiceMock.Verify(
+                s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None),
+                Times.Never);
         }
 
         // ---------- DataProviderAsync ----------

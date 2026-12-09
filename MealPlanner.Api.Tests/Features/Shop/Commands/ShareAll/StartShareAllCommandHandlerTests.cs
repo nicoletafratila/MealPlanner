@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Common.Constants.Jobs;
 using Common.Data.Repository;
+using Common.Pagination;
 using Common.Services;
 using Common.Services.Jobs;
 using MealPlanner.Api.Abstractions;
@@ -8,6 +10,7 @@ using MealPlanner.Api.Repositories;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace MealPlanner.Api.Tests.Features.Shop.Commands.ShareAll
 {
@@ -228,6 +231,261 @@ namespace MealPlanner.Api.Tests.Features.Shop.Commands.ShareAll
             Assert.That(result, Is.Not.Null);
             Assert.That(result!.Succeeded, Is.False);
 
+            _jobQueueMock.Verify(q => q.Enqueue(It.IsAny<Guid>()), Times.Never);
+            _loggerMock.Verify(
+                l => l.Log(
+                    It.Is<LogLevel>(ll => ll == LogLevel.Error),
+                    It.IsAny<EventId>(),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<Exception>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task Given_CurrentUserIdIsEmptyString_When_Handle_Then_ReturnsFailedResponse_AndDoesNotPersistOrEnqueue()
+        {
+            // Arrange
+            _currentUserMock.Setup(s => s.UserId).Returns(string.Empty);
+            var command = new StartShareAllCommand { TargetUserId = "user2" };
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, Is.Not.Null);
+                Assert.That(result!.Succeeded, Is.False);
+            }
+
+            _jobRepoMock.Verify(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()), Times.Never);
+            _jobQueueMock.Verify(q => q.Enqueue(It.IsAny<Guid>()), Times.Never);
+        }
+
+        [Test]
+        public async Task Given_CategoryResolutionReturnsNull_When_Handle_Then_PersistsEmptyPayloadJson_AndSucceeds()
+        {
+            // Arrange
+            var command = new StartShareAllCommand { TargetUserId = "user2", AuthToken = "token123" };
+            var categoryId = Guid.NewGuid();
+
+            var shop = new Data.Entities.Shop
+            {
+                Id = Guid.NewGuid(),
+                Name = "Kaufland",
+                UserId = "user1",
+                DisplaySequence = [new Data.Entities.ShopDisplaySequence { Value = 1, ProductCategoryId = categoryId }]
+            };
+
+            _shopRepoMock
+                .Setup(r => r.GetAllByUserIncludeDisplaySequenceAsync("user1", command.Filters, It.IsAny<CancellationToken>()))
+                .ReturnsAsync([shop]);
+
+            _recipeBookClientMock
+                .Setup(c => c.ResolveShareProductCategoriesAsync(
+                    It.Is<IEnumerable<Guid>>(ids => ids.SequenceEqual(new[] { categoryId })),
+                    "user2",
+                    "token123",
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Dictionary<Guid, Guid>?)null);
+
+            Common.Data.Entities.Job? savedJob = null;
+            var jobId = Guid.NewGuid();
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = jobId;
+                    return job;
+                });
+            _jobQueueMock.Setup(q => q.Enqueue(jobId));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, Is.Not.Null);
+                Assert.That(result!.Succeeded, Is.True);
+                Assert.That(result.JobId, Is.EqualTo(jobId));
+                Assert.That(savedJob, Is.Not.Null);
+            }
+
+            var payload = JsonConvert.DeserializeObject<Dictionary<Guid, Guid>>(savedJob!.PayloadJson!);
+            Assert.That(payload, Is.Empty);
+
+            _jobQueueMock.Verify(q => q.Enqueue(jobId), Times.Once);
+        }
+
+        [Test]
+        public async Task Given_ShopWithNullDisplaySequence_When_Handle_Then_SkipsItAndResolvesCategoriesFromRemainingShops()
+        {
+            // Arrange
+            var command = new StartShareAllCommand { TargetUserId = "user2", AuthToken = "token123" };
+            var categoryId = Guid.NewGuid();
+            var resolvedCategoryId = Guid.NewGuid();
+
+            var shopWithNullDisplaySequence = new Data.Entities.Shop
+            {
+                Id = Guid.NewGuid(),
+                Name = "EmptyShop",
+                UserId = "user1",
+                DisplaySequence = null
+            };
+            var shopWithCategory = new Data.Entities.Shop
+            {
+                Id = Guid.NewGuid(),
+                Name = "Kaufland",
+                UserId = "user1",
+                DisplaySequence = [new Data.Entities.ShopDisplaySequence { Value = 1, ProductCategoryId = categoryId }]
+            };
+
+            _shopRepoMock
+                .Setup(r => r.GetAllByUserIncludeDisplaySequenceAsync("user1", command.Filters, It.IsAny<CancellationToken>()))
+                .ReturnsAsync([shopWithNullDisplaySequence, shopWithCategory]);
+
+            _recipeBookClientMock
+                .Setup(c => c.ResolveShareProductCategoriesAsync(
+                    It.Is<IEnumerable<Guid>>(ids => ids.SequenceEqual(new[] { categoryId })),
+                    "user2",
+                    "token123",
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Dictionary<Guid, Guid> { [categoryId] = resolvedCategoryId });
+
+            Common.Data.Entities.Job? savedJob = null;
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = Guid.NewGuid();
+                    return job;
+                });
+            _jobQueueMock.Setup(q => q.Enqueue(It.IsAny<Guid>()));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result!.Succeeded, Is.True);
+
+            var payload = JsonConvert.DeserializeObject<Dictionary<Guid, Guid>>(savedJob!.PayloadJson!)!;
+            Assert.That(payload[categoryId], Is.EqualTo(resolvedCategoryId));
+        }
+
+        [Test]
+        public async Task Given_FiltersWithVariousJsonElementValueKinds_When_Handle_Then_NormalizesEachValueAndPersistsFiltersJson()
+        {
+            // Arrange
+            var filters = new List<FilterItem>
+            {
+                new("Name", System.Text.Json.JsonSerializer.SerializeToElement("Kaufland"), FilterOperator.Equals),
+                new("Count", System.Text.Json.JsonSerializer.SerializeToElement(42), FilterOperator.Equals),
+                new("Price", System.Text.Json.JsonSerializer.SerializeToElement(3.14), FilterOperator.Equals),
+                new("IsActive", System.Text.Json.JsonSerializer.SerializeToElement(true), FilterOperator.Equals),
+                new("IsDeleted", System.Text.Json.JsonSerializer.SerializeToElement(false), FilterOperator.Equals),
+                new("Notes", JsonDocument.Parse("null").RootElement, FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            _shopRepoMock
+                .Setup(r => r.GetAllByUserIncludeDisplaySequenceAsync("user1", command.Filters, It.IsAny<CancellationToken>()))
+                .ReturnsAsync([]);
+
+            Common.Data.Entities.Job? savedJob = null;
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = Guid.NewGuid();
+                    return job;
+                });
+            _jobQueueMock.Setup(q => q.Enqueue(It.IsAny<Guid>()));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result!.Succeeded, Is.True);
+            Assert.That(savedJob, Is.Not.Null);
+            Assert.That(savedJob!.FiltersJson, Is.Not.Null);
+
+            var normalized = JArray.Parse(savedJob.FiltersJson!);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(normalized[0]["Value"]!.Value<string>(), Is.EqualTo("Kaufland"));
+                Assert.That(normalized[1]["Value"]!.Value<long>(), Is.EqualTo(42L));
+                Assert.That(normalized[2]["Value"]!.Value<double>(), Is.EqualTo(3.14));
+                Assert.That(normalized[3]["Value"]!.Value<bool>(), Is.True);
+                Assert.That(normalized[4]["Value"]!.Value<bool>(), Is.False);
+                Assert.That(normalized[5]["Value"]!.Type, Is.EqualTo(JTokenType.Null));
+            }
+        }
+
+        [Test]
+        public async Task Given_FilterValueIsNotJsonElement_When_Handle_Then_PassesValueThroughUnchanged()
+        {
+            // Arrange
+            var filters = new List<FilterItem>
+            {
+                new("Name", "PlainString", FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            _shopRepoMock
+                .Setup(r => r.GetAllByUserIncludeDisplaySequenceAsync("user1", command.Filters, It.IsAny<CancellationToken>()))
+                .ReturnsAsync([]);
+
+            Common.Data.Entities.Job? savedJob = null;
+            _jobRepoMock
+                .Setup(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()))
+                .Callback<Common.Data.Entities.Job, CancellationToken>((job, _) => savedJob = job)
+                .ReturnsAsync((Common.Data.Entities.Job job, CancellationToken _) =>
+                {
+                    job.Id = Guid.NewGuid();
+                    return job;
+                });
+            _jobQueueMock.Setup(q => q.Enqueue(It.IsAny<Guid>()));
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.That(result!.Succeeded, Is.True);
+
+            var normalized = JArray.Parse(savedJob!.FiltersJson!);
+            Assert.That(normalized[0]["Value"]!.Value<string>(), Is.EqualTo("PlainString"));
+        }
+
+        [Test]
+        public async Task Given_FilterValueIsUnsupportedJsonElementKind_When_Handle_Then_CatchesExceptionAndReturnsFailedResponse()
+        {
+            // Arrange
+            var filters = new List<FilterItem>
+            {
+                new("Tags", JsonDocument.Parse("[1,2,3]").RootElement, FilterOperator.Equals)
+            };
+            var command = new StartShareAllCommand { TargetUserId = "user2", Filters = filters };
+
+            _shopRepoMock
+                .Setup(r => r.GetAllByUserIncludeDisplaySequenceAsync("user1", command.Filters, It.IsAny<CancellationToken>()))
+                .ReturnsAsync([]);
+
+            // Act
+            var result = await _handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, Is.Not.Null);
+                Assert.That(result!.Succeeded, Is.False);
+            }
+
+            _jobRepoMock.Verify(r => r.AddAsync(It.IsAny<Common.Data.Entities.Job>(), It.IsAny<CancellationToken>()), Times.Never);
             _jobQueueMock.Verify(q => q.Enqueue(It.IsAny<Guid>()), Times.Never);
             _loggerMock.Verify(
                 l => l.Log(

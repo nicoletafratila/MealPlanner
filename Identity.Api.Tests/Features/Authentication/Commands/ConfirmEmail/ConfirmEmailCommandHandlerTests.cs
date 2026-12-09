@@ -126,6 +126,106 @@ namespace Identity.Api.Tests.Features.Authentication.Commands.ConfirmEmail
         }
 
         [Test]
+        public async Task Handle_ConcurrencyConflictAndStillNotConfirmed_ReturnsFailedResponse()
+        {
+            var user = new Data.Entities.ApplicationUser { Id = "user-id", UserName = "testuser", EmailConfirmed = false };
+            var stillUnconfirmedUser = new Data.Entities.ApplicationUser { Id = "user-id", UserName = "testuser", EmailConfirmed = false };
+
+            _userManagerMock
+                .SetupSequence(m => m.FindByIdAsync("user-id"))
+                .ReturnsAsync(user)
+                .ReturnsAsync(stillUnconfirmedUser);
+
+            _userManagerMock
+                .Setup(m => m.ConfirmEmailAsync(user, "token"))
+                .ReturnsAsync(IdentityResult.Failed(new IdentityError { Code = "ConcurrencyFailure", Description = "A concurrency failure occurred." }));
+
+            var result = await _handler.Handle(new ConfirmEmailCommand { UserId = "user-id", Token = "token" }, CancellationToken.None);
+
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("Email confirmation failed. The link may be invalid or expired."));
+            }
+
+            _userManagerMock.Verify(m => m.UpdateAsync(It.IsAny<Data.Entities.ApplicationUser>()), Times.Never);
+        }
+
+        [Test]
+        public async Task Handle_ConcurrencyConflictAndUserNoLongerFound_ReturnsFailedResponse()
+        {
+            var user = new Data.Entities.ApplicationUser { Id = "user-id", UserName = "testuser", EmailConfirmed = false };
+
+            _userManagerMock
+                .SetupSequence(m => m.FindByIdAsync("user-id"))
+                .ReturnsAsync(user)
+                .ReturnsAsync((Data.Entities.ApplicationUser?)null);
+
+            _userManagerMock
+                .Setup(m => m.ConfirmEmailAsync(user, "token"))
+                .ReturnsAsync(IdentityResult.Failed(new IdentityError { Code = "ConcurrencyFailure", Description = "A concurrency failure occurred." }));
+
+            var result = await _handler.Handle(new ConfirmEmailCommand { UserId = "user-id", Token = "token" }, CancellationToken.None);
+
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("Email confirmation failed. The link may be invalid or expired."));
+            }
+
+            _userManagerMock.Verify(m => m.UpdateAsync(It.IsAny<Data.Entities.ApplicationUser>()), Times.Never);
+        }
+
+        [Test]
+        public async Task Handle_FindByIdThrows_ReturnsFailedResponse()
+        {
+            _userManagerMock
+                .Setup(m => m.FindByIdAsync("user-id"))
+                .ThrowsAsync(new InvalidOperationException("Database unavailable."));
+
+            var result = await _handler.Handle(new ConfirmEmailCommand { UserId = "user-id", Token = "token" }, CancellationToken.None);
+
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("An error occurred during registration."));
+            }
+        }
+
+        [Test]
+        public async Task Handle_SuccessButActivationUpdateFails_StillReturnsSuccess()
+        {
+            var user = new Data.Entities.ApplicationUser { Id = "user-id", UserName = "testuser", IsActive = false };
+
+            _userManagerMock
+                .Setup(m => m.FindByIdAsync("user-id"))
+                .ReturnsAsync(user);
+
+            _userManagerMock
+                .Setup(m => m.ConfirmEmailAsync(user, "valid-token"))
+                .ReturnsAsync(IdentityResult.Success);
+
+            _userManagerMock
+                .Setup(m => m.UpdateAsync(It.IsAny<Data.Entities.ApplicationUser>()))
+                .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Concurrency token mismatch." }));
+
+            var result = await _handler.Handle(new ConfirmEmailCommand { UserId = "user-id", Token = "valid-token" }, CancellationToken.None);
+
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.True);
+                Assert.That(result.Message, Is.EqualTo("Your email has been confirmed. You can now log in."));
+            }
+
+            Assert.That(user.IsActive, Is.True);
+            _userManagerMock.Verify(m => m.UpdateAsync(user), Times.Once);
+        }
+
+        [Test]
         public async Task Handle_Success_ActivatesUserAndReturnsSuccess()
         {
             var user = new Data.Entities.ApplicationUser { Id = "user-id", UserName = "testuser", IsActive = false };

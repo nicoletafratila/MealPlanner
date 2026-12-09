@@ -248,6 +248,93 @@ namespace MealPlanner.Api.Tests.Repositories
             Assert.That(result, Is.Empty);
         }
 
+        // ---------- SearchByUserAsync ----------
+        [Test]
+        public async Task SearchByUserAsync_NoMatches_ReturnsEmptyPagedResult()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.Shops.Add(new Shop { Id = ShopGuid(1), Name = "Shop1", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Is.Empty);
+                Assert.That(result.TotalCount, Is.EqualTo(0));
+            }
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_SingleMatch_ReturnsThatShop()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.Shops.AddRange(
+                new Shop { Id = ShopGuid(1), Name = "Shop1", UserId = "user1" },
+                new Shop { Id = ShopGuid(2), Name = "Shop2", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(1));
+                Assert.That(result.TotalCount, Is.EqualTo(1));
+            }
+            Assert.That(result.Items.Single().Name, Is.EqualTo("Shop1"));
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_MultipleMatches_ReturnsAllShopsForThatUser()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.Shops.AddRange(
+                new Shop { Id = ShopGuid(1), Name = "Shop1", UserId = "user1" },
+                new Shop { Id = ShopGuid(2), Name = "Shop2", UserId = "user1" },
+                new Shop { Id = ShopGuid(3), Name = "Shop3", UserId = "user1" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(3));
+                Assert.That(result.TotalCount, Is.EqualTo(3));
+            }
+            Assert.That(result.Items.Select(s => s.Name), Is.EquivalentTo(["Shop1", "Shop2", "Shop3"]));
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_OtherUsersShopsExist_AreNeverReturned()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.Shops.AddRange(
+                new Shop { Id = ShopGuid(1), Name = "Shop1", UserId = "user1" },
+                new Shop { Id = ShopGuid(2), Name = "OtherUsersShop", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(1));
+                Assert.That(result.Items.Select(s => s.UserId), Is.All.EqualTo("user1"));
+                Assert.That(result.Items.Any(s => s.Name == "OtherUsersShop"), Is.False);
+            }
+        }
+
         // ---------- UpdateAsync ----------
         [Test]
         public async Task UpdateAsync_AddsNewDisplaySequence()

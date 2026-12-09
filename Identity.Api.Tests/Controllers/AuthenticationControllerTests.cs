@@ -6,6 +6,7 @@ using Identity.Api.Features.Authentication.Commands.ConfirmEmail;
 using Identity.Api.Features.Authentication.Commands.ForgotPassword;
 using Identity.Api.Features.Authentication.Commands.Login;
 using Identity.Api.Features.Authentication.Commands.Logout;
+using Identity.Api.Features.Authentication.Commands.RefreshToken;
 using Identity.Api.Features.Authentication.Commands.Register;
 using Identity.Api.Features.Authentication.Commands.ResetPassword;
 using Identity.Shared.Models;
@@ -168,6 +169,67 @@ namespace Identity.Api.Tests.Controllers
             _mediatorMock.Verify(
                 m => m.Send(
                     It.IsAny<LogoutCommand>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task RefreshTokenAsync_SuccessfulResponse_ReturnsMediatorResult()
+        {
+            // Arrange
+            var model = new RefreshTokenModel { RefreshToken = "valid-refresh-token" };
+
+            var response = new LoginCommandResponse
+            {
+                Succeeded = true,
+                Message = "Token refreshed.",
+                JwtBearer = "new-jwt",
+                RefreshToken = "new-refresh-token"
+            };
+
+            _mediatorMock
+                .Setup(m => m.Send(It.IsAny<RefreshTokenCommand>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(response);
+
+            // Act
+            var result = await _controller.RefreshTokenAsync(model, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.SameAs(response));
+
+            _mediatorMock.Verify(
+                m => m.Send(
+                    It.Is<RefreshTokenCommand>(c => c.Model == model),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task RefreshTokenAsync_FailedResponse_ReturnsFailedCommandResponse()
+        {
+            // Arrange
+            var model = new RefreshTokenModel { RefreshToken = "expired-refresh-token" };
+
+            var failedResponse = CommandResponse.Failed("Refresh token has expired.");
+
+            _mediatorMock
+                .Setup(m => m.Send(It.IsAny<RefreshTokenCommand>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(failedResponse);
+
+            // Act
+            var result = await _controller.RefreshTokenAsync(model, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result!.Succeeded, Is.False);
+                Assert.That(result.Message, Is.EqualTo("Refresh token has expired."));
+            }
+
+            _mediatorMock.Verify(
+                m => m.Send(
+                    It.Is<RefreshTokenCommand>(c => c.Model == model),
                     It.IsAny<CancellationToken>()),
                 Times.Once);
         }

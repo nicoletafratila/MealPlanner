@@ -141,5 +141,72 @@
 
             Assert.That(message, Is.EqualTo("Custom error"));
         }
+
+        [Test]
+        public void Given_MinCountZero_When_ICollectionIsEmpty_Then_IsValid()
+        {
+            // Arrange
+            var attr = new MinimumCountCollectionAttribute(0);
+            var list = new List<int>();
+
+            // Act
+            var isValid = attr.IsValid(list);
+
+            // Assert
+            Assert.That(isValid, Is.True);
+        }
+
+        [Test]
+        public void Given_MinCountZero_When_NonCollectionEnumerableIsEmpty_Then_IsInvalid()
+        {
+            // Arrange - a lazily-evaluated IEnumerable that is not an ICollection; the implementation's
+            // foreach-based check never runs for an empty sequence, so it falls through to false even
+            // though "at least 0 items" is technically satisfied. This documents the existing behavior.
+            var attr = new MinimumCountCollectionAttribute(0);
+            var enumerable = NonCollectionSequence();
+
+            // Act
+            var isValid = attr.IsValid(enumerable);
+
+            // Assert
+            Assert.That(isValid, Is.False);
+        }
+
+        [Test]
+        public void Given_MinCountZero_When_NonCollectionEnumerableHasItems_Then_IsValid()
+        {
+            // Arrange
+            var attr = new MinimumCountCollectionAttribute(0);
+            var enumerable = NonCollectionSequence(1);
+
+            // Act
+            var isValid = attr.IsValid(enumerable);
+
+            // Assert
+            Assert.That(isValid, Is.True);
+        }
+
+        [Test]
+        public void Given_IEnumerableOnly_When_CountIsZeroItems_AndMinCountIsPositive_Then_IsInvalid()
+        {
+            // Arrange
+            var attr = new MinimumCountCollectionAttribute(1);
+            var enumerable = NonCollectionSequence();
+
+            // Act
+            var isValid = attr.IsValid(enumerable);
+
+            // Assert
+            Assert.That(isValid, Is.False);
+        }
+
+        // A hand-rolled iterator block. Unlike Enumerable.Range(...), the compiler-generated type backing
+        // this method implements only IEnumerable<int>/IEnumerator<int> - not ICollection - so it genuinely
+        // exercises the attribute's foreach-based counting branch rather than the ICollection fast path.
+        private static IEnumerable<int> NonCollectionSequence(int itemCount = 0)
+        {
+            for (var i = 0; i < itemCount; i++)
+                yield return i;
+        }
     }
 }

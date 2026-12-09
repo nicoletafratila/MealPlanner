@@ -1054,5 +1054,77 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
 
             Assert.That(cut.Instance.RecipeId, Is.EqualTo(string.Empty));
         }
+
+        // ---------- ShowRecipeAsync ----------
+        [Test]
+        public async Task ShowRecipeAsync_ReturnsEarly_WhenRecipeNotFound()
+        {
+            // Arrange
+            ArrangeCategories();
+
+            var item = new RecipeModel { Id = Guid.NewGuid(), Name = "Pasta" };
+
+            _recipeServiceMock
+                .Setup(s => s.GetEditAsync(item.Id, CancellationToken.None))
+                .ReturnsAsync((RecipeEditModel?)null);
+
+            var cut = RenderComponent("0");
+
+            var method = typeof(MealPlanEdit).GetMethod("ShowRecipeAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [item])!;
+                await task;
+            });
+
+            // Assert
+            _recipeServiceMock.Verify(s => s.GetEditAsync(item.Id, CancellationToken.None), Times.Once);
+            Assert.That(cut.Markup, Does.Not.Contain("offcanvas-body"));
+        }
+
+        [Test]
+        public async Task ShowRecipeAsync_ShowsOffcanvas_WithRecipeDetails()
+        {
+            // Arrange
+            ArrangeCategories();
+
+            var item = new RecipeModel
+            {
+                Id = Guid.NewGuid(),
+                Name = "Pasta",
+                RecipeCategory = new RecipeCategoryModel { Name = "Dinner" }
+            };
+
+            var recipeEditModel = new RecipeEditModel { Name = "Pasta Carbonara" };
+
+            _recipeServiceMock
+                .Setup(s => s.GetEditAsync(item.Id, CancellationToken.None))
+                .ReturnsAsync(recipeEditModel);
+
+            _ctx.JSInterop.SetupVoid("window.blazorBootstrap.offcanvas.show", _ => true).SetVoidResult();
+
+            var cut = RenderComponent("0");
+
+            var method = typeof(MealPlanEdit).GetMethod("ShowRecipeAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [item])!;
+                await task;
+            });
+
+            // Assert
+            _recipeServiceMock.Verify(s => s.GetEditAsync(item.Id, CancellationToken.None), Times.Once);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(cut.Markup, Does.Contain("Pasta Carbonara"));
+                Assert.That(cut.Markup, Does.Contain("Dinner"));
+            }
+        }
     }
 }

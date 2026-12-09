@@ -65,6 +65,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             });
         }
 
+        private static void ClickConfirmDialogButton(IRenderedComponent<ShoppingListsOverview> cut, bool confirm)
+        {
+            // ShoppingListsOverview sets YesButtonColor = Success and NoButtonColor = Danger on its ConfirmDialogOptions.
+            var selector = confirm ? "button.btn-success.px-4" : "button.btn-danger.me-md-2.px-4";
+            cut.WaitForElement(selector).Click();
+        }
+
         // ---------- OnInitialized ----------
         [Test]
         public void OnInitialized_RendersWithoutError()
@@ -229,6 +236,281 @@ namespace MealPlanner.UI.Web.Tests.Pages.MealPlans
             _messageComponentMock.Verify(
                 m => m.ShowErrorAsync("Delete failed because of dependency", It.IsAny<string>(), It.IsAny<Exception>(), CancellationToken.None),
                 Times.Once);
+        }
+
+        // ---------- DeleteAsync (full dialog flow) ----------
+        [Test]
+        public async Task DeleteAsync_DeletesShoppingList_WhenConfirmationAccepted()
+        {
+            // Arrange
+            var response = new CommandResponse { Succeeded = true, Message = "ok" };
+
+            var id = Guid.NewGuid();
+            _shoppingListServiceMock
+                .Setup(s => s.DeleteAsync(id, CancellationToken.None))
+                .ReturnsAsync(response);
+
+            var cut = RenderComponent();
+            var item = new ShoppingListModel { Id = id, Name = "List" };
+
+            var method = typeof(ShoppingListsOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [item])!; });
+
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _shoppingListServiceMock.Verify(s => s.DeleteAsync(id, CancellationToken.None), Times.Once);
+            _messageComponentMock.Verify(
+                m => m.ShowInfoAsync("Data has been deleted successfully", It.IsAny<string>(), CancellationToken.None),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task DeleteAsync_KeepsShoppingList_WhenConfirmationDeclined()
+        {
+            // Arrange
+            var cut = RenderComponent();
+            var item = new ShoppingListModel { Id = Guid.NewGuid(), Name = "List" };
+
+            var method = typeof(ShoppingListsOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [item])!; });
+
+            ClickConfirmDialogButton(cut, confirm: false);
+            await workTask;
+
+            // Assert
+            _shoppingListServiceMock.Verify(
+                s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None),
+                Times.Never);
+        }
+
+        // ---------- OnCreatedAfterDateChangedAsync / OnCreatedAfterFilterChangedAsync ----------
+        [Test]
+        public async Task OnCreatedAfterDateChangedAsync_SetsFilter_AndReloadsGrid_WhenValidDate()
+        {
+            // Arrange
+            var cut = RenderComponent();
+            var date = new DateTime(2024, 5, 1);
+
+            var method = typeof(ShoppingListsOverview).GetMethod("OnCreatedAfterDateChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            var filterProp = typeof(ShoppingListsOverview).GetProperty("CreatedAfterFilter", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(filterProp, Is.Not.Null);
+
+            var gridKeyField = typeof(ShoppingListsOverview).GetField("_gridKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridKeyField, Is.Not.Null);
+            var gridKeyBefore = (int)gridKeyField!.GetValue(cut.Instance)!;
+
+            var args = new ChangeEventArgs { Value = date.ToString("yyyy-MM-dd") };
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [args])!;
+                await task;
+            });
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(filterProp!.GetValue(cut.Instance), Is.EqualTo(date));
+                Assert.That((int)gridKeyField!.GetValue(cut.Instance)!, Is.EqualTo(gridKeyBefore + 1));
+            }
+
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync("ShoppingListsOverviewCreatedAfterFilter", It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Test]
+        public async Task OnCreatedAfterDateChangedAsync_ClearsFilter_WhenDateIsInvalid()
+        {
+            // Arrange
+            var cut = RenderComponent();
+
+            var method = typeof(ShoppingListsOverview).GetMethod("OnCreatedAfterDateChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            var filterProp = typeof(ShoppingListsOverview).GetProperty("CreatedAfterFilter", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(filterProp, Is.Not.Null);
+
+            var args = new ChangeEventArgs { Value = "not-a-date" };
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [args])!;
+                await task;
+            });
+
+            // Assert
+            Assert.That(filterProp!.GetValue(cut.Instance), Is.Null);
+        }
+
+        [Test]
+        public async Task OnCreatedAfterFilterChangedAsync_PersistsResetQueryParameters_AndReloadsGrid()
+        {
+            // Arrange
+            var cut = RenderComponent();
+
+            var filterProp = typeof(ShoppingListsOverview).GetProperty("CreatedAfterFilter", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(filterProp, Is.Not.Null);
+            filterProp!.SetValue(cut.Instance, new DateTime(2024, 1, 10));
+
+            var gridKeyField = typeof(ShoppingListsOverview).GetField("_gridKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridKeyField, Is.Not.Null);
+            var gridKeyBefore = (int)gridKeyField!.GetValue(cut.Instance)!;
+
+            var method = typeof(ShoppingListsOverview).GetMethod("OnCreatedAfterFilterChangedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [])!;
+                await task;
+            });
+
+            // Assert
+            Assert.That((int)gridKeyField!.GetValue(cut.Instance)!, Is.EqualTo(gridKeyBefore + 1));
+
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync("ShoppingListsOverviewCreatedAfterFilter", It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        // ---------- OnCreatedAtSortClickedAsync ----------
+        [Test]
+        public async Task OnCreatedAtSortClickedAsync_CyclesSortDirection_AndPersistsToSessionStorage()
+        {
+            // Arrange
+            var cut = RenderComponent();
+
+            var sortField = typeof(ShoppingListsOverview).GetField("_createdAtSortDirection", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(sortField, Is.Not.Null);
+            Assert.That(sortField!.GetValue(cut.Instance), Is.EqualTo(BlazorBootstrap.SortDirection.Descending));
+
+            var gridKeyField = typeof(ShoppingListsOverview).GetField("_gridKey", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(gridKeyField, Is.Not.Null);
+            var gridKeyBefore = (int)gridKeyField!.GetValue(cut.Instance)!;
+
+            var method = typeof(ShoppingListsOverview).GetMethod("OnCreatedAtSortClickedAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act: Descending -> None
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [])!;
+                await task;
+            });
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(sortField!.GetValue(cut.Instance), Is.EqualTo(BlazorBootstrap.SortDirection.None));
+                Assert.That((int)gridKeyField!.GetValue(cut.Instance)!, Is.EqualTo(gridKeyBefore + 1));
+            }
+
+            // Act: None -> Ascending
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [])!;
+                await task;
+            });
+
+            // Assert
+            Assert.That(sortField!.GetValue(cut.Instance), Is.EqualTo(BlazorBootstrap.SortDirection.Ascending));
+
+            _sessionStorageMock.Verify(
+                s => s.SetItemAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.AtLeast(2));
+        }
+
+        // ---------- Export ----------
+        [Test]
+        public async Task Export_CopiesProductsToClipboard_WhenModelHasProducts()
+        {
+            // Arrange
+            var listId = Guid.NewGuid();
+            var model = new ShoppingListModel { Id = listId, Name = "List1" };
+
+            var editModel = new ShoppingListEditModel
+            {
+                Id = listId,
+                Products =
+                [
+                    new ShoppingListProductEditModel
+                    {
+                        Product = new RecipeBook.Shared.Models.ProductModel { Name = "Milk" },
+                        Quantity = 2,
+                        Unit = new RecipeBook.Shared.Models.UnitModel { Name = "l" }
+                    }
+                ]
+            };
+
+            _shoppingListServiceMock
+                .Setup(s => s.GetEditAsync(listId, CancellationToken.None))
+                .ReturnsAsync(editModel);
+
+            _ctx.JSInterop.SetupVoid("copyTextToClipboard", _ => true).SetVoidResult();
+
+            var cut = RenderComponent();
+
+            var method = typeof(ShoppingListsOverview).GetMethod("Export", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [model])!;
+                await task;
+            });
+
+            // Assert
+            var invocation = _ctx.JSInterop.Invocations["copyTextToClipboard"].Single();
+            Assert.That(invocation.Arguments[0], Is.EqualTo("Milk - 2 l"));
+        }
+
+        [Test]
+        public async Task Export_CopiesEmptyText_WhenModelHasNoProducts()
+        {
+            // Arrange
+            var listId = Guid.NewGuid();
+            var model = new ShoppingListModel { Id = listId, Name = "List1" };
+
+            var editModel = new ShoppingListEditModel { Id = listId, Products = [] };
+
+            _shoppingListServiceMock
+                .Setup(s => s.GetEditAsync(listId, CancellationToken.None))
+                .ReturnsAsync(editModel);
+
+            _ctx.JSInterop.SetupVoid("copyTextToClipboard", _ => true).SetVoidResult();
+
+            var cut = RenderComponent();
+
+            var method = typeof(ShoppingListsOverview).GetMethod("Export", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [model])!;
+                await task;
+            });
+
+            // Assert
+            var invocation = _ctx.JSInterop.Invocations["copyTextToClipboard"].Single();
+            Assert.That(invocation.Arguments[0], Is.EqualTo(string.Empty));
         }
 
         // ---------- DataProviderAsync ----------

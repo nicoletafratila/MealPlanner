@@ -161,6 +161,93 @@ namespace MealPlanner.Api.Tests.Repositories
             Assert.That(result, Is.Empty);
         }
 
+        // ---------- SearchByUserAsync ----------
+        [Test]
+        public async Task SearchByUserAsync_NoMatches_ReturnsEmptyPagedResult()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.ShoppingLists.Add(new ShoppingList { Id = ShoppingListGuid(1), Name = "List1", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Is.Empty);
+                Assert.That(result.TotalCount, Is.EqualTo(0));
+            }
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_SingleMatch_ReturnsThatShoppingList()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.ShoppingLists.AddRange(
+                new ShoppingList { Id = ShoppingListGuid(1), Name = "List1", UserId = "user1" },
+                new ShoppingList { Id = ShoppingListGuid(2), Name = "List2", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(1));
+                Assert.That(result.TotalCount, Is.EqualTo(1));
+            }
+            Assert.That(result.Items.Single().Name, Is.EqualTo("List1"));
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_MultipleMatches_ReturnsAllShoppingListsForThatUser()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.ShoppingLists.AddRange(
+                new ShoppingList { Id = ShoppingListGuid(1), Name = "List1", UserId = "user1" },
+                new ShoppingList { Id = ShoppingListGuid(2), Name = "List2", UserId = "user1" },
+                new ShoppingList { Id = ShoppingListGuid(3), Name = "List3", UserId = "user1" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(3));
+                Assert.That(result.TotalCount, Is.EqualTo(3));
+            }
+            Assert.That(result.Items.Select(l => l.Name), Is.EquivalentTo(["List1", "List2", "List3"]));
+        }
+
+        [Test]
+        public async Task SearchByUserAsync_OtherUsersShoppingListsExist_AreNeverReturned()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+            ctx.ShoppingLists.AddRange(
+                new ShoppingList { Id = ShoppingListGuid(1), Name = "List1", UserId = "user1" },
+                new ShoppingList { Id = ShoppingListGuid(2), Name = "OtherUsersList", UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByUserAsync("user1", null, null, 1, 10, CancellationToken.None);
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Items, Has.Count.EqualTo(1));
+                Assert.That(result.Items.Select(l => l.UserId), Is.All.EqualTo("user1"));
+                Assert.That(result.Items.Any(l => l.Name == "OtherUsersList"), Is.False);
+            }
+        }
+
         // ---------- DeleteAsync ----------
         [Test]
         public async Task DeleteAsync_RemovesProductRowsAndShoppingList()

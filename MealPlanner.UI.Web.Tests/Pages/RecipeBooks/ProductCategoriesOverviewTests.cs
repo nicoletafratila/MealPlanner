@@ -72,6 +72,13 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
             });
         }
 
+        private static void ClickConfirmDialogButton(IRenderedComponent<ProductCategoriesOverview> cut, bool confirm)
+        {
+            // ProductCategoriesOverview sets YesButtonColor = Success and NoButtonColor = Danger on its ConfirmDialogOptions.
+            var selector = confirm ? "button.btn-success.px-4" : "button.btn-danger.me-md-2.px-4";
+            cut.WaitForElement(selector).Click();
+        }
+
         // ---------- Navigation ----------
         [Test]
         public void New_NavigatesToCreatePage()
@@ -104,6 +111,102 @@ namespace MealPlanner.UI.Web.Tests.Pages.RecipeBooks
             cut.InvokeAsync(() => method!.Invoke(cut.Instance, [model]));
 
             Assert.That(navManager.Uri, Does.EndWith($"{EditBaseUrl}{id}"));
+        }
+
+        // ---------- DeleteAsync (dialog confirmation) ----------
+        [Test]
+        public async Task Given_NullItem_When_DeleteAsyncInvoked_Then_DoesNothing()
+        {
+            // Arrange
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(ProductCategoriesOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            // Act
+            await cut.InvokeAsync(async () =>
+            {
+                var task = (Task)method!.Invoke(cut.Instance, [null])!;
+                await task;
+            });
+
+            // Assert
+            _serviceMock.Verify(s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None), Times.Never);
+        }
+
+        [Test]
+        public async Task Given_ConfirmationDeclined_When_DeleteAsyncInvoked_Then_DoesNotDelete()
+        {
+            // Arrange
+            var category = new ProductCategoryModel { Id = Guid.NewGuid() };
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(ProductCategoriesOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [category])!; });
+
+            // Act
+            ClickConfirmDialogButton(cut, confirm: false);
+            await workTask;
+
+            // Assert
+            _serviceMock.Verify(s => s.DeleteAsync(It.IsAny<Guid>(), CancellationToken.None), Times.Never);
+        }
+
+        [Test]
+        public async Task Given_ConfirmationAccepted_When_DeleteAsyncInvoked_Then_DeletesAndShowsInfo()
+        {
+            // Arrange
+            var category = new ProductCategoryModel { Id = Guid.NewGuid() };
+
+            _serviceMock
+                .Setup(s => s.DeleteAsync(category.Id, CancellationToken.None))
+                .ReturnsAsync(new Common.Models.CommandResponse { Succeeded = true });
+
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(ProductCategoriesOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [category])!; });
+
+            // Act
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _serviceMock.Verify(s => s.DeleteAsync(category.Id, CancellationToken.None), Times.Once);
+            _messageMock.Verify(m => m.ShowInfoAsync("Data has been deleted successfully", It.IsAny<string>(), CancellationToken.None), Times.Once);
+        }
+
+        [Test]
+        public async Task Given_ConfirmationAccepted_When_DeleteAsyncInvoked_AndDeleteFails_Then_ShowsError()
+        {
+            // Arrange
+            var category = new ProductCategoryModel { Id = Guid.NewGuid() };
+            var response = new Common.Models.CommandResponse { Succeeded = false, Message = "delete failed" };
+
+            _serviceMock
+                .Setup(s => s.DeleteAsync(category.Id, CancellationToken.None))
+                .ReturnsAsync(response);
+
+            var cut = RenderWithMessageComponent();
+
+            var method = typeof(ProductCategoriesOverview).GetMethod("DeleteAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+
+            Task workTask = null!;
+            await cut.InvokeAsync(() => { workTask = (Task)method!.Invoke(cut.Instance, [category])!; });
+
+            // Act
+            ClickConfirmDialogButton(cut, confirm: true);
+            await workTask;
+
+            // Assert
+            _messageMock.Verify(m => m.ShowErrorAsync("delete failed", It.IsAny<string>(), It.IsAny<Exception>(), CancellationToken.None), Times.Once);
         }
 
         // ---------- DeleteCoreAsync ----------

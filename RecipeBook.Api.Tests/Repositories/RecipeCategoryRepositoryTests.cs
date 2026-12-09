@@ -353,5 +353,157 @@ namespace RecipeBook.Api.Tests.Repositories
                 Assert.That(totalCount, Is.Zero);
             }
         }
+
+        // ---------- SearchByIdsAsync ----------
+        [Test]
+        public async Task Given_EmptyIdList_When_SearchByIdsAsync_Then_ReturnsAllCategories()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.RecipeCategories.AddRange(
+                new RecipeCategory { Id = RecipeCategoryGuid(1), Name = "Cat1", DisplaySequence = 1 },
+                new RecipeCategory { Id = RecipeCategoryGuid(2), Name = "Cat2", DisplaySequence = 2 });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync([], null, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(2));
+            Assert.That(result.Select(c => c.Name), Is.EquivalentTo(["Cat1", "Cat2"]));
+        }
+
+        [Test]
+        public async Task Given_MatchingIds_When_SearchByIdsAsync_Then_ReturnsMatchingCategories()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.RecipeCategories.AddRange(
+                new RecipeCategory { Id = RecipeCategoryGuid(1), Name = "Cat1", DisplaySequence = 1 },
+                new RecipeCategory { Id = RecipeCategoryGuid(2), Name = "Cat2", DisplaySequence = 2 },
+                new RecipeCategory { Id = RecipeCategoryGuid(3), Name = "Cat3", DisplaySequence = 3 });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [RecipeCategoryGuid(1), RecipeCategoryGuid(3)], null, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(2));
+            Assert.That(result.Select(c => c.Name), Is.EquivalentTo(["Cat1", "Cat3"]));
+        }
+
+        [Test]
+        public async Task Given_NonMatchingIds_When_SearchByIdsAsync_Then_ReturnsEmptyResult()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.RecipeCategories.Add(new RecipeCategory { Id = RecipeCategoryGuid(1), Name = "Cat1", DisplaySequence = 1 });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync([RecipeCategoryGuid(99)], null, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public async Task Given_MixOfMatchingAndNonMatchingIds_When_SearchByIdsAsync_Then_ReturnsOnlyMatchingCategories()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.RecipeCategories.AddRange(
+                new RecipeCategory { Id = RecipeCategoryGuid(1), Name = "Cat1", DisplaySequence = 1 },
+                new RecipeCategory { Id = RecipeCategoryGuid(2), Name = "Cat2", DisplaySequence = 2 });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [RecipeCategoryGuid(1), RecipeCategoryGuid(99)], null, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(1));
+            Assert.That(result.Single().Name, Is.EqualTo("Cat1"));
+        }
+
+        [Test]
+        public async Task Given_IdsSpanningMultipleUsers_When_SearchByIdsAsync_Then_ReturnsMatchesRegardlessOfOwner()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.RecipeCategories.AddRange(
+                new RecipeCategory { Id = RecipeCategoryGuid(1), Name = "Cat1", DisplaySequence = 1, UserId = "user1" },
+                new RecipeCategory { Id = RecipeCategoryGuid(2), Name = "Cat2", DisplaySequence = 1, UserId = "user2" });
+            await ctx.SaveChangesAsync();
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [RecipeCategoryGuid(1), RecipeCategoryGuid(2)], null, null, CancellationToken.None);
+
+            // Assert
+            // SearchByIdsAsync does not scope by user; matching ids are returned regardless of owner.
+            Assert.That(result, Has.Count.EqualTo(2));
+            Assert.That(result.Select(c => c.Name), Is.EquivalentTo(["Cat1", "Cat2"]));
+        }
+
+        [Test]
+        public async Task Given_NullIds_When_SearchByIdsAsync_Then_ThrowsArgumentNullException()
+        {
+            // Arrange
+            var repo = CreateRepository(out _);
+
+            // Act / Assert
+            await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+                await repo.SearchByIdsAsync(null!, null, null, CancellationToken.None));
+        }
+
+        [Test]
+        public async Task Given_NameFilter_When_SearchByIdsAsync_Then_ReturnsOnlyMatchingCategories()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.RecipeCategories.AddRange(
+                new RecipeCategory { Id = RecipeCategoryGuid(1), Name = "Main", DisplaySequence = 1 },
+                new RecipeCategory { Id = RecipeCategoryGuid(2), Name = "Dessert", DisplaySequence = 2 });
+            await ctx.SaveChangesAsync();
+
+            var filters = new[] { new FilterItem(nameof(RecipeCategory.Name), "Main", FilterOperator.Contains) };
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [RecipeCategoryGuid(1), RecipeCategoryGuid(2)], filters, null, CancellationToken.None);
+
+            // Assert
+            Assert.That(result, Has.Count.EqualTo(1));
+            Assert.That(result.Single().Name, Is.EqualTo("Main"));
+        }
+
+        [Test]
+        public async Task Given_Sorting_When_SearchByIdsAsync_Then_ReturnsSortedByRequestedProperty()
+        {
+            // Arrange
+            var repo = CreateRepository(out var ctx);
+
+            ctx.RecipeCategories.AddRange(
+                new RecipeCategory { Id = RecipeCategoryGuid(1), Name = "Cat2", DisplaySequence = 1 },
+                new RecipeCategory { Id = RecipeCategoryGuid(2), Name = "Cat1", DisplaySequence = 2 });
+            await ctx.SaveChangesAsync();
+
+            var sorting = new[] { new SortingModel { PropertyName = nameof(RecipeCategory.Name), Direction = SortDirection.Ascending } };
+
+            // Act
+            var result = await repo.SearchByIdsAsync(
+                [RecipeCategoryGuid(1), RecipeCategoryGuid(2)], null, sorting, CancellationToken.None);
+
+            // Assert
+            Assert.That(result.Select(c => c.Name), Is.EqualTo(["Cat1", "Cat2"]));
+        }
     }
 }
