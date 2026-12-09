@@ -391,6 +391,11 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>NavMenu.resx</DependentUpon>
     </Compile>
+    <Compile Update="Shared\Resources\LanguageSwitcher.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>LanguageSwitcher.resx</DependentUpon>
+    </Compile>
   </ItemGroup>
 
   <ItemGroup>
@@ -555,6 +560,25 @@
     <EmbeddedResource Update="Pages\Resources\PrivacyPolicy.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>PrivacyPolicy.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Shared\Resources\LanguageSwitcher.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>LanguageSwitcher.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Shared\Resources\LanguageSwitcher.ro.resx">
+      <DependentUpon>LanguageSwitcher.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Shared\Resources\MainLayout.ro.resx">
+      <DependentUpon>MainLayout.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Shared\Resources\NavMenu.ro.resx">
+      <DependentUpon>NavMenu.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Shared\Resources\Messages.ro.resx">
+      <DependentUpon>Messages.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identities\Resources\LoginDisplay.ro.resx">
+      <DependentUpon>LoginDisplay.resx</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
 

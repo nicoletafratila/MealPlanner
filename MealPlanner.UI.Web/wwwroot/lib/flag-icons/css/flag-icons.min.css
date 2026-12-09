@@ -1,0 +1,10 @@
+/*
+  Trimmed subset of flag-icons (https://github.com/lipis/flag-icons), MIT License.
+  Only the base rules plus the flags this app actually uses (us, ro) are vendored here —
+  add the corresponding .fi-xx rule and flags/4x3/xx.svg file to support another language.
+*/
+.fib,.fi{background-size:contain;background-position:50%;background-repeat:no-repeat}
+.fi{position:relative;display:inline-block;width:1.333333em;line-height:1em}
+.fi:before{content:" "}
+.fi-us{background-image:url(../flags/4x3/us.svg)}
+.fi-ro{background-image:url(../flags/4x3/ro.svg)}

@@ -49,14 +49,14 @@
 }
 
 .motto-text {
-    display: flex;
+    display: contents;
     align-items: flex-start;
     justify-content: left;
     padding: 0px 0px 0px 10px;
     font-size: 14px;
     color: #333;
     margin-top: 0;
-    width: 475px;
+    width: 550px;
 }
 
 .logo-title-cell {

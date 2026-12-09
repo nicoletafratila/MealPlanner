@@ -1,3 +1,4 @@
+using System.Globalization;
 using Blazored.Modal;
 using Common.Data.DataContext;
 using Common.Services.Jobs.Http;
@@ -7,8 +8,10 @@ using Identity.Services.Http;
 using MealPlanner.Data.TableConfigurations;
 using MealPlanner.Services.Http;
 using MealPlanner.Shared.Models;
+using MealPlanner.UI.Web.Endpoints;
 using MealPlanner.UI.Web.Services;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Localization;
 using RecipeBook.Data.TableConfigurations;
 using RecipeBook.Services.Http;
 using Serilog;
@@ -93,6 +96,17 @@ namespace MealPlanner.UI.Web
             builder.Services.AddBlazorBootstrap();
             builder.Services.AddAuthorizationCore();
             builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationState>();
+
+            builder.Services.AddLocalization();
+            builder.Services.Configure<RequestLocalizationOptions>(options =>
+            {
+                // Culture (number/date formatting) always stays en-US so values round-trip correctly
+                // through the RecipeBook/MealPlanner APIs, which don't share this culture context.
+                // Only UICulture (resx string lookup) varies with the user's language choice.
+                options.DefaultRequestCulture = new RequestCulture(culture: "en-US", uiCulture: "en-US");
+                options.SupportedCultures = [new CultureInfo("en-US")];
+                options.SupportedUICultures = [new CultureInfo("en-US"), new CultureInfo("ro-RO")];
+            });
         }
 
         public void Configure(WebApplication app, IWebHostEnvironment env)
@@ -104,11 +118,13 @@ namespace MealPlanner.UI.Web
 
             app.UseSerilogRequestLogging();
             app.UseStaticFiles();
+            app.UseRequestLocalization(app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<RequestLocalizationOptions>>().Value);
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapControllers();
             app.MapDefaultControllerRoute();
+            app.MapCultureEndpoints();
             app.MapBlazorHub();
             app.MapFallbackToPage("/_Host");
             app.Run();

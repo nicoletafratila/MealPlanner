@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Text.Json;
 
@@ -66,7 +67,7 @@ namespace Common.Pagination
                 else if (underlyingType == typeof(Guid) && filterValue is string guidString)
                     filterValue = Guid.Parse(guidString);
                 else
-                    filterValue = Convert.ChangeType(filterValue, underlyingType);
+                    filterValue = Convert.ChangeType(filterValue, underlyingType, CultureInfo.InvariantCulture);
             }
 
             var constant = isNullable && filterValue is not null

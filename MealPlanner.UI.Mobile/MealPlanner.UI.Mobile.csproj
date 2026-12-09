@@ -65,6 +65,22 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>PasswordEntryStrings.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Views\Controls\Resources\PasswordEntryStrings.ro.resx">
+      <DependentUpon>PasswordEntryStrings.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Views\Controls\Resources\LanguageSwitcherViewStrings.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>LanguageSwitcherViewStrings.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Views\Controls\Resources\LanguageSwitcherViewStrings.ro.resx">
+      <DependentUpon>LanguageSwitcherViewStrings.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Strings\NavStrings.ro.resx">
+      <DependentUpon>NavStrings.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\LoginPage.ro.resx">
+      <DependentUpon>LoginPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\Identity\Resources\ChangePasswordPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ChangePasswordPage.Designer.cs</LastGenOutput>
@@ -197,6 +213,11 @@
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>PasswordEntryStrings.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Views\Controls\Resources\LanguageSwitcherViewStrings.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>LanguageSwitcherViewStrings.resx</DependentUpon>
     </Compile>
     <Compile Update="Pages\Identity\Resources\ChangePasswordPage.Designer.cs">
       <DesignTime>True</DesignTime>
@@ -417,6 +438,9 @@
     </Compile>
     <Compile Update="Views\Controls\PasswordEntry.xaml.cs">
       <DependentUpon>PasswordEntry.xaml</DependentUpon>
+    </Compile>
+    <Compile Update="Views\Controls\LanguageSwitcherView.xaml.cs">
+      <DependentUpon>LanguageSwitcherView.xaml</DependentUpon>
     </Compile>
     <Compile Update="Pages\RecipeBook\RecipeStatisticsPage.xaml.cs">
       <DependentUpon>RecipeStatisticsPage.xaml</DependentUpon>

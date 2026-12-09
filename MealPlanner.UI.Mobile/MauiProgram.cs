@@ -70,6 +70,7 @@ namespace MealPlanner.UI.Mobile
             services.AddSingleton<ITokenProvider>(sp => sp.GetRequiredService<SecureStorageTokenProvider>());
             services.AddSingleton<AuthenticationStateService>();
             services.AddSingleton<ReferenceDataCacheService>();
+            services.AddSingleton<ICulturePreferenceService, CulturePreferenceService>();
             services.AddSingleton(FileSaver.Default);
             services.AddTransient<AuthRefreshHandler>();
             services.AddTransient<TimingHandler>();

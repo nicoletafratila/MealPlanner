@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MealPlanner.UI.Mobile.Views.Controls"
              x:Class="MealPlanner.UI.Mobile.App">
     <Application.Resources>
         <ResourceDictionary>
@@ -8,6 +9,25 @@
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <Style TargetType="Page" ApplyToDerivedTypes="True">
+                <Setter Property="Shell.TitleView">
+                    <Setter.Value>
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,8" BackgroundColor="{StaticResource Primary}">
+                            <Label Grid.Column="0"
+                                   Text="{Binding Title}"
+                                   TextColor="{StaticResource White}"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+                            <controls:LanguageSwitcherView Grid.Column="1"
+                                                            VerticalOptions="Center"
+                                                            HorizontalOptions="End" />
+                        </Grid>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

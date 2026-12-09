@@ -12,6 +12,8 @@ namespace MealPlanner.UI.Mobile
 
         public App(AuthenticationStateService authState, IServiceProvider services)
         {
+            services.GetRequiredService<ICulturePreferenceService>().ApplyStoredCulture();
+
             InitializeComponent();
             _authState = authState;
             _services = services;

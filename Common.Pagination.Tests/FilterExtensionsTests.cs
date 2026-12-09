@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 using RecipeBook.Shared.Models;
 
 namespace Common.Pagination.Tests
@@ -349,6 +350,50 @@ namespace Common.Pagination.Tests
             var result = data.Where(predicate).Select(x => x.CreatedAt).ToArray();
 
             Assert.That(result, Is.EquivalentTo(new DateTime?[] { new DateTime(2026, 5, 10) }));
+        }
+
+        [Test]
+        public void GreaterThanOrEquals_NullableDateTime_UsesInvariantCulture_RegardlessOfAmbientCurrentCulture()
+        {
+            // Regression test: Convert.ChangeType used to rely on the ambient CultureInfo.CurrentCulture
+            // to parse the filter value. When the app's localization feature made CurrentCulture follow
+            // the UI language, a value formatted under one culture (e.g. en-US/invariant) could no longer
+            // be parsed under a different ambient culture (e.g. ro-RO), throwing a FormatException. The
+            // fix makes this parsing explicitly invariant, independent of whatever CurrentCulture happens
+            // to be active when the filter runs.
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("ro-RO");
+
+                var threshold = new DateTime(2026, 12, 14);
+                var data = new[]
+                {
+                    new DateItem(new DateTime(2026, 12, 13)),
+                    new DateItem(new DateTime(2026, 12, 14)),
+                    new DateItem(new DateTime(2026, 12, 15))
+                };
+
+                var filter = new FilterItem(
+                    propertyName: nameof(DateItem.CreatedAt),
+                    value: threshold.ToString(CultureInfo.InvariantCulture),
+                    @operator: FilterOperator.GreaterThanOrEquals,
+                    stringComparison: StringComparison.OrdinalIgnoreCase);
+
+                Func<DateItem, bool>? predicate = null;
+                Assert.That(() => predicate = filter.ConvertFilterItemToFunc<DateItem>(), Throws.Nothing);
+
+                var result = data.Where(predicate!).Select(x => x.CreatedAt).ToArray();
+                Assert.That(result, Is.EquivalentTo(new DateTime?[]
+                {
+                    new DateTime(2026, 12, 14),
+                    new DateTime(2026, 12, 15)
+                }));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
 
         [Test]

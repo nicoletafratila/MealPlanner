@@ -1,0 +1,51 @@
+@using System.Globalization
+@inject NavigationManager Nav
+
+<div class="language-switcher-group">
+    @foreach (var language in SupportedLanguages)
+    {
+        var isActive = CultureInfo.CurrentUICulture.Name == language.CultureCode;
+        var tooltip = string.Format(Resources.LanguageSwitcher.SwitchToLanguage, language.NativeName);
+        <a href="@BuildCultureUrl(language.CultureCode)" data-enhance-nav="false" class="language-switcher" title="@tooltip" aria-label="@tooltip">
+            <span class="@($"fi fi-{language.FlagCountryCode} language-switcher-flag" + (isActive ? " active" : ""))"></span>
+        </a>
+    }
+</div>
+
+<style>
+    .language-switcher-group {
+        display: inline-flex;
+        align-items: center;
+        column-gap: 0.4rem;
+    }
+
+    .language-switcher {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .language-switcher-flag {
+        width: 24px;
+        height: 16px;
+        border-radius: 2px;
+        border: 1px solid transparent;
+    }
+
+        .language-switcher-flag.active {
+            border-color: #333;
+        }
+</style>
+
+@code {
+    private static readonly SupportedLanguage[] SupportedLanguages =
+    [
+        new SupportedLanguage("en-US", "English", "us"),
+        new SupportedLanguage("ro-RO", "Română", "ro")
+    ];
+
+    private string BuildCultureUrl(string targetCulture)
+    {
+        var redirectUri = Uri.EscapeDataString(new Uri(Nav.Uri).PathAndQuery);
+        return $"culture/set?culture={targetCulture}&redirectUri={redirectUri}";
+    }
+}
