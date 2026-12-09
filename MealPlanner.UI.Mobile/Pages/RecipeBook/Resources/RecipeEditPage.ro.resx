@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddButton" xml:space="preserve">
+    <value>Adaugă</value>
+  </data>
+  <data name="AddIngredientLabel" xml:space="preserve">
+    <value>Ingredient</value>
+  </data>
+  <data name="EditPageTitle" xml:space="preserve">
+    <value>Editează rețeta</value>
+  </data>
+  <data name="EmptyIngredients" xml:space="preserve">
+    <value>Niciun ingredient încă.</value>
+  </data>
+  <data name="SelectProductTitle" xml:space="preserve">
+    <value>Alege...</value>
+  </data>
+  <data name="PlaceholderSearchProducts" xml:space="preserve">
+    <value>Scrie pentru a căuta după nume...</value>
+  </data>
+  <data name="EmptyProductsLabel" xml:space="preserve">
+    <value>Niciun produs găsit</value>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Categorie de rețete</value>
+  </data>
+  <data name="ProductCategoryTitle" xml:space="preserve">
+    <value>Categorie de ingrediente</value>
+  </data>
+  <data name="AllCategoriesOption" xml:space="preserve">
+    <value>Toate categoriile</value>
+  </data>
+  <data name="EmptyCategoriesLabel" xml:space="preserve">
+    <value>Nicio categorie găsită</value>
+  </data>
+  <data name="EmptyProductCategoriesLabel" xml:space="preserve">
+    <value>Nicio categorie găsită</value>
+  </data>
+  <data name="EmptyUnitsLabel" xml:space="preserve">
+    <value>Nicio unitate găsită</value>
+  </data>
+  <data name="PlaceholderSearchCategories" xml:space="preserve">
+    <value>Scrie pentru a căuta după nume...</value>
+  </data>
+  <data name="PlaceholderSearchProductCategories" xml:space="preserve">
+    <value>Scrie pentru a căuta după nume...</value>
+  </data>
+  <data name="PlaceholderSearchUnits" xml:space="preserve">
+    <value>Scrie pentru a căuta după nume...</value>
+  </data>
+  <data name="ImageLabel" xml:space="preserve">
+    <value>Selectează imagine</value>
+  </data>
+  <data name="IngredientsLabel" xml:space="preserve">
+    <value>Ingrediente</value>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Numele rețetei</value>
+  </data>
+  <data name="NewPageTitle" xml:space="preserve">
+    <value>Rețetă nouă</value>
+  </data>
+  <data name="PickImageButton" xml:space="preserve">
+    <value>Alege imagine</value>
+  </data>
+  <data name="PlaceholderName" xml:space="preserve">
+    <value>Introdu numele rețetei</value>
+  </data>
+  <data name="PlaceholderQuantity" xml:space="preserve">
+    <value>Introdu cantitatea</value>
+  </data>
+  <data name="PlaceholderSource" xml:space="preserve">
+    <value>Introdu adresa URL a sursei originale</value>
+  </data>
+  <data name="SelectCategoryTitle" xml:space="preserve">
+    <value>Alege...</value>
+  </data>
+  <data name="SourceLabel" xml:space="preserve">
+    <value>Sursa originală</value>
+  </data>
+  <data name="UnitTitle" xml:space="preserve">
+    <value>Unitate de măsură</value>
+  </data>
+  <data name="SelectShareUserTitle" xml:space="preserve">
+    <value>Distribuie cu utilizator</value>
+  </data>
+  <data name="PlaceholderSearchUsers" xml:space="preserve">
+    <value>Scrie pentru a căuta după nume...</value>
+  </data>
+  <data name="EmptyUsersLabel" xml:space="preserve">
+    <value>Niciun utilizator găsit</value>
+  </data>
+  <data name="ShareNoUsersMessage" xml:space="preserve">
+    <value>Nu există alți utilizatori cu care să distribui această rețetă.</value>
+  </data>
+  <data name="OkButton" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ShareSucceeded" xml:space="preserve">
+    <value>Rețeta a fost distribuită cu succes</value>
+  </data>
+</root>

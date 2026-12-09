@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>1.3</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Înregistrare</value>
+  </data>
+  <data name="UsernameLabel" xml:space="preserve">
+    <value>Nume utilizator</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Prenume</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Nume</value>
+  </data>
+  <data name="PhoneNumberLabel" xml:space="preserve">
+    <value>Număr de telefon</value>
+  </data>
+  <data name="EmailLabel" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="PasswordLabel" xml:space="preserve">
+    <value>Parolă</value>
+  </data>
+  <data name="ConfirmPasswordLabel" xml:space="preserve">
+    <value>Confirmă parola</value>
+  </data>
+  <data name="RegisterButton" xml:space="preserve">
+    <value>Înregistrare</value>
+  </data>
+  <data name="BackToLoginLink" xml:space="preserve">
+    <value>Înapoi la autentificare</value>
+  </data>
+  <data name="RegisterFailed" xml:space="preserve">
+    <value>Înregistrarea a eșuat. Te rugăm să încerci din nou.</value>
+  </data>
+  <data name="RegisterSucceeded" xml:space="preserve">
+    <value>Înregistrare reușită. Te poți autentifica acum.</value>
+  </data>
+  <data name="PlaceholderUsername" xml:space="preserve">
+    <value>Nume utilizator</value>
+  </data>
+  <data name="PlaceholderFirstName" xml:space="preserve">
+    <value>Prenume</value>
+  </data>
+  <data name="PlaceholderLastName" xml:space="preserve">
+    <value>Nume</value>
+  </data>
+  <data name="PlaceholderPhoneNumber" xml:space="preserve">
+    <value>Număr de telefon</value>
+  </data>
+  <data name="PlaceholderEmail" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="PlaceholderPassword" xml:space="preserve">
+    <value>Parolă</value>
+  </data>
+  <data name="PlaceholderConfirmPassword" xml:space="preserve">
+    <value>Confirmă parola</value>
+  </data>
+  <data name="PrivacyPolicyLabelPrefix" xml:space="preserve">
+    <value>Sunt de acord cu</value>
+  </data>
+  <data name="PrivacyPolicyLinkText" xml:space="preserve">
+    <value>Politica de confidențialitate</value>
+  </data>
+</root>

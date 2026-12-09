@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" />
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<data name="LabelProductCategoryName" xml:space="preserve">
+		<value>Nume categorie de produs</value>
+	</data>
+	<data name="SaveButton" xml:space="preserve">
+		<value>Salvează</value>
+	</data>
+	<data name="DeleteButton" xml:space="preserve">
+		<value>Șterge</value>
+	</data>
+	<data name="BackToOverviewButton" xml:space="preserve">
+		<value>Înapoi la listă</value>
+	</data>
+	<data name="DeleteDialogTitle" xml:space="preserve">
+		<value>Sigur dorești să ștergi acest element?</value>
+	</data>
+	<data name="DeleteDialogMessage1" xml:space="preserve">
+		<value>Această acțiune va șterge înregistrarea. Odată ștearsă, nu mai poate fi recuperată.</value>
+	</data>
+	<data name="DeleteDialogMessage2" xml:space="preserve">
+		<value>Dorești să continui?</value>
+	</data>
+	<data name="DialogYesButton" xml:space="preserve">
+		<value>OK</value>
+	</data>
+	<data name="DialogNoButton" xml:space="preserve">
+		<value>Anulează</value>
+	</data>
+	<data name="SaveFailedMessage" xml:space="preserve">
+		<value>Salvarea a eșuat. Te rugăm să încerci din nou.</value>
+	</data>
+	<data name="SaveFailed" xml:space="preserve">
+		<value>Salvarea a eșuat.</value>
+	</data>
+	<data name="SaveSucceeded" xml:space="preserve">
+		<value>Datele au fost salvate cu succes</value>
+	</data>
+	<data name="DeleteFailedMessage" xml:space="preserve">
+		<value>Ștergerea a eșuat. Te rugăm să încerci din nou.</value>
+	</data>
+	<data name="DeleteFailed" xml:space="preserve">
+		<value>Ștergerea a eșuat.</value>
+	</data>
+	<data name="DeleteSucceeded" xml:space="preserve">
+		<value>Datele au fost șterse cu succes</value>
+	</data>
+	<data name="PlaceholderProductCategoryName" xml:space="preserve">
+		<value>Introdu numele categoriei de produs</value>
+	</data>
+</root>

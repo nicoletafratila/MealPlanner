@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChangePasswordButton" xml:space="preserve">
+    <value>Schimbă parola</value>
+  </data>
+  <data name="EmailLabel" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Prenume</value>
+  </data>
+  <data name="IsActiveLabel" xml:space="preserve">
+    <value>Activ</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Nume</value>
+  </data>
+  <data name="LockedOutLabel" xml:space="preserve">
+    <value>Blocat</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Editează utilizator</value>
+  </data>
+  <data name="PhoneLabel" xml:space="preserve">
+    <value>Număr de telefon</value>
+  </data>
+  <data name="PickPictureButton" xml:space="preserve">
+    <value>Schimbă poza</value>
+  </data>
+  <data name="ResendConfirmationEmailButton" xml:space="preserve">
+    <value>Retrimite emailul de confirmare</value>
+  </data>
+  <data name="ResendConfirmationEmailSucceeded" xml:space="preserve">
+    <value>Emailul de confirmare a fost retrimis cu succes</value>
+  </data>
+  <data name="SignOutButton" xml:space="preserve">
+    <value>Deconectare</value>
+  </data>
+  <data name="UnlockButton" xml:space="preserve">
+    <value>Deblochează utilizatorul</value>
+  </data>
+  <data name="UnlockSucceeded" xml:space="preserve">
+    <value>Utilizatorul a fost deblocat cu succes</value>
+  </data>
+  <data name="UsernameLabel" xml:space="preserve">
+    <value>Nume de utilizator</value>
+  </data>
+</root>

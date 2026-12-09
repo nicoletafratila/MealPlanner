@@ -85,17 +85,29 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ChangePasswordPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\ChangePasswordPage.ro.resx">
+      <DependentUpon>ChangePasswordPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\Identity\Resources\ContactUsPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ContactUsPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\ContactUsPage.ro.resx">
+      <DependentUpon>ContactUsPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\Identity\Resources\ForgotPasswordPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ForgotPasswordPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\ForgotPasswordPage.ro.resx">
+      <DependentUpon>ForgotPasswordPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\Identity\Resources\PrivacyPolicyPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>PrivacyPolicyPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\PrivacyPolicyPage.ro.resx">
+      <DependentUpon>PrivacyPolicyPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\Identity\Resources\LoginPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -105,93 +117,162 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>RegisterPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\RegisterPage.ro.resx">
+      <DependentUpon>RegisterPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\Identity\Resources\ResetPasswordPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ResetPasswordPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\ResetPasswordPage.ro.resx">
+      <DependentUpon>ResetPasswordPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\Identity\Resources\UserProfilePage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>UserProfilePage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\UserProfilePage.ro.resx">
+      <DependentUpon>UserProfilePage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\Identity\Resources\UsersOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>UsersOverviewPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\Identity\Resources\UsersOverviewPage.ro.resx">
+      <DependentUpon>UsersOverviewPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\MealPlans\Resources\MealPlanEditPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>MealPlanEditPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MealPlans\Resources\MealPlanEditPage.ro.resx">
+      <DependentUpon>MealPlanEditPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\MealPlans\Resources\MealPlansOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>MealPlansOverviewPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MealPlans\Resources\MealPlansOverviewPage.ro.resx">
+      <DependentUpon>MealPlansOverviewPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\MealPlans\Resources\ShopEditPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ShopEditPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MealPlans\Resources\ShopEditPage.ro.resx">
+      <DependentUpon>ShopEditPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\MealPlans\Resources\ShoppingListEditPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ShoppingListEditPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MealPlans\Resources\ShoppingListEditPage.ro.resx">
+      <DependentUpon>ShoppingListEditPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\MealPlans\Resources\ShoppingListsOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ShoppingListsOverviewPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MealPlans\Resources\ShoppingListsOverviewPage.ro.resx">
+      <DependentUpon>ShoppingListsOverviewPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\MealPlans\Resources\ShopsOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ShopsOverviewPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\MealPlans\Resources\ShopsOverviewPage.ro.resx">
+      <DependentUpon>ShopsOverviewPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductCategoryEditPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ProductCategoryEditPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductCategoryEditPage.ro.resx">
+      <DependentUpon>ProductCategoryEditPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductEditPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ProductEditPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductEditPage.ro.resx">
+      <DependentUpon>ProductEditPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeCategoryEditPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>RecipeCategoryEditPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeCategoryEditPage.ro.resx">
+      <DependentUpon>RecipeCategoryEditPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeEditPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>RecipeEditPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeEditPage.ro.resx">
+      <DependentUpon>RecipeEditPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\UnitEditPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>UnitEditPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\UnitEditPage.ro.resx">
+      <DependentUpon>UnitEditPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductCategoriesOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ProductCategoriesOverviewPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductCategoriesOverviewPage.ro.resx">
+      <DependentUpon>ProductCategoriesOverviewPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductsOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ProductsOverviewPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductsOverviewPage.ro.resx">
+      <DependentUpon>ProductsOverviewPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductStatisticsPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>ProductStatisticsPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\ProductStatisticsPage.ro.resx">
+      <DependentUpon>ProductStatisticsPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeCategoriesOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>RecipeCategoriesOverviewPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeCategoriesOverviewPage.ro.resx">
+      <DependentUpon>RecipeCategoriesOverviewPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeDetailPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>RecipeDetailPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeDetailPage.ro.resx">
+      <DependentUpon>RecipeDetailPage.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipesOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>RecipesOverviewPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipesOverviewPage.ro.resx">
+      <DependentUpon>RecipesOverviewPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeStatisticsPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>RecipeStatisticsPage.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\RecipeStatisticsPage.ro.resx">
+      <DependentUpon>RecipeStatisticsPage.resx</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="Pages\RecipeBook\Resources\UnitsOverviewPage.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>UnitsOverviewPage.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Pages\RecipeBook\Resources\UnitsOverviewPage.ro.resx">
+      <DependentUpon>UnitsOverviewPage.resx</DependentUpon>
     </EmbeddedResource>
     <Compile Update="Pages\Identity\Resources\ContactUsPage.Designer.cs">
       <DesignTime>True</DesignTime>

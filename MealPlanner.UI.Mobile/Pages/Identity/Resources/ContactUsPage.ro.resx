@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Contactează-ne</value>
+  </data>
+  <data name="Heading" xml:space="preserve">
+    <value>Ia legătura cu noi</value>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Nume</value>
+  </data>
+  <data name="PlaceholderName" xml:space="preserve">
+    <value>Introdu numele tău</value>
+  </data>
+  <data name="EmailLabel" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="PlaceholderEmail" xml:space="preserve">
+    <value>Introdu adresa ta de email</value>
+  </data>
+  <data name="SubjectLabel" xml:space="preserve">
+    <value>Subiect</value>
+  </data>
+  <data name="PlaceholderSubject" xml:space="preserve">
+    <value>Introdu subiectul</value>
+  </data>
+  <data name="MessageLabel" xml:space="preserve">
+    <value>Mesaj</value>
+  </data>
+  <data name="PlaceholderMessage" xml:space="preserve">
+    <value>Introdu mesajul tău</value>
+  </data>
+  <data name="SendButton" xml:space="preserve">
+    <value>Trimite mesajul</value>
+  </data>
+  <data name="NameRequired" xml:space="preserve">
+    <value>Numele este obligatoriu.</value>
+  </data>
+  <data name="SubjectRequired" xml:space="preserve">
+    <value>Subiectul este obligatoriu.</value>
+  </data>
+  <data name="MessageRequired" xml:space="preserve">
+    <value>Mesajul este obligatoriu.</value>
+  </data>
+  <data name="SubmitFailed" xml:space="preserve">
+    <value>Trimiterea mesajului a eșuat. Te rugăm să încerci din nou.</value>
+  </data>
+</root>

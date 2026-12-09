@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Politica de confidențialitate</value>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Ultima actualizare: 30 iulie 2026</value>
+  </data>
+  <data name="IntroHeading" xml:space="preserve">
+    <value>Introducere</value>
+  </data>
+  <data name="IntroBody" xml:space="preserve">
+    <value>MealPlanner ("aplicația") respectă confidențialitatea ta. Această politică explică ce informații colectăm, cum le folosim și ce opțiuni ai la dispoziție.</value>
+  </data>
+  <data name="DataCollectedHeading" xml:space="preserve">
+    <value>Informații pe care le colectăm</value>
+  </data>
+  <data name="DataCollectedBody" xml:space="preserve">
+    <value>Atunci când îți creezi un cont, colectăm adresa ta de email, numele de utilizator și parola (stocată securizat sub formă de hash, niciodată în text simplu). De asemenea, stocăm rețetele, produsele, planurile de mese, listele de cumpărături și magazinele pe care le creezi în timp ce folosești aplicația.</value>
+  </data>
+  <data name="DataUseHeading" xml:space="preserve">
+    <value>Cum folosim informațiile tale</value>
+  </data>
+  <data name="DataUseBody" xml:space="preserve">
+    <value>Folosim aceste informații exclusiv pentru a oferi funcționalitățile de planificare a meselor, rețete și liste de cumpărături ale aplicației. Nu vindem și nu distribuim datele tale personale către terți în scopuri de marketing.</value>
+  </data>
+  <data name="DataStorageHeading" xml:space="preserve">
+    <value>Stocarea și securitatea datelor</value>
+  </data>
+  <data name="DataStorageBody" xml:space="preserve">
+    <value>Datele tale sunt stocate într-o bază de date securizată și sunt accesibile doar prin contul tău autentificat.</value>
+  </data>
+  <data name="DataRetentionHeading" xml:space="preserve">
+    <value>Păstrarea datelor</value>
+  </data>
+  <data name="DataRetentionBody" xml:space="preserve">
+    <value>Păstrăm datele tale atât timp cât contul tău rămâne activ. Poți solicita ștergerea contului tău și a datelor asociate în orice moment.</value>
+  </data>
+  <data name="YourRightsHeading" xml:space="preserve">
+    <value>Drepturile tale</value>
+  </data>
+  <data name="YourRightsBody" xml:space="preserve">
+    <value>Poți accesa, actualiza sau șterge datele tale personale în orice moment din aplicație, sau contactându-ne prin pagina Contactează-ne.</value>
+  </data>
+  <data name="ChildrenHeading" xml:space="preserve">
+    <value>Confidențialitatea copiilor</value>
+  </data>
+  <data name="ChildrenBody" xml:space="preserve">
+    <value>MealPlanner nu se adresează copiilor sub 13 ani și nu colectăm cu bună știință informații personale de la copii.</value>
+  </data>
+  <data name="ChangesHeading" xml:space="preserve">
+    <value>Modificări ale acestei politici</value>
+  </data>
+  <data name="ChangesBody" xml:space="preserve">
+    <value>Este posibil să actualizăm periodic această politică. Continuarea utilizării aplicației după publicarea modificărilor reprezintă acceptarea politicii actualizate.</value>
+  </data>
+  <data name="ContactHeading" xml:space="preserve">
+    <value>Contactează-ne</value>
+  </data>
+  <data name="ContactBody" xml:space="preserve">
+    <value>Dacă ai întrebări despre această politică de confidențialitate, te rugăm să ne contactezi prin pagina Contactează-ne din aplicație.</value>
+  </data>
+</root>
