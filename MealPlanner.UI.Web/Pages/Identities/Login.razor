@@ -13,7 +13,7 @@
         <ValidationSummary />
 
         <div class="form-group">
-            <label for="username" class="col-sm-3">@Resources.Login.UsernameLabel</label>
+            <label for="username" class="col-sm-3" style="width:auto">@Resources.Login.UsernameLabel</label>
             <InputText id="username" class="form-control" @bind-Value="@LoginModel.Username" placeholder="@Resources.Login.PlaceholderUsername"></InputText>
             <ValidationMessage For="@(() => LoginModel.Username)" />
         </div>

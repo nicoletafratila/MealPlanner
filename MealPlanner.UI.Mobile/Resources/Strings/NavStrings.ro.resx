@@ -40,7 +40,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppTitle" xml:space="preserve">
-    <value>Planificator de mese</value>
+    <value>Meniuri</value>
   </data>
   <data name="Categories" xml:space="preserve">
     <value>Categorii</value>
@@ -55,7 +55,7 @@
     <value>Meniul acestei săptămâni</value>
   </data>
   <data name="MealPlans" xml:space="preserve">
-    <value>Planuri de masă</value>
+    <value>Meniuri</value>
   </data>
   <data name="MyProfile" xml:space="preserve">
     <value>Profilul meu</value>
